@@ -89,9 +89,12 @@ runs:
         want=$(grep -c '^ *load "' nf-test.config)
         for attempt in 1 2 3 4 5; do
           nf-test list > /dev/null 2>&1 || true
-          have=$(find .nf-test/plugins -name '*.jar' 2>/dev/null | wc -l)
+          # count only real, non-empty jars: a failed download can leave a directory named *.jar
+          have=$(find .nf-test/plugins -name '*.jar' -type f -size +0 2>/dev/null | wc -l)
           if [ "$have" -ge "$want" ]; then echo "nf-test plugins ready ($have/$want)"; exit 0; fi
           echo "::warning::nf-test plugin download incomplete ($have/$want, attempt $attempt); retrying in $((attempt * 20))s"
+          # nf-test does not re-download a plugin whose path exists, so clear the leftovers
+          rm -rf .nf-test/plugins
           sleep $((attempt * 20))
         done
         echo "::warning::nf-test plugins still missing after 5 attempts; the test run will try once more"
