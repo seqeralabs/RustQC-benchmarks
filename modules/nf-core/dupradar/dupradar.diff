@@ -1,0 +1,32 @@
+Changes in component 'nf-core/dupradar'
+'modules/nf-core/dupradar/.conda-lock/linux_amd64-bd-cc2940427d502366_1.txt' is unchanged
+'modules/nf-core/dupradar/.conda-lock/linux_arm64-bd-db4acd08470d4a74_1.txt' is unchanged
+'modules/nf-core/dupradar/environment.yml' is unchanged
+'modules/nf-core/dupradar/meta.yml' is unchanged
+'modules/nf-core/dupradar/main.nf' is unchanged
+Changes in 'dupradar/templates/dupradar.r':
+--- modules/nf-core/dupradar/templates/dupradar.r
++++ modules/nf-core/dupradar/templates/dupradar.r
+@@ -39,6 +39,9 @@
+ if (!dir.exists(tmp_dir) || file.access(tmp_dir, mode = 2) != 0) {
+     stop("tmp_dir '", tmp_dir, "' does not exist or is not writable")
+ }
++# `--autosort false`: for a BAM already sorted so that mates are adjacent, Rsubread pairs records
++# as they come and writes no temporary files (patch, RustQC-benchmarks tests/DATASETS.md)
++autosort <- !identical(args_opt[['autosort']], 'false')
+ 
+ stranded <- 0
+ if ('${meta.strandedness}' == 'forward') {
+@@ -66,7 +69,7 @@
+ library("parallel")
+ 
+ # Duplicate stats
+-dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tmp_dir)
++dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tmp_dir, autosort = autosort)
+ write.table(dm, file=paste(output_prefix, "_dupMatrix.txt", sep=""), quote=F, row.name=F, sep="\t")
+ 
+ # 2D density scatter plot
+'modules/nf-core/dupradar/tests/main.nf.test' is unchanged
+'modules/nf-core/dupradar/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/dupradar/tests/nextflow.config' is unchanged
+************************************************************

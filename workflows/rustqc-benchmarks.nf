@@ -113,10 +113,6 @@ workflow RUSTQC_BENCHMARKS {
         // Tools that require GTF annotation
         //
 
-        // dupRadar: tuple(meta, bam) + tuple(meta, gtf)
-        DUPRADAR(ch_bam, ch_bam.combine(ch_gtf).map{ meta, _bam, gtf -> [ meta, gtf ] })
-        ch_versions = ch_versions.mix(DUPRADAR.out.versions)
-
         // featureCounts: tuple(meta, bams, annotation) — all in one tuple
         // Biotype-level grouping (-g gene_biotype) for biotype QC comparison
         SUBREAD_FEATURECOUNTS(ch_bam.combine(ch_gtf))
@@ -135,6 +131,13 @@ workflow RUSTQC_BENCHMARKS {
             SAMTOOLS_SORT_QUALIMAP.out.bam,
             ch_plain_gtf
         )
+
+        // dupRadar: tuple(meta, bam) + tuple(meta, gtf). The full-size run gives it the HI/name-
+        // sorted BAM above, with `--autosort false` (conf/fullsize.config): Rsubread then writes
+        // no temporary files (tests/DATASETS.md)
+        ch_dupradar_bam = params.fullsize ? SAMTOOLS_SORT_QUALIMAP.out.bam : ch_bam
+        DUPRADAR(ch_dupradar_bam, ch_dupradar_bam.combine(ch_gtf).map{ meta, _bam, gtf -> [ meta, gtf ] })
+        ch_versions = ch_versions.mix(DUPRADAR.out.versions)
 
         // Tools that require BAI + BED gene model
         // BED is always derived from GTF via GTF2BED
