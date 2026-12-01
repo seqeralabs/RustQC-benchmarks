@@ -26,6 +26,14 @@ abstract class ToolCheck {
      */
     abstract Map<String, String> getReferences()
 
+    /**
+     * Sanity-check the upstream reference files on their own, before crosscheck() compares RustQC
+     * with them: throw UpstreamReferenceInvalid when they are internally inconsistent (so a broken
+     * upstream run is not reported as a RustQC failure). Does nothing by default; a missing file
+     * is left to crosscheck().
+     */
+    void validateReferences(Run run) {}
+
     abstract void crosscheck(Run run)
 
     abstract Object regressionView(Run run)

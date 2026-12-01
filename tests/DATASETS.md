@@ -288,6 +288,28 @@ when the comparison fails; the workflow's job summary links to the run and the r
 Upstream tools without a check yet (TIN, Qualimap, inner distance, junction saturation, preseq) are
 skipped at this size (`conf/fullsize.config`); RustQC runs everything.
 
+**Invalid upstream reference.** Before RustQC is compared with an upstream dupRadar dupMatrix
+(here and in the nf-test crosscheck, via `ToolCheck.validateReferences`), the matrix is checked
+on its own: on every row `allCounts <= allCountsMulti`, `filteredCounts <= filteredCountsMulti`,
+`filteredCounts <= allCounts` and `filteredCountsMulti <= allCountsMulti`, and the total read
+count implied by the columns (`RPK * 1e6 / RPKM`) is the same on every row, for the unique and the
+multi columns alike (1e-9 relative; dupRadar's four featureCounts calls count the same BAM). A
+matrix that fails is not compared: the tool is reported as `skipped (upstream reference invalid:
+...)` in `comparison.md`, `status.txt` is `UPSTREAM_INVALID` and `FULLSIZE_VERDICT` fails the run,
+saying that the reference, not RustQC, is at fault. Re-run the upstream tool (a Resume re-uses
+its cached task). Why: the first full-size run (603a...) failed only on dupRadar's last column, by
+a constant 0.28% on 29,447 genes. Re-running the same dupRadar call on the cached BAM five times
+(115,004,940 records) gave a matrix byte-identical to RustQC's, and the run's own file was
+impossible (ENSG00000112306: `allCounts` 211,412 > `allCountsMulti` 160,958; unique-read total
+57,663,887 against 57,502,470 = records/2), as if Rsubread had processed part of the BAM twice in
+that one run. It did not reproduce.
+The four featureCounts passes of that task had reported four different totals (57,502,470 correct;
+57,703,758; 57,663,887; 57,595,236) on the same BAM, so Rsubread's temporary pairer files, which
+land in the task work dir (a Fusion/S3 mount), are the suspect. They now stay on local disk:
+dupRadar passes `tmpDir = tempdir()` (patch `modules/nf-core/dupradar/dupradar.diff`) and the
+featureCounts processes `--tmpDir ${TMPDIR:-/tmp}` (`conf/modules.config`). The consistency check
+stays as a safety net.
+
 ### Caching
 
 - **Work directory**: `s3://<bucket>/rustqc-benchmarks/work/fullsize-<revision>`. Use the run's

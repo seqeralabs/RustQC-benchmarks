@@ -44,6 +44,10 @@ process FULLSIZE_VERDICT {
 
     exec:
     def verdict = status.text.trim()
+    if (verdict == 'UPSTREAM_INVALID') {
+        // Not a RustQC failure: the upstream tools' own output is inconsistent. Fail so it is seen.
+        error "An upstream reference is invalid (${verdict}); RustQC was not compared with it. The upstream tool's own output is inconsistent, so re-run it (a Resume re-uses the cached upstream task): see report/comparison.md in the output directory"
+    }
     if (verdict != 'PASS') {
         error "RustQC differs from the upstream tools on the full-size dataset (${verdict}): see report/comparison.md in the output directory"
     }
