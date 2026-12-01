@@ -32,6 +32,13 @@ annotation_gtf <- '$gtf'
 threads <- $task.cpus
 args_opt <- parse_args('$task.ext.args')
 feature_type <- ifelse('feature_type' %in% names(args_opt), args_opt[['feature_type']], 'exon')
+tmp_dir <- ifelse('tmp_dir' %in% names(args_opt), args_opt[['tmp_dir']], '.')
+if (!dir.exists(tmp_dir)) {
+    dir.create(tmp_dir, recursive = TRUE)
+}
+if (!dir.exists(tmp_dir) || file.access(tmp_dir, mode = 2) != 0) {
+    stop("tmp_dir '", tmp_dir, "' does not exist or is not writable")
+}
 
 stranded <- 0
 if ('${meta.strandedness}' == 'forward') {
@@ -58,11 +65,8 @@ message("Output basename: ", output_prefix)
 library("dupRadar")
 library("parallel")
 
-# Duplicate stats. analyzeDuprates() hands `...` to Rsubread::featureCounts(): tmpDir keeps its
-# temporary files (the multithreaded paired-end pairer's temp-core-*.tmp buckets) in R's session
-# directory on the container's local disk instead of the task work dir, which is a Fusion/S3 mount
-# on Seqera Platform where reading them back gave different counts from one pass to the next
-dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tempdir())
+# Duplicate stats
+dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tmp_dir)
 write.table(dm, file=paste(output_prefix, "_dupMatrix.txt", sep=""), quote=F, row.name=F, sep="\t")
 
 # 2D density scatter plot
