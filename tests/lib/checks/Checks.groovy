@@ -11,6 +11,11 @@
  *   match           outputs must exist and match the upstream reference
  *   regression      outputs must exist; no upstream comparison (no equivalent upstream)
  *   absent          outputs must not exist
+ *
+ * With `match`, the upstream reference is first checked for internal consistency
+ * (ToolCheck.validateReferences). A reference that fails is reported as status `upstream_invalid`
+ * instead of comparing RustQC with it; crosscheck() still throws, naming the reference as the cause.
+ *
  *   upstream_error  no assertion: upstream failed, so there is no reference; RustQC output
  *                   is still covered by the snapshot and the release-regression test
  *
@@ -40,7 +45,9 @@ class Checks {
 
     static void crosscheck(def ds, def outDir) {
         Map<String, Map> report = crosscheckReport(ds, outDir)
-        Map<String, String> failures = report.findAll { tool, r -> r.status == 'fail' }.collectEntries { tool, r -> [(tool): r.message] }
+        Map<String, String> failures = report.findAll { tool, r -> r.status in ['fail', 'upstream_invalid'] }.collectEntries { tool, r ->
+            [(tool): r.status == 'upstream_invalid' ? "UPSTREAM REFERENCE INVALID (not a RustQC failure; regenerate it): ${r.message}" : r.message]
+        }
         if (failures) {
             throw new AssertionError(
                 "Crosscheck failed for ${failures.size()} tool(s) on dataset '${ds.id}': ${failures.keySet().join(', ')}\n\n" +
@@ -52,7 +59,7 @@ class Checks {
     /**
      * The same checks as crosscheck(), reported instead of thrown: tool name -> a map with
      * `expect` (the dataset's `expect:` entry), `status` (pass | fail | skipped: no assertion
-     * for `upstream_error`) and, for a failure, `message`. Used by checks.FullsizeCompare.
+     * for `upstream_error` | upstream_invalid: the reference is inconsistent, RustQC not compared) and, for a failure, `message`. Used by checks.FullsizeCompare.
      */
     static Map<String, Map> crosscheckReport(def ds, def outDir) {
         def run = new Run(ds, outDir)
@@ -63,6 +70,7 @@ class Checks {
                 switch (expect) {
                     case 'match':
                         check.assertPresent(run)
+                        check.validateReferences(run)
                         check.crosscheck(run)
                         break
                     case 'regression':
@@ -76,6 +84,8 @@ class Checks {
                         return
                 }
                 report[check.name] = [expect: expect, status: 'pass']
+            } catch (UpstreamReferenceInvalid e) {
+                report[check.name] = [expect: expect, status: 'upstream_invalid', message: e.message]
             } catch (AssertionError | Exception e) {
                 report[check.name] = [expect: expect, status: 'fail', message: e.message ?: e.toString()]
             }

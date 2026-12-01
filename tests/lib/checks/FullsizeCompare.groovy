@@ -12,8 +12,8 @@
  * a directory that holds tests/datasets.yml (the dataset's references.dir is resolved there).
  *
  * Writes <report dir>/comparison.md, comparison.json and, per failing tool, <tool>.txt with the
- * differences; <report dir>/status.txt is PASS or FAIL. Exits 0 either way (the pipeline
- * decides what a FAIL means), 1 only if the comparison itself cannot run.
+ * differences (or the inconsistency of an invalid upstream reference); <report dir>/status.txt is
+ * PASS, FAIL or UPSTREAM_INVALID. Exits 0 in all cases (the pipeline decides what they mean), 1 only if the comparison itself cannot run.
  */
 package checks
 
@@ -51,32 +51,52 @@ class FullsizeCompare {
         missing.each { tool ->
             if (tools[tool]?.status == 'pass') tools[tool] = [expect: tools[tool].expect, status: 'fail', message: "no upstream output to compare with"]
         }
-        boolean pass = !tools.any { tool, r -> r.status == 'fail' }
+        // FAIL: RustQC differs from a valid reference. UPSTREAM_INVALID: a reference is internally
+        // inconsistent (the upstream run is broken, RustQC was not compared with it); not a RustQC failure.
+        boolean failed  = tools.any { tool, r -> r.status == 'fail' }
+        boolean invalid = tools.any { tool, r -> r.status == 'upstream_invalid' }
+        String verdict  = failed ? 'FAIL' : invalid ? 'UPSTREAM_INVALID' : 'PASS'
+        boolean pass = verdict == 'PASS'
 
         tools.each { tool, r ->
-            if (r.status == 'fail') new File(reportDir, "${tool}.txt").text = r.message + '\n'
+            if (r.status in ['fail', 'upstream_invalid']) new File(reportDir, "${tool}.txt").text = r.message + '\n'
         }
-        new File(reportDir, 'status.txt').text = (pass ? 'PASS' : 'FAIL') + '\n'
+        new File(reportDir, 'status.txt').text = verdict + '\n'
         new File(reportDir, 'comparison.json').text = JsonOutput.prettyPrint(JsonOutput.toJson([
             dataset: ds.id,
             sample : ds.sample,
-            status : pass ? 'PASS' : 'FAIL',
+            status : verdict,
             tools  : tools,
         ])) + '\n'
 
         def rows = tools.collect { tool, r ->
-            "| ${tool} | ${r.expect} | ${r.status == 'pass' ? 'pass' : r.status == 'skipped' ? 'skipped (upstream_error)' : '**FAIL**'} |"
+            "| ${tool} | ${r.expect} | ${resultCell(r)} |"
         }
         def md = ["# RustQC against the upstream tools: ${ds.id}", '',
-            "Result: **${pass ? 'PASS' : 'FAIL'}**  (sample `${ds.sample}`)", '',
+            "Result: **${verdict == 'UPSTREAM_INVALID' ? 'UPSTREAM REFERENCE INVALID' : verdict}**  (sample `${ds.sample}`)", '',
             '| Tool | Expectation | Result |', '| --- | --- | --- |'] + rows
-        tools.findAll { tool, r -> r.status == 'fail' }.each { tool, r ->
+        tools.findAll { tool, r -> r.status in ['fail', 'upstream_invalid'] }.each { tool, r ->
             md += ['', "## ${tool}", '', '```', abbreviate(r.message as String), '```', '', "Full text: `${tool}.txt`"]
         }
         new File(reportDir, 'comparison.md').text = md.join('\n') + '\n'
 
         println md.take(6 + rows.size()).join('\n')
         return 0
+    }
+
+    private static String resultCell(Map r) {
+        switch (r.status) {
+            case 'pass':             return 'pass'
+            case 'skipped':          return 'skipped (upstream_error)'
+            case 'upstream_invalid': return "skipped (upstream reference invalid: ${oneLine(r.message as String)})"
+            default:                 return '**FAIL**'
+        }
+    }
+
+    // A table cell: one line, no pipes, a bounded length
+    private static String oneLine(String text) {
+        def t = text.replaceAll(/\s+/, ' ').replace('|', '/')
+        return t.size() <= 200 ? t : t.take(200) + '...'
     }
 
     private static String abbreviate(String text, int maxLines = 40) {
