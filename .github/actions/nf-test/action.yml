@@ -43,6 +43,9 @@ runs:
       if: contains(inputs.profile, 'singularity')
       continue-on-error: true
       uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      # Pinned: Apptainer 1.6.0 (2026-12-01) was released without the x86_64 RPM this action installs
+      with:
+        apptainer-version: 1.5.5
 
     - name: Clear partial apptainer install before retrying
       if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
@@ -55,6 +58,8 @@ runs:
     - name: Setup apptainer (retry)
       if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
       uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      with:
+        apptainer-version: 1.5.5
 
     - name: Set up Singularity
       if: contains(inputs.profile, 'singularity')
