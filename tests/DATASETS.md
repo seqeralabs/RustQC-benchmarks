@@ -303,6 +303,12 @@ a constant 0.28% on 29,447 genes. Re-running the same dupRadar call on the cache
 impossible (ENSG00000112306: `allCounts` 211,412 > `allCountsMulti` 160,958; unique-read total
 57,663,887 against 57,502,470 = records/2), as if Rsubread had processed part of the BAM twice in
 that one run. It did not reproduce.
+The four featureCounts passes of that task had reported four different totals (57,502,470 correct;
+57,703,758; 57,663,887; 57,595,236) on the same BAM, so Rsubread's temporary pairer files, which
+land in the task work dir (a Fusion/S3 mount), are the suspect. They now stay on local disk:
+dupRadar passes `tmpDir = tempdir()` (patch `modules/nf-core/dupradar/dupradar.diff`) and the
+featureCounts processes `--tmpDir ${TMPDIR:-/tmp}` (`conf/modules.config`). The consistency check
+stays as a safety net.
 
 ### Caching
 

@@ -58,8 +58,11 @@ message("Output basename: ", output_prefix)
 library("dupRadar")
 library("parallel")
 
-# Duplicate stats
-dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE)
+# Duplicate stats. analyzeDuprates() hands `...` to Rsubread::featureCounts(): tmpDir keeps its
+# temporary files (the multithreaded paired-end pairer's temp-core-*.tmp buckets) in R's session
+# directory on the container's local disk instead of the task work dir, which is a Fusion/S3 mount
+# on Seqera Platform where reading them back gave different counts from one pass to the next
+dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tempdir())
 write.table(dm, file=paste(output_prefix, "_dupMatrix.txt", sep=""), quote=F, row.name=F, sep="\t")
 
 # 2D density scatter plot
