@@ -33,8 +33,11 @@ class ExactCompare {
             errors.join('\n')
     }
 
-    /** Relative tolerance for dupRadar's fitted intercept and slope (measured ~2.6e-9 on the small dataset). */
-    static final double DUPRADAR_FIT_REL_TOL = 1e-8
+    /**
+     * Relative tolerance for dupRadar's fitted intercept and slope (measured ~2.6e-9 on the small
+     * dataset, 1.3e-8 on the full-size HCC1395 sample).
+     */
+    static final double DUPRADAR_FIT_REL_TOL = 1e-7
 
     /**
      * Below this magnitude an upstream intercept/slope is a round-off residue: the fit is degenerate
@@ -50,8 +53,8 @@ class ExactCompare {
      * values close.
      *
      * RustQC fits the logistic curve with its own solver, R with glm() (IRLS through LINPACK/BLAS), so
-     * the last digits differ: ~2.6e-9 relative on the small dataset. Values are compared at
-     * DUPRADAR_FIT_REL_TOL relative.
+     * the last digits differ: ~2.6e-9 relative on the small dataset, 1.3e-8 on the full-size one.
+     * Values are compared at DUPRADAR_FIT_REL_TOL relative.
      *
      * If no read is duplicate-marked, every duplication rate is 0 and the fit is degenerate: the true
      * intercept is 0 and both tools return a round-off residue (RustQC ~1e-10, R ~3e-12) whose size
