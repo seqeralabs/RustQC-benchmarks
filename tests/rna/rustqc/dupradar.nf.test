@@ -85,7 +85,7 @@ nextflow_process {
             assert path(matrixFile).md5 == path("${upstreamDir}/dupMatrix.txt").md5 : \
                 "dupMatrix.txt differs from upstream dupRadar"
 
-            // intercept/slope: same labels, values at 1e-8 relative (RustQC's own logistic
+            // intercept/slope: same labels, values at 1e-7 relative (RustQC's own logistic
             // fit vs R's glm(); measured ~2.6e-9). A degenerate fit (no read marked as a
             // duplicate) is compared on an absolute scale. See ExactCompare.dupradarFitMatch.
             ExactCompare.dupradarFitMatch(

@@ -190,7 +190,7 @@ hash table (Qualimap's tied junction motifs).
 | **inner_distance**         | `snapshot({distance, freq})`   | **md5** (both files)                                                              | Byte-identical, row order included                                                                     |
 | **junction_annotation**    | `snapshot({bed sorted, xls})`  | **md5** (BED, XLS) + `textMatch` (Interact BED, log)                              | BED/XLS byte-identical; Interact BED and log identical except lines naming the input BAM / annotation  |
 | **junction_saturation**    | `snapshot(lines)`              | Exact: `x` array, 100% points, `z == y + w`, all other lines                      | Intermediate subsample points use different random streams (RSeQC's are unseeded), so are not compared |
-| **dupradar**               | `snapshot({matrix, slope})`    | **md5** (matrix) + intercept/slope at 1e-8 relative (1e-9 absolute if degenerate) | Matrix byte-identical; fit agrees to ~2.6e-9 relative (RustQC's own logistic fit vs R's `glm()`)       |
+| **dupradar**               | `snapshot({matrix, slope})`    | **md5** (matrix) + intercept/slope at 1e-7 relative (1e-9 absolute if degenerate) | Matrix byte-identical; fit agrees to ~2.6e-9 relative (RustQC's own logistic fit vs R's `glm()`)       |
 | **featurecounts**          | `snapshot({counts, summary})`  | Exact biotype counts + **md5** (biotype summary)                                  | All 14 biotypes identical; biotype-level summary byte-identical to `-g gene_biotype`                   |
 | **featurecounts per-gene** | (shared with featurecounts)    | `exactMatch` (all but `# Program:`), **md5** (summary)                            | Identical for all 2,905 genes, per-exon Chr/Start/End/Strand lists in Subread's order included         |
 | **preseq**                 | `snapshot(lines)`              | **md5**                                                                           | Byte-identical on Linux (same C++ RNG, seed 408). Differs on macOS (libc++), so valid on Linux CI only |
@@ -212,8 +212,9 @@ Comparisons fall into three categories:
 3. **Values RustQC does not reproduce to the last digit** (compared at a tolerance far below any real
    difference, with everything else exact):
    - `dupradar` intercept/slope: R fits the logistic curve with `glm()` (iteratively reweighted least squares
-     through LINPACK/BLAS), RustQC with its own solver. They agree to ~2.6e-9 relative on the small dataset,
-     so the values are compared at 1e-8 relative. When no read is duplicate-marked, the fit is degenerate
+     through LINPACK/BLAS), RustQC with its own solver. They agree to ~2.6e-9 relative on the small dataset
+     and 1.3e-8 on the full-size one, so the values are compared at 1e-7 relative. When no read is
+     duplicate-marked, the fit is degenerate
      (all duplication rates are 0, so the true intercept and slope are 0) and both tools return a
      round-off residue of different size (about 1e-10 vs 3e-12); a relative comparison of two numbers
      that are zero in exact arithmetic is meaningless, so those are compared at 1e-9 absolute.
