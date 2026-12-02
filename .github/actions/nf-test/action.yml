@@ -43,6 +43,9 @@ runs:
       if: contains(inputs.profile, 'singularity')
       continue-on-error: true
       uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      # Pinned: Apptainer 1.6.0 (2026-12-01) was released without the x86_64 RPM this action installs
+      with:
+        apptainer-version: 1.5.5
 
     - name: Clear partial apptainer install before retrying
       if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
@@ -55,6 +58,8 @@ runs:
     - name: Setup apptainer (retry)
       if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
       uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      with:
+        apptainer-version: 1.5.5
 
     - name: Set up Singularity
       if: contains(inputs.profile, 'singularity')
@@ -72,6 +77,27 @@ runs:
         channels: conda-forge
         channel-priority: strict
         conda-remove-defaults: true
+
+    # nf-test downloads its plugins (nf-test.config) from GitHub release assets at startup, and a
+    # single failed download (e.g. HTTP 618) kills the job. Fetch them first, with retries, into
+    # .nf-test/plugins/, where the test run then loads them from.
+    - name: Prefetch nf-test plugins (retry)
+      shell: bash
+      env:
+        NFT_WORKDIR: ${{ env.NFT_WORKDIR }}
+      run: |
+        want=$(grep -c '^ *load "' nf-test.config)
+        for attempt in 1 2 3 4 5; do
+          nf-test list > /dev/null 2>&1 || true
+          # count only real, non-empty jars: a failed download can leave a directory named *.jar
+          have=$(find .nf-test/plugins -name '*.jar' -type f -size +0 2>/dev/null | wc -l)
+          if [ "$have" -ge "$want" ]; then echo "nf-test plugins ready ($have/$want)"; exit 0; fi
+          echo "::warning::nf-test plugin download incomplete ($have/$want, attempt $attempt); retrying in $((attempt * 20))s"
+          # nf-test does not re-download a plugin whose path exists, so clear the leftovers
+          rm -rf .nf-test/plugins
+          sleep $((attempt * 20))
+        done
+        echo "::warning::nf-test plugins still missing after 5 attempts; the test run will try once more"
 
     - name: Run nf-test
       shell: bash
