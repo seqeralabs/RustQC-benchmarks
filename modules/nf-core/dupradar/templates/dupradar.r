@@ -39,6 +39,9 @@ if (!dir.exists(tmp_dir)) {
 if (!dir.exists(tmp_dir) || file.access(tmp_dir, mode = 2) != 0) {
     stop("tmp_dir '", tmp_dir, "' does not exist or is not writable")
 }
+# `--autosort false`: for a BAM already sorted so that mates are adjacent, Rsubread pairs records
+# as they come and writes no temporary files (patch, RustQC-benchmarks tests/DATASETS.md)
+autosort <- !identical(args_opt[['autosort']], 'false')
 
 stranded <- 0
 if ('${meta.strandedness}' == 'forward') {
@@ -66,7 +69,7 @@ library("dupRadar")
 library("parallel")
 
 # Duplicate stats
-dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tmp_dir)
+dm <- analyzeDuprates(input_bam, annotation_gtf, stranded, paired_end, threads, GTF.featureType = feature_type, verbose = TRUE, tmpDir = tmp_dir, autosort = autosort)
 write.table(dm, file=paste(output_prefix, "_dupMatrix.txt", sep=""), quote=F, row.name=F, sep="\t")
 
 # 2D density scatter plot

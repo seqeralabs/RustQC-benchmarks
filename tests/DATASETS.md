@@ -305,13 +305,16 @@ impossible (ENSG00000112306: `allCounts` 211,412 > `allCountsMulti` 160,958; uni
 that one run. It did not reproduce.
 The four featureCounts passes of that task had reported four different totals (57,502,470 correct;
 57,703,758; 57,663,887; 57,595,236) on the same BAM, so Rsubread's temporary pairer files, which
-land in the task work dir (a Fusion/S3 mount), are the suspect. On Platform `/tmp` is on Fusion
-too (a second run with `tmpDir = tempdir()` wrote them under `.fusion/tmp/` and failed the same way),
-so the full-size DUPRADAR task now also runs with `scratch = true`, keeping its local reads and
-writes on the instance's disk. dupRadar uses the current nf-core module (no patch), with
-`--tmp_dir /tmp/dupradar_<id>` as in nf-core/rnaseq's full-size test (`conf/fullsize.config`); the
-featureCounts processes keep `--tmpDir ${TMPDIR:-/tmp}` (`conf/modules.config`). The consistency
-check stays as a safety net.
+land in the task work dir (a Fusion/S3 mount), are the suspect. On Platform `/tmp` and the `scratch` directory
+are on Fusion too: a run with `tmpDir = tempdir()` and a run with `scratch = true` plus
+`--tmp_dir /tmp/...` both still wrote them under `.fusion/tmp/`, and both gave wrong totals. So
+the full-size run now gives dupRadar a BAM sorted by HI tag, then read name
+(`samtools sort -t HI -n`, `SAMTOOLS_SORT_QUALIMAP`), with `--autosort false` (a one-line patch to
+the nf-core dupradar module, `modules/nf-core/dupradar/dupradar.diff`): Rsubread then pairs records
+as they come and writes no temporary files at all. A plain `sort -n` would mispair STAR's
+multi-mappers (R1 hit 1, R1 hit 2, R2 hit 1, ...); with `-t HI -n` the dupMatrix is byte-identical
+to the coordinate-sorted run off Fusion. dupRadar takes about 14 minutes instead of 3. The
+consistency check stays as a safety net.
 
 ### Caching
 
