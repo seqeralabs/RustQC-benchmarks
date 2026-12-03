@@ -3,15 +3,17 @@ nextflow_process {
     name "Test RustQC bigWig coverage tracks"
     script "../../../modules/local/rustqc_rna.nf"
     process "RUSTQC_RNA"
+    config "./rustqc_extra_args.config"
 
     tag "rustqc"
     tag "rna"
     tag "bigwig"
     tag "small"
 
-    // Binary .bigWig files are NOT bit-identical to UCSC output, so every
-    // assertion below decodes the bigWig to bedGraph intervals first and
-    // compares those (which match bedtools + bedClip exactly).
+    // bigWig output needs RustQC PR #114 (see rustqc_extra_args.config for RUSTQC_IMAGE).
+    //
+    // bigWig bytes differ between writers, so every assertion decodes the
+    // tracks to bedGraph intervals and compares those.
 
     // ── Regression: detect changes between RustQC versions ──────────
     test("bigwig - regression") {
@@ -47,9 +49,9 @@ nextflow_process {
             assert reverse.exists()  : "test.reverse.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
 
             // Decode each track to bedGraph intervals
-            def combinedBg = CompareUtils.bedGraphFromBigWig(combined.toPath())
-            def forwardBg  = CompareUtils.bedGraphFromBigWig(forward.toPath())
-            def reverseBg  = CompareUtils.bedGraphFromBigWig(reverse.toPath())
+            def combinedBg = CompareUtils.bedGraphFromBigWig(combined)
+            def forwardBg  = CompareUtils.bedGraphFromBigWig(forward)
+            def reverseBg  = CompareUtils.bedGraphFromBigWig(reverse)
 
             // Snapshot line counts + MD5 of decoded bedGraph content.
             // MD5s match `md5sum` of the committed reference files.
@@ -102,15 +104,15 @@ nextflow_process {
             // Decode RustQC bigWig and compare bedGraph intervals exactly
             // against the committed bedtools + bedClip references.
             CompareUtils.bedGraphMatch(
-                CompareUtils.bedGraphFromBigWig(combined.toPath()),
+                CompareUtils.bedGraphFromBigWig(combined),
                 path("${refDir}/test.combined.bedGraph").readLines()
             )
             CompareUtils.bedGraphMatch(
-                CompareUtils.bedGraphFromBigWig(forward.toPath()),
+                CompareUtils.bedGraphFromBigWig(forward),
                 path("${refDir}/test.forward.bedGraph").readLines()
             )
             CompareUtils.bedGraphMatch(
-                CompareUtils.bedGraphFromBigWig(reverse.toPath()),
+                CompareUtils.bedGraphFromBigWig(reverse),
                 path("${refDir}/test.reverse.bedGraph").readLines()
             )
         }
