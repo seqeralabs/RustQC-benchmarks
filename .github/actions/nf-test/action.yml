@@ -10,9 +10,6 @@ inputs:
   total_shards:
     description: "Total number of test shards(NOT the total number of matrix jobs)"
     required: true
-  paths:
-    description: "Test paths"
-    required: true
   tags:
     description: "Tags to pass as argument for nf-test --tag parameter"
     required: false
@@ -20,24 +17,49 @@ runs:
   using: "composite"
   steps:
     - name: Setup Nextflow
-      uses: nf-core/setup-nextflow@6c2e22b4d901f0c42ca66c5069f8026df026d165 # v2.1.4
+      uses: nf-core/setup-nextflow@c66f1bfa2dc817ae23f4b34eaa26fa5f1453ca71 # v3.1.0
       with:
         version: "${{ env.NXF_VERSION }}"
+        # ubuntu-latest (Ubuntu 26.04) defaults to Java 25, which nf-test 0.9.x and
+        # Nextflow 25.04 can't run; setup-nextflow v3 installs the Java we ask for.
+        java-version: "21"
 
     - name: Set up Python
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
       with:
-        python-version: "3.14"
+        python-version: "3.15"
 
     - name: Install nf-test
-      uses: nf-core/setup-nf-test@f2db585128ae681918440f6c074dededeceadce1 # v1
+      uses: nf-core/setup-nf-test@4069fbbaabe94c08faba4ad261bfa88225ba133f # v2.1.0
       with:
         version: "${{ env.NFT_VER }}"
         install-pdiff: true
 
+    # The unprivileged apptainer install downloads its dependencies from public Rocky/EPEL
+    # mirrors, which sometimes time out. Retry once (after clearing the partial install) so
+    # a mirror hiccup doesn't fail the job.
     - name: Setup apptainer
+      id: setup_apptainer
       if: contains(inputs.profile, 'singularity')
-      uses: eWaterCycle/setup-apptainer@3f706d898c9db585b1d741b4692e66755f3a1b40 # main
+      continue-on-error: true
+      uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      # Pinned: Apptainer 1.6.0 (2026-12-01) was released without the x86_64 RPM this action installs
+      with:
+        apptainer-version: 1.5.5
+
+    - name: Clear partial apptainer install before retrying
+      if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning::apptainer install failed (likely a mirror timeout); retrying in 30s"
+        rm -rf "${RUNNER_TOOL_CACHE}/apptainer"
+        sleep 30
+
+    - name: Setup apptainer (retry)
+      if: contains(inputs.profile, 'singularity') && steps.setup_apptainer.outcome == 'failure'
+      uses: eWaterCycle/setup-apptainer@95b5c781df5f72fd2271cc3cff06904a09d2a087 # v3
+      with:
+        apptainer-version: 1.5.5
 
     - name: Set up Singularity
       if: contains(inputs.profile, 'singularity')
@@ -48,7 +70,7 @@ runs:
 
     - name: Conda setup
       if: contains(inputs.profile, 'conda')
-      uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167 # v3.3.0
+      uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
       with:
         auto-update-conda: true
         conda-solver: libmamba
@@ -56,16 +78,39 @@ runs:
         channel-priority: strict
         conda-remove-defaults: true
 
-    - name: Run nf-test
+    # nf-test downloads its plugins (nf-test.config) from GitHub release assets at startup, and a
+    # single failed download (e.g. HTTP 618) kills the job. Fetch them first, with retries, into
+    # .nf-test/plugins/, where the test run then loads them from.
+    - name: Prefetch nf-test plugins (retry)
       shell: bash
       env:
         NFT_WORKDIR: ${{ env.NFT_WORKDIR }}
       run: |
+        want=$(grep -c '^ *load "' nf-test.config)
+        for attempt in 1 2 3 4 5; do
+          nf-test list > /dev/null 2>&1 || true
+          # count only real, non-empty jars: a failed download can leave a directory named *.jar
+          have=$(find .nf-test/plugins -name '*.jar' -type f -size +0 2>/dev/null | wc -l)
+          if [ "$have" -ge "$want" ]; then echo "nf-test plugins ready ($have/$want)"; exit 0; fi
+          echo "::warning::nf-test plugin download incomplete ($have/$want, attempt $attempt); retrying in $((attempt * 20))s"
+          # nf-test does not re-download a plugin whose path exists, so clear the leftovers
+          rm -rf .nf-test/plugins
+          sleep $((attempt * 20))
+        done
+        echo "::warning::nf-test plugins still missing after 5 attempts; the test run will try once more"
+
+    - name: Run nf-test
+      shell: bash
+      env:
+        NFT_WORKDIR: ${{ env.NFT_WORKDIR }}
+        EVENT_NAME: ${{ github.event_name }}
+      run: |
+        # Pull requests only test what changed; every other event tests everything.
         nf-test test \
           --profile=+${{ inputs.profile }} \
           $(if [ -n "${{ inputs.tags }}" ]; then echo "--tag ${{ inputs.tags }}"; fi) \
           --ci \
-          --changed-since HEAD^ \
+          $(if [ "$EVENT_NAME" == "pull_request" ]; then echo "--changed-since HEAD^"; fi) \
           --verbose \
           --tap=test.tap \
           --shard ${{ inputs.shard }}/${{ inputs.total_shards }}

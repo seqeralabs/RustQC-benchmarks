@@ -7,8 +7,9 @@
                 "nf-core": {
                     "dupradar": {
                         "branch": "master",
-                        "git_sha": "e753770db613ce014b3c4bc94f6cba443427b726",
-                        "installed_by": ["modules"]
+                        "git_sha": "0208c4450a50d479a93428d995989e6bae6f9dc0",
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/dupradar/dupradar.diff"
                     },
                     "gunzip": {
                         "branch": "master",
@@ -18,6 +19,11 @@
                     "multiqc": {
                         "branch": "master",
                         "git_sha": "2c73cc8fa92cf48de3da0b643fdf357a8a290b36",
+                        "installed_by": ["modules"]
+                    },
+                    "picard/markduplicates": {
+                        "branch": "master",
+                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
                         "installed_by": ["modules"]
                     },
                     "preseq/lcextrap": {
@@ -65,6 +71,12 @@
                         "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
                         "installed_by": ["modules"]
                     },
+                    "rseqc/splitbam": {
+                        "branch": "master",
+                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/rseqc/splitbam/rseqc-splitbam.diff"
+                    },
                     "rseqc/tin": {
                         "branch": "master",
                         "git_sha": "eed5d14302a6c9070dcc25feeab707a27a4b3254",
@@ -96,6 +108,16 @@
                         "git_sha": "fe93fde0845f907fc91ad7cc7d797930408824df",
                         "installed_by": ["modules"]
                     },
+                    "star/align": {
+                        "branch": "master",
+                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
+                        "installed_by": ["modules"]
+                    },
+                    "star/genomegenerate": {
+                        "branch": "master",
+                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
+                        "installed_by": ["modules"]
+                    },
                     "subread/featurecounts": {
                         "branch": "master",
                         "git_sha": "eb1966338ee455671659c3dc2520057792342823",
@@ -107,17 +129,17 @@
                 "nf-core": {
                     "utils_nextflow_pipeline": {
                         "branch": "master",
-                        "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+                        "git_sha": "c2b22d85f30a706a3073387f30380704fcae013b",
                         "installed_by": ["subworkflows"]
                     },
                     "utils_nfcore_pipeline": {
                         "branch": "master",
-                        "git_sha": "271e7fc14eb1320364416d996fb077421f3faed2",
+                        "git_sha": "6ef220fd9252b42fb3c50348bbdbcb6246730686",
                         "installed_by": ["subworkflows"]
                     },
                     "utils_nfschema_plugin": {
                         "branch": "master",
-                        "git_sha": "4b406a74dc0449c0401ed87d5bfff4252fd277fd",
+                        "git_sha": "a7b27fd25bfa8dcc07d299e88bd790585901a436",
                         "installed_by": ["subworkflows"]
                     }
                 }
