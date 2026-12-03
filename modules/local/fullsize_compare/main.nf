@@ -38,6 +38,10 @@ process FULLSIZE_COMPARE {
  */
 process FULLSIZE_VERDICT {
     errorStrategy 'finish'
+    // An exec process runs inside the Nextflow head job and only reads one line, so keep its
+    // request small: the base default (6 GB) is more than a 4 GB head job has.
+    cpus 1
+    memory 1.GB
 
     input:
     path status
