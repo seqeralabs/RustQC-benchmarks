@@ -44,7 +44,10 @@ process FULLSIZE_VERDICT {
     memory 1.GB
 
     input:
-    path status
+    // `val`, not `path`: before Nextflow 26.07 (nextflow-io/nextflow#7272) an exec process
+    // gets a `path` input as its bare file name (`status.txt`), which the head job cannot
+    // find. A `val` keeps the full path of the file in the upstream task's work directory.
+    val status
 
     exec:
     def verdict = status.text.trim()
