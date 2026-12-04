@@ -20,7 +20,7 @@ nextflow_process {
                     file("${projectDir}/test-data/rna/small/test.bam", checkIfExists: true),
                     file("${projectDir}/test-data/rna/small/test.bam.bai", checkIfExists: true)
                 ])
-                input[1] = Channel.of([ [:], [] ])
+                input[1] = Channel.of([ [:], [], [] ])
                 """
             }
         }

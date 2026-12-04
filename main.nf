@@ -59,7 +59,7 @@ workflow {
         } else {
             SAMTOOLS_INDEX(ch_bam)
             ch_bam_bai = ch_bam
-                .combine(SAMTOOLS_INDEX.out.bai.map{ _m, bai -> bai })
+                .combine(SAMTOOLS_INDEX.out.index.map{ _m, bai -> bai })
                 .map{ m, bam, bai -> [ m, bam, bai ] }
         }
 

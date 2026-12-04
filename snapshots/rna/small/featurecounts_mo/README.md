@@ -43,7 +43,6 @@ The `# Program:` header line of each `.tsv` records the exact command. The tests
 
 ## Subread version
 
-The pipeline's `SUBREAD_FEATURECOUNTS` container is Subread **2.0.6**, but these references
-come from 2.1.1. On this dataset the default-mode outputs of the two versions agree; this was
-not checked separately for `-M` / `-O`. If `tests/rna/upstream/featurecounts_mo.nf.test` ever
-disagrees with these files, regenerate them from that test's outputs.
+The pipeline's `SUBREAD_FEATURECOUNTS` container is also Subread 2.1.1, the version
+nf-core/rnaseq uses, and `tests/rna/upstream/featurecounts_mo.nf.test` agrees with these files.
+If it ever disagrees, regenerate them from that test's outputs.

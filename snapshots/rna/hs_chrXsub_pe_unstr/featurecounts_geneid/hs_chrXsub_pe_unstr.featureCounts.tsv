@@ -1,4 +1,4 @@
-# Program:featureCounts v2.0.6; Command:"featureCounts" "-B" "-C" "-g" "gene_id" "-t" "exon" "-s" "0" "-p" "-T" "2" "-a" "genes_chrX.gtf" "-s" "0" "-o" "hs_chrXsub_pe_unstr.featureCounts.tsv" "ERR188383.Aligned.out.bam" 
+# Program:featureCounts v2.1.1; Command:"featureCounts" "-B" "-C" "-g" "gene_id" "-t" "exon" "-s" "0" "--tmpDir" "/tmp" "-p" "-T" "2" "-a" "genes_chrX.gtf" "-s" "0" "-o" "hs_chrXsub_pe_unstr.featureCounts.tsv" "ERR188383.Aligned.out.bam" 
 Geneid	Chr	Start	End	Strand	Length	ERR188383.Aligned.out.bam
 ENSG00000169100	X;X;X;X;X;X;X;X;X;X;X;X	1001;2128;2160;2194;4090;4090;4090;5041;5041;6748;6748;6748	1608;2268;2268;2268;4576;4576;4576;5139;5142;6937;6952;7573	-;-;-;-;-;-;-;-;-;-;-;-	2164	212
 ENSG00000234129	X;X;X;X;X;X;X;X;X;X;X;X;X;X;X;X;X	9574;21741;125069;131589;200237;217634;217634;217634;255824;268599;268599;268599;268599;272581;272581;272581;272581	10501;22044;125641;132236;200353;217734;217739;217734;255878;268688;268688;268688;268688;272807;272812;272836;272839	-;-;-;-;-;-;-;-;-;-;-;-;-;-;-;-;-	3080	2

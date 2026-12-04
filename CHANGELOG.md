@@ -25,4 +25,8 @@ Initial release of seqeralabs/rustqc-benchmarks, created with the [nf-core](http
 
 ### `Dependencies`
 
+- Update all nf-core modules to the versions nf-core/rnaseq `dev` uses: samtools 1.25 (was 1.22.1), Subread featureCounts 2.1.1 (was 2.0.6), MultiQC 1.35. RSeQC 5.0.4, Qualimap 2.3, preseq 3.2.0, dupRadar 1.38.0 and Picard 3.5.0 are unchanged. Regenerate the samtools and featureCounts references; only the samtools stats `COV` section and the featureCounts version header change
+- Follow the module interface changes: `SAMTOOLS_INDEX` emits `index`, `SAMTOOLS_SORT` and `SAMTOOLS_STATS` take `[meta, fasta, fai]`, and the Qualimap library protocol (`-p`) moves to `ext.args`, as in nf-core/rnaseq
+- Tests: `RUSTQC_IMAGE` selects the RustQC image for every test, not only the split_bam and featureCounts `-M`/`-O` tests
+
 ### `Deprecated`
