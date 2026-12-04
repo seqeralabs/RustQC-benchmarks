@@ -309,8 +309,8 @@ land in the task work dir (a Fusion/S3 mount), are the suspect. On Platform `/tm
 are on Fusion too: a run with `tmpDir = tempdir()` and a run with `scratch = true` plus
 `--tmp_dir /tmp/...` both still wrote them under `.fusion/tmp/`, and both gave wrong totals. So
 the full-size run now gives dupRadar a BAM sorted by HI tag, then read name
-(`samtools sort -t HI -n`, `SAMTOOLS_SORT_QUALIMAP`), with `--autosort false` (a one-line patch to
-the nf-core dupradar module, `modules/nf-core/dupradar/dupradar.diff`): Rsubread then pairs records
+(`samtools sort -t HI -n`, `SAMTOOLS_SORT_QUALIMAP`), with `--autosort false` (an option of the nf-core
+dupradar module since nf-core/modules#14090): Rsubread then pairs records
 as they come and writes no temporary files at all. A plain `sort -n` would mispair STAR's
 multi-mappers (R1 hit 1, R1 hit 2, R2 hit 1, ...); with `-t HI -n` the dupMatrix is byte-identical
 to the coordinate-sorted run off Fusion. dupRadar takes about 14 minutes instead of 3. The
