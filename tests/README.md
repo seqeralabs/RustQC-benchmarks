@@ -304,6 +304,34 @@ RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag featurecounts_mo
 The upstream references and how they were made are described in
 `snapshots/rna/small/rseqc/split_bam/README.md` and `snapshots/rna/small/featurecounts_mo/README.md`.
 
+## bigWig coverage-track tests
+
+`tests/rna/rustqc/bigwig.nf.test` (tag `bigwig`, 2 tests) checks the three bigWig tracks that
+`rustqc rna` writes for a stranded library: `bigwig/{sample}.bigWig`, `{sample}.forward.bigWig` and
+`{sample}.reverse.bigWig`, the files nf-core/rnaseq makes with `bedtools genomecov`, `bedClip` and
+`bedGraphToBigWig`.
+
+| Tool       | Regression method                  | Crosscheck method                   | Crosscheck tolerance / notes                                                   |
+| ---------- | ---------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| **bigwig** | `snapshot({lines, md5})` per track | `bedGraphMatch` (decoded intervals) | Exact: decoded intervals equal `bedtools genomecov` v2.31.1 + `bedClip` output |
+
+bigWig bytes differ between writers, so the tests decode each track to bedGraph with
+`bigWigToBedGraph` (the host binary if it is on the `PATH`, else the
+`quay.io/biocontainers/ucsc-bigwigtobedgraph` image through `docker run`) and compare the intervals.
+The decode runs in the nf-test `then` block, not in a Nextflow process. The references are in
+`snapshots/rna/small/bigwig/`.
+
+bigWig output comes from RustQC PR #114. Until it is released and `ghcr.io/seqeralabs/rustqc:dev`
+is rebuilt, the tests fail on the default image with _"does the RustQC image include bigWig
+support?"_. Run them against an image built from the PR with:
+
+```bash
+RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag bigwig
+```
+
+For a local image, give the full name (for example `docker.io/library/rustqc:pr114`), because
+`nextflow.config` sets `docker.registry = 'quay.io'` for image names that have no registry.
+
 ## CI / GitHub Actions
 
 Tests run automatically on pull requests via `.github/workflows/nf-test.yml`.
@@ -366,6 +394,15 @@ Automatically loaded by nf-test via the `libDir` config. Provides:
 
 - **`CompareUtils.extractLines(file, from, to)`**
   Extract a range of lines from a file.
+
+- **`CompareUtils.bedGraphFromBigWig(file)`**
+  Decode a bigWig file to bedGraph lines with `bigWigToBedGraph` (host binary, else Docker).
+
+- **`CompareUtils.bedGraphMatch(actualLines, expectedLines)`**
+  Exact `tsvMatch` of two bedGraph interval lists.
+
+- **`CompareUtils.md5BedGraphLines(lines)`**
+  MD5 of the lines as a newline-terminated file (equals `md5sum` of that file).
 
 ### ExactCompare (`tests/lib/ExactCompare.groovy`)
 

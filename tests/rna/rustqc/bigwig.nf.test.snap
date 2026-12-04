@@ -1,0 +1,19 @@
+{
+    "bigwig_regression": {
+        "content": [
+            {
+                "combined_lines": 54615,
+                "combined_md5": "ad5370cc6ef150d20cff064879f6881b",
+                "forward_lines": 24961,
+                "forward_md5": "20d27ec2a436abedf7f157b251eb945a",
+                "reverse_lines": 29656,
+                "reverse_md5": "fd64f43bdd33a977c07f8e18a920713b"
+            }
+        ],
+        "timestamp": "2026-12-03T15:15:31.872082",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.11.0"
+        }
+    }
+}
