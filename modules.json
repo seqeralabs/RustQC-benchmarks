@@ -7,9 +7,8 @@
                 "nf-core": {
                     "dupradar": {
                         "branch": "master",
-                        "git_sha": "0208c4450a50d479a93428d995989e6bae6f9dc0",
-                        "installed_by": ["modules"],
-                        "patch": "modules/nf-core/dupradar/dupradar.diff"
+                        "git_sha": "422155b5978d8ad62b04784aed60846bcc018251",
+                        "installed_by": ["modules"]
                     },
                     "gunzip": {
                         "branch": "master",
