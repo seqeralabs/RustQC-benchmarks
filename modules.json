@@ -12,114 +12,114 @@
                     },
                     "gunzip": {
                         "branch": "master",
-                        "git_sha": "96c57dfd98a0641886a67bd449fe33ee2ec0e374",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
                         "branch": "master",
-                        "git_sha": "2c73cc8fa92cf48de3da0b643fdf357a8a290b36",
+                        "git_sha": "868791e991feaaeff234b79f7910b6b442627529",
                         "installed_by": ["modules"]
                     },
                     "picard/markduplicates": {
                         "branch": "master",
-                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "preseq/lcextrap": {
                         "branch": "master",
-                        "git_sha": "b80fa93d646109e3dc86e79010bf7c0b0af8ce29",
+                        "git_sha": "f72135da1c6152ac6826c8048259eda4bde5b538",
                         "installed_by": ["modules"]
                     },
                     "qualimap/rnaseq": {
                         "branch": "master",
-                        "git_sha": "1d2684a52df064573979f069272122fc73e02662",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/bamstat": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/inferexperiment": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/innerdistance": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/junctionannotation": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/junctionsaturation": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/readdistribution": {
                         "branch": "master",
-                        "git_sha": "eed5d14302a6c9070dcc25feeab707a27a4b3254",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/readduplication": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "rseqc/splitbam": {
                         "branch": "master",
-                        "git_sha": "0145202ae8a9f39a4e7c533f667c38989af799b2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/rseqc/splitbam/rseqc-splitbam.diff"
                     },
                     "rseqc/tin": {
                         "branch": "master",
-                        "git_sha": "eed5d14302a6c9070dcc25feeab707a27a4b3254",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/rseqc/tin/rseqc-tin.diff"
                     },
                     "samtools/flagstat": {
                         "branch": "master",
-                        "git_sha": "1d2fbdcbca677bbe8da0f9d0d2bb7c02f2cab1c9",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/idxstats": {
                         "branch": "master",
-                        "git_sha": "1d2fbdcbca677bbe8da0f9d0d2bb7c02f2cab1c9",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/index": {
                         "branch": "master",
-                        "git_sha": "1d2fbdcbca677bbe8da0f9d0d2bb7c02f2cab1c9",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/sort": {
                         "branch": "master",
-                        "git_sha": "5cb9a8694da0a0e550921636bb60bc8c56445fd7",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/stats": {
                         "branch": "master",
-                        "git_sha": "fe93fde0845f907fc91ad7cc7d797930408824df",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "star/align": {
                         "branch": "master",
-                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "star/genomegenerate": {
                         "branch": "master",
-                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "subread/featurecounts": {
                         "branch": "master",
-                        "git_sha": "eb1966338ee455671659c3dc2520057792342823",
+                        "git_sha": "f72135da1c6152ac6826c8048259eda4bde5b538",
                         "installed_by": ["modules"]
                     }
                 }

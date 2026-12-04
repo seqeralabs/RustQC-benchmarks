@@ -66,11 +66,10 @@ release_regression:
     - path: featurecounts/{sample}.featureCounts.tsv
       reason: exons are listed in Subread featureCounts' order (RustQC #193)
     # RustQC #198 (samtools stats follows samtools 1.22.1: coverage histogram, error rate, GC-depth
-    # percentiles and the quality-columns comment). Identical on hs_chr6_pe_rev and hs_chr22_pe_fwd.
+    # percentiles and the quality-columns comment), then samtools 1.25 (COV is the exact depth on
+    # every dataset; supplementary duplicates and TLEN 0 pairs change SN where present).
     - path: samtools/{sample}.stats
-      datasets:
-        [hs_chrXsub_pe_unstr, sc_pe_rev, sc_se_rev, hs_ribo_chr19_22_se_fwd, hs_chrX_pe_unstr, hs_ribo_chr20_se_fwd]
-      reason: samtools stats lines changed to match samtools 1.22.1 (RustQC #198)
+      reason: samtools stats lines changed to match samtools 1.22.1 (RustQC #198) and 1.25
     # RustQC #201 (the pdf() call names the PDF by sample name only, as RSeQC does)
     - path: rseqc/junction_saturation/{sample}.junctionSaturation_plot.r
       reason: the pdf() line names the PDF by sample name only (RustQC #201)

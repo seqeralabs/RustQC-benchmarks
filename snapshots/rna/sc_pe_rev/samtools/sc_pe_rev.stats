@@ -1,4 +1,4 @@
-# This file was produced by samtools stats (1.22.1+htslib-1.22.1) and can be plotted using plot-bamstats
+# This file was produced by samtools stats (1.25+htslib-1.25) and can be plotted using plot-bamstats
 # This file contains statistics for all reads.
 # The command line was:  stats --threads 1 test.paired_end.sorted.bam
 # CHK, Checksum	[2]Read Names	[3]Sequences	[4]Qualities
@@ -1382,47 +1382,47 @@ IC	82	1	0	0	0
 IC	86	0	0	1	0
 IC	96	0	0	0	1
 # Coverage distribution. Use `grep ^COV | cut -f 2-` to extract this part.
-COV	[1-1]	1	6744
-COV	[2-2]	2	3680
-COV	[3-3]	3	743
-COV	[4-4]	4	508
-COV	[5-5]	5	357
+COV	[1-1]	1	6699
+COV	[2-2]	2	3678
+COV	[3-3]	3	728
+COV	[4-4]	4	475
+COV	[5-5]	5	407
 COV	[6-6]	6	251
 COV	[7-7]	7	336
-COV	[8-8]	8	446
-COV	[9-9]	9	442
-COV	[10-10]	10	575
-COV	[11-11]	11	509
-COV	[12-12]	12	348
-COV	[13-13]	13	332
-COV	[14-14]	14	363
-COV	[15-15]	15	369
-COV	[16-16]	16	387
-COV	[17-17]	17	342
+COV	[8-8]	8	452
+COV	[9-9]	9	458
+COV	[10-10]	10	579
+COV	[11-11]	11	512
+COV	[12-12]	12	341
+COV	[13-13]	13	353
+COV	[14-14]	14	367
+COV	[15-15]	15	330
+COV	[16-16]	16	381
+COV	[17-17]	17	340
 COV	[18-18]	18	365
-COV	[19-19]	19	364
-COV	[20-20]	20	393
-COV	[21-21]	21	424
-COV	[22-22]	22	424
-COV	[23-23]	23	360
-COV	[24-24]	24	315
-COV	[25-25]	25	293
-COV	[26-26]	26	222
-COV	[27-27]	27	168
-COV	[28-28]	28	207
+COV	[19-19]	19	359
+COV	[20-20]	20	382
+COV	[21-21]	21	401
+COV	[22-22]	22	416
+COV	[23-23]	23	381
+COV	[24-24]	24	325
+COV	[25-25]	25	288
+COV	[26-26]	26	224
+COV	[27-27]	27	180
+COV	[28-28]	28	214
 COV	[29-29]	29	159
 COV	[30-30]	30	150
 COV	[31-31]	31	116
 COV	[32-32]	32	73
 COV	[33-33]	33	55
 COV	[34-34]	34	56
-COV	[35-35]	35	34
-COV	[36-36]	36	43
-COV	[37-37]	37	26
-COV	[38-38]	38	22
-COV	[39-39]	39	5
-COV	[40-40]	40	11
-COV	[41-41]	41	3
+COV	[35-35]	35	37
+COV	[36-36]	36	44
+COV	[37-37]	37	22
+COV	[38-38]	38	23
+COV	[39-39]	39	10
+COV	[40-40]	40	6
+COV	[41-41]	41	2
 # GC-depth. Use `grep ^GCD | cut -f 2-` to extract this part. The columns are: GC%, unique sequence percentiles, 10th, 25th, 50th, 75th and 90th depth percentile
 GCD	0.0	16.667	0.000	0.000	0.000	0.000	0.000
 GCD	9.3	25.000	0.109	0.109	0.109	0.109	0.109

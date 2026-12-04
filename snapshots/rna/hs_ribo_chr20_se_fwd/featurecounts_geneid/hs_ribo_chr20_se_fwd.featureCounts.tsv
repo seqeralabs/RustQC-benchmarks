@@ -1,4 +1,4 @@
-# Program:featureCounts v2.0.6; Command:"featureCounts" "-B" "-C" "-g" "gene_id" "-t" "exon" "-s" "1" "-T" "2" "-a" "Homo_sapiens.GRCh38.111_chr20.gtf" "-s" "1" "-o" "hs_ribo_chr20_se_fwd.featureCounts.tsv" "SRX11780887_chr20.bam" 
+# Program:featureCounts v2.1.1; Command:"featureCounts" "-B" "-C" "-g" "gene_id" "-t" "exon" "-s" "1" "--tmpDir" "/tmp" "-T" "2" "-a" "Homo_sapiens.GRCh38.111_chr20.gtf" "-s" "1" "-o" "hs_ribo_chr20_se_fwd.featureCounts.tsv" "SRX11780887_chr20.bam" 
 Geneid	Chr	Start	End	Strand	Length	SRX11780887_chr20.bam
 ENSG00000229876	20;20;20	6446723;6473539;6527194	6446823;6473655;6528459	+;+;+	1484	0
 ENSG00000260861	20;20;20;20;20;20;20;20;20	1540144;1551938;1551960;1557581;1578338;1578338;1588560;1611357;1619869	1540335;1552038;1552049;1557744;1578694;1578694;1588669;1611563;1620009	-;-;-;-;-;-;-;-;-	1283	0
