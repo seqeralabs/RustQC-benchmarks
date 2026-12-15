@@ -17,6 +17,7 @@
 ----------------------------------------------------------------------------------------
 */
 
+include { softwareVersionsToYAML                 } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { BENCHMARK_FETCH                         } from '../modules/local/benchmark_fetch/main'
 include { GTF2BED                                 } from '../modules/local/gtf2bed'
 include { RUSTQC_RNA                              } from '../modules/local/rustqc_rna'
@@ -43,6 +44,8 @@ include { SAMTOOLS_STATS                          } from '../modules/nf-core/sam
 workflow BENCHMARK {
 
     main:
+
+    ch_versions = channel.empty()
 
     if (!(params.benchmark_arm in ['both', 'traditional', 'rustqc'])) {
         error("--benchmark_arm must be 'both', 'traditional' or 'rustqc' (got '${params.benchmark_arm}')")
@@ -100,6 +103,7 @@ workflow BENCHMARK {
         SAMTOOLS_INDEX_SETUP(ch_bam)
         ch_bam_bai_setup = ch_bam.join(SAMTOOLS_INDEX_SETUP.out.index).first()
         RUSTQC_RNA(ch_bam_bai_setup, ch_gtf)
+        ch_versions = ch_versions.mix(RUSTQC_RNA.out.versions)
     }
 
     //
@@ -117,6 +121,7 @@ workflow BENCHMARK {
         QUALIMAP_RNASEQ(SAMTOOLS_SORT_QUALIMAP.out.bam, ch_plain_gtf)
 
         GTF2BED(ch_plain_gtf.map { _m, f -> f })
+        ch_versions = ch_versions.mix(GTF2BED.out.versions)
         SUBREAD_FEATURECOUNTS(ch_bam.combine(ch_gtf))
 
         RSEQC_INFEREXPERIMENT(ch_bam_bai, GTF2BED.out.bed)
@@ -129,6 +134,18 @@ workflow BENCHMARK {
         RSEQC_TIN(ch_bam_bai, GTF2BED.out.bed)
 
         DUPRADAR(ch_bam, ch_bam.combine(ch_gtf).map { m, _bam, gtf -> [ m, gtf ] })
+        ch_versions = ch_versions.mix(DUPRADAR.out.versions)
         PRESEQ_LCEXTRAP(ch_bam)
     }
+
+    //
+    // Tool versions, as in the comparison workflow (pipeline_info/..._software_versions.yml)
+    //
+    softwareVersionsToYAML(ch_versions)
+        .collectFile(
+            storeDir: "${params.outdir}/pipeline_info",
+            name:  'rustqc_benchmarks_software_versions.yml',
+            sort: true,
+            newLine: true
+        )
 }
