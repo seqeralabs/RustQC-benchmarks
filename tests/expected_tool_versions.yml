@@ -23,8 +23,21 @@ upstream:
 modules:
   bioconductor-dupradar: modules/nf-core/dupradar
   subread: modules/nf-core/subread/featurecounts
-  rseqc: [modules/nf-core/rseqc/bamstat, modules/nf-core/rseqc/inferexperiment, modules/nf-core/rseqc/innerdistance, modules/nf-core/rseqc/junctionannotation, modules/nf-core/rseqc/junctionsaturation, modules/nf-core/rseqc/readdistribution, modules/nf-core/rseqc/readduplication, modules/nf-core/rseqc/tin]
+  rseqc:
+    - modules/nf-core/rseqc/bamstat
+    - modules/nf-core/rseqc/inferexperiment
+    - modules/nf-core/rseqc/innerdistance
+    - modules/nf-core/rseqc/junctionannotation
+    - modules/nf-core/rseqc/junctionsaturation
+    - modules/nf-core/rseqc/readdistribution
+    - modules/nf-core/rseqc/readduplication
+    - modules/nf-core/rseqc/tin
   preseq: modules/nf-core/preseq/lcextrap
-  samtools: [modules/nf-core/samtools/flagstat, modules/nf-core/samtools/idxstats, modules/nf-core/samtools/index, modules/nf-core/samtools/sort, modules/nf-core/samtools/stats]
+  samtools:
+    - modules/nf-core/samtools/flagstat
+    - modules/nf-core/samtools/idxstats
+    - modules/nf-core/samtools/index
+    - modules/nf-core/samtools/sort
+    - modules/nf-core/samtools/stats
   qualimap: modules/nf-core/qualimap/rnaseq
   multiqc: modules/nf-core/multiqc
