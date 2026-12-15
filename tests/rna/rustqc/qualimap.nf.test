@@ -78,14 +78,14 @@ nextflow_process {
 
             def upstreamDir = "${projectDir}/snapshots/rna/small/qualimap"
 
-            // Gene body coverage profiles: measured byte-identical to Qualimap for all
-            // three expression tiers.
+            // Gene body coverage profiles: the same rows and values as Qualimap for all three expression
+            // tiers (checks.Qualimap.sameValues: measured byte-identical here; values compared as doubles,
+            // as RustQC #207 dropped Java's E notation on purpose).
             ['total', 'high', 'low'].each { tier ->
                 def name = "coverage_profile_along_genes_(${tier}).txt"
                 def actualFile = "${rustqcDir}/qualimap/raw_data_qualimapReport/${name}"
                 assert path(actualFile).exists() : "${name} not found in: ${rustqcDir}"
-                assert path(actualFile).md5 == path("${upstreamDir}/raw_data_qualimapReport/${name}").md5 : \
-                    "${name} differs from upstream Qualimap"
+                checks.Qualimap.sameValues(path(actualFile).readLines(), path("${upstreamDir}/raw_data_qualimapReport/${name}").readLines(), name)
             }
 
             // rnaseq_qc_results.txt: identical to Qualimap 2.3, 5'-3' bias included, except
@@ -94,7 +94,7 @@ nextflow_process {
             //   - the order of junction motifs with equal percentages, which Qualimap takes
             //     from Java HashMap iteration: each tied run is compared as a set
             //     (ExactCompare.qualimapMotifTiesAsSets; no ties on this dataset today).
-            def results = { lines -> ExactCompare.qualimapMotifTiesAsSets('rnaseq_qc_results.txt', lines) }
+            def results = { lines -> ExactCompare.qualimapMotifTiesAsSets('rnaseq_qc_results.txt', checks.Qualimap.normaliseInfinity(lines)) }
             ExactCompare.exactMatch(
                 results(path(resultsFile).readLines()),
                 results(path("${upstreamDir}/rnaseq_qc_results.txt").readLines()),

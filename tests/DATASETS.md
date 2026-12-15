@@ -304,8 +304,8 @@ The report also records what the run was made of, so that a PASS is evidence of 
   (and `report/resources.md`).
 
 The order among TIN rows with identical coordinates is not compared (`Run.sortTieRuns`: tin.py leaves it
-unspecified); every value and the order of the coordinate groups are. A dataset can accept a named difference under
-`accepted_differences:` (the 40 kb smoke dataset accepts Qualimap's coverage-profile number format only).
+unspecified); every value and the order of the coordinate groups are. Qualimap's coverage profiles are compared as
+doubles and `inf` equals `∞` (RustQC #207 removed the Java number formatting on purpose); everything else is exact.
 
 A single-end dataset sets `meta.single_end: true` in `tests/datasets.yml` (`--params-json` then
 prints `single_end` and no `fastq_2`); inner_distance is not run on it.

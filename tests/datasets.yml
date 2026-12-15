@@ -385,16 +385,6 @@ datasets:
       dir: .fullsize/references/hs_chr22_wts_smoke
     # A degenerate dupRadar fit on a 40 kb genome: the slope differs from R's, as documented for
     # the small datasets (tests/DATASETS.md)
-    # Accepted, until RustQC prints Java's number format: a Qualimap coverage-profile value below 1e-3
-    # (raw_data_qualimapReport/coverage_profile_along_genes_(<tier>).txt, position 4.0): Java
-    # Double.toString prints `4.0<TAB>9.70873786407767E-4`, RustQC (`{:?}`, src/rna/qualimap/output.rs
-    # write_coverage_profile) `4.0<TAB>0.000970873786407767`. The values are compared, not the format;
-    # nothing else of Qualimap is excused. Not accepted on the full-size dataset, which is exposed too
-    # (fix: RustQC branch fix/qualimap-java-double).
-    # Also accepted: an infinite 5'-3' bias (a zero bias on 40 kb of data) is `inf` in RustQC
-    # (src/rna/qualimap/format.rs, `v.to_string()` of a non-finite value) and `∞` in Qualimap, in
-    # rnaseq_qc_results.txt, line `    5'-3' bias = ...`. Nothing else of that file is excused.
-    accepted_differences: [qualimap.coverage_profile_number_format, qualimap.infinite_bias_symbol]
     expect:
       dupradar: regression
     tags: [pe, hs, grch38, smoke]
