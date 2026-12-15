@@ -16,7 +16,7 @@ Initial release of seqeralabs/rustqc-benchmarks, created with the [nf-core](http
 
 ### `Changed`
 
-- Full-size run: enable every upstream tool (TIN, junction saturation, inner distance, Qualimap, preseq, MultiQC) and compare the first five with RustQC (`Checks.FULL_SIZE_TOOLS`); record every tool's version (`pipeline_info/tool_versions.txt`) and fail on a version the RustQC docs do not claim (`tests/expected_tool_versions.yml`); trace the runtime, CPU and memory of every process (`bin/trace_report.py`); pin the RustQC image by digest (`rustqc_image` input of the Seqera workflow); key the cached results on the image and the tools' configuration, and the cached BAM on `conf/fullsize_align.config` only; sample 200,000 reads in RustQC's infer_experiment like RSeQC; support a single-end dataset (`--single_end`); add a full-size smoke workflow
+- Full-size run: enable every upstream tool (TIN, junction saturation, inner distance, Qualimap, preseq, MultiQC) and compare the first five with RustQC (`Checks.FULL_SIZE_TOOLS`); record every tool's version (`pipeline_info/tool_versions.txt`) and fail on a version the RustQC docs do not claim (`tests/expected_tool_versions.yml`); trace the runtime, CPU and memory of every process (`bin/trace_report.py`); pin the RustQC image by digest (`rustqc_image` input of the Seqera workflow); key the cached results on the image and the tools' configuration, and the cached BAM on `conf/fullsize_align.config` only; sample 200,000 reads in RustQC's infer_experiment like RSeQC; support a single-end dataset (`--single_end`); add a full-size smoke job to the nf-test workflow
 
 - Remove `bed` parameter — BED is always auto-derived from GTF via GTF2BED (no user-provided BED input)
 - Make `--gtf` a required parameter (like `--bam`)

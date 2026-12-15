@@ -368,7 +368,7 @@ the resources in `conf/fullsize.config` are estimates to tune after the first ru
 
 ### Smoke test
 
-`.github/workflows/fullsize-smoke.yml` runs it on every pull request that touches the pipeline
+The `fullsize-smoke` job of `.github/workflows/nf-test.yml` runs it on every pull request
 (Nextflow 26.04.7, docker) and prints the report, the version table and the resource table in the
 job summary.
 

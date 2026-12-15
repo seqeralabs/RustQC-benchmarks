@@ -34,6 +34,7 @@ on:
           - release_regression
           - large
           - refgen
+          - fullsize_smoke
       datasets:
         description: "Only these dataset ids from tests/datasets.yml, comma-separated (empty: all)"
         type: string
@@ -96,6 +97,7 @@ jobs:
               case "$TEST_MODE" in
                 large) run_small=false; run_large=true ;;
                 refgen) run_small=false; run_refgen=true ;;
+                fullsize_smoke) run_small=false ;;
               esac ;;
           esac
           {
@@ -362,6 +364,71 @@ jobs:
           path: ${{ runner.temp }}/upstream-references/
           if-no-files-found: error
 
+  # The full-size run (workflows/fullsize.nf, tests/DATASETS.md#full-size-tier) on a 40 kb chr22 slice,
+  # in a few minutes: the whole path (STAR two-pass, Picard, RustQC, every upstream tool, the
+  # comparison, the tool-version check, the verdict and the resource table), so a change that would
+  # break the real run on Seqera Platform shows here first. The numbers mean nothing (dupRadar is
+  # `regression` on this dataset). Nextflow 26.04.7 is Platform's version.
+  fullsize-smoke:
+    name: "fullsize smoke | docker | 26.04.7"
+    needs: [nf-test-changes]
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.test_mode == 'all' || github.event.inputs.test_mode == 'fullsize_smoke')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NXF_ANSI_LOG: false
+      NXF_VERSION: "26.04.7"
+      DATASET: hs_chr22_wts_smoke
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: nf-core/setup-nextflow@c66f1bfa2dc817ae23f4b34eaa26fa5f1453ca71 # v3.1.0
+        with:
+          version: "${{ env.NXF_VERSION }}"
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+
+      - name: Run the full-size workflow on the smoke dataset
+        run: |
+          python -m pip install pyyaml==6.0.4
+          args=$(python tests/fetch_testdata.py --params-json "$DATASET" | jq -r 'to_entries[] | "--\(.key) \(.value)"')
+          image="${RUSTQC_IMAGE:-ghcr.io/seqeralabs/rustqc:dev}"
+          # shellcheck disable=SC2086
+          nextflow run . --fullsize -profile docker,fullsize --outdir results \
+            --fullsize_max_cpus 4 --fullsize_max_memory 12.GB --rustqc_image "$image" $args
+
+      # The trace is complete only after the run: the resource table is added to the report here
+      - name: Resource table and report
+        if: ${{ always() }}
+        run: |
+          [ -f results/pipeline_info/execution_trace.tsv ] && python bin/trace_report.py results > /dev/null || true
+          {
+            echo "## Full-size smoke run (${DATASET})"
+            echo
+            [ -f results/report/comparison.md ] && cat results/report/comparison.md
+            echo
+            echo "### Tool versions file"
+            echo
+            echo '```'
+            cat results/pipeline_info/tool_versions.txt 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          name: fullsize-smoke-report
+          path: |
+            results/report/
+            results/pipeline_info/
+          if-no-files-found: ignore
+
   # The conda pins of the upstream modules are the tool versions RustQC's documentation claims
   # (tests/expected_tool_versions.yml; the full-size run checks the versions that really ran)
   tool-versions:
@@ -383,7 +450,7 @@ jobs:
           python tests/check_tool_versions.py
 
   confirm-pass:
-    needs: [nf-test, nf-test-large, refgen, tool-versions]
+    needs: [nf-test, nf-test-large, refgen, tool-versions, fullsize-smoke]
     if: always()
     runs-on: # use GitHub runners
       - "ubuntu-latest"
