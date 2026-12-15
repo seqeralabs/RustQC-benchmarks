@@ -330,15 +330,13 @@ bigWig bytes differ between writers, so the tests decode each track to bedGraph 
 The decode runs in the nf-test `then` block, not in a Nextflow process. The references are in
 `snapshots/rna/small/bigwig/`.
 
-bigWig output comes from RustQC PR #114. Until it is released and `ghcr.io/seqeralabs/rustqc:dev`
-is rebuilt, the tests fail on the default image with _"does the RustQC image include bigWig
-support?"_. Run them against an image built from the PR with:
+To run them against another RustQC build, point them at its image:
 
 ```bash
 RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag bigwig
 ```
 
-For a local image, give the full name (for example `docker.io/library/rustqc:pr114`), because
+For a local image, give the full name (for example `docker.io/library/rustqc:local`), because
 `nextflow.config` sets `docker.registry = 'quay.io'` for image names that have no registry.
 
 ## CI / GitHub Actions

@@ -10,7 +10,7 @@ nextflow_process {
     tag "bigwig"
     tag "small"
 
-    // bigWig output needs RustQC PR #114 (see rustqc_extra_args.config for RUSTQC_IMAGE).
+    // RUSTQC_IMAGE runs these against another RustQC build (see rustqc_extra_args.config).
     //
     // bigWig bytes differ between writers, so every assertion decodes the
     // tracks to bedGraph intervals and compares those.
@@ -44,9 +44,9 @@ nextflow_process {
             def forward  = path("${rustqcDir}/bigwig/test.forward.bigWig")
             def reverse  = path("${rustqcDir}/bigwig/test.reverse.bigWig")
 
-            assert combined.exists() : "test.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
-            assert forward.exists()  : "test.forward.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
-            assert reverse.exists()  : "test.reverse.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
+            assert combined.exists() : "test.bigWig not found in ${rustqcDir}/bigwig/"
+            assert forward.exists()  : "test.forward.bigWig not found in ${rustqcDir}/bigwig/"
+            assert reverse.exists()  : "test.reverse.bigWig not found in ${rustqcDir}/bigwig/"
 
             // Decode each track to bedGraph intervals
             def combinedBg = CompareUtils.bedGraphFromBigWig(combined)
@@ -95,9 +95,9 @@ nextflow_process {
             def forward  = path("${rustqcDir}/bigwig/test.forward.bigWig")
             def reverse  = path("${rustqcDir}/bigwig/test.reverse.bigWig")
 
-            assert combined.exists() : "test.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
-            assert forward.exists()  : "test.forward.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
-            assert reverse.exists()  : "test.reverse.bigWig not found in ${rustqcDir}/bigwig/ — does the RustQC image include bigWig support? (requires RustQC #114)"
+            assert combined.exists() : "test.bigWig not found in ${rustqcDir}/bigwig/"
+            assert forward.exists()  : "test.forward.bigWig not found in ${rustqcDir}/bigwig/"
+            assert reverse.exists()  : "test.reverse.bigWig not found in ${rustqcDir}/bigwig/"
 
             def refDir = "${projectDir}/snapshots/rna/small/bigwig"
 
