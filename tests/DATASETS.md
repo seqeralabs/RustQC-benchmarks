@@ -299,7 +299,7 @@ The report also records what the run was made of, so that a PASS is evidence of 
   `tests/expected_tool_versions.yml` lists (the versions the RustQC docs claim; CI also checks the
   modules' conda pins, `tests/check_tool_versions.py`);
 - per-process runtime, CPU and peak memory from Nextflow's trace
-  (`pipeline_info/execution_trace.tsv`). The trace is complete only after the run: run
+  (`pipeline_info/execution_trace_<time>.txt`). The trace is complete only after the run: run
   `python bin/trace_report.py <outdir>` on it to add the table to `report/comparison.md`
   (and `report/resources.md`).
 

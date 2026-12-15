@@ -3,8 +3,7 @@
 
     trace_report.py <outdir> [--trace FILE]
 
-Reads <outdir>/pipeline_info/execution_trace.tsv (conf/fullsize.config writes it with raw
-values), prints a markdown table and writes it to <outdir>/report/resources.md; if
+Reads <outdir>/pipeline_info/execution_trace*.txt (conf/fullsize.config makes it raw: ms and bytes), prints a markdown table and writes it to <outdir>/report/resources.md; if
 <outdir>/report/comparison.md exists, the table is appended to it (replacing an earlier one),
 so the report shows speed and memory next to the verdict. RustQC and the upstream tools are
 separate groups. Run it after the run: the trace file is only complete then. Standard library only.
@@ -54,7 +53,7 @@ def main():
     ap.add_argument("--trace")
     a = ap.parse_args()
     out = Path(a.outdir)
-    trace = Path(a.trace) if a.trace else out / "pipeline_info" / "execution_trace.tsv"
+    trace = Path(a.trace) if a.trace else next(iter(sorted((out / "pipeline_info").glob("execution_trace*.txt"))), out / "pipeline_info" / "execution_trace.txt")
     if not trace.is_file():
         sys.exit(f"no trace file {trace}")
     rows = defaultdict(list)

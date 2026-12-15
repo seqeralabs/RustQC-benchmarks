@@ -407,7 +407,7 @@ jobs:
       - name: Resource table and report
         if: ${{ always() }}
         run: |
-          [ -f results/pipeline_info/execution_trace.tsv ] && python bin/trace_report.py results > /dev/null || true
+          [ -f results/pipeline_info/execution_trace_<time>.txt ] && python bin/trace_report.py results > /dev/null || true
           {
             echo "## Full-size smoke run (${DATASET})"
             echo

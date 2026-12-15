@@ -42,6 +42,7 @@ workflow FULLSIZE {
     // Read layout: --single_end (the dataset's meta.single_end, set by tests/fetch_testdata.py --params-json)
     def single_end = params.single_end as boolean
     def meta   = [ id: sample, single_end: single_end ]
+    log.info "Reads: ${single_end ? 'single' : 'paired'}-end (--single_end ${params.single_end} ${params.single_end?.getClass()?.simpleName})"
 
     ch_gtf = channel.value(file(params.gtf, checkIfExists: true))
 

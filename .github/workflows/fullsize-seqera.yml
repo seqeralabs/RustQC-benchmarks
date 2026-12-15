@@ -161,7 +161,7 @@ jobs:
             echo "- Revision: \`$REVISION\`"
             echo "- RustQC image: \`$IMAGE_TAG\` = \`$IMAGE_DIGEST\` (the run uses the digest)"
             echo "- Report when it finishes: \`$OUTDIR/report/comparison.md\` (PASS or FAIL per tool, tool versions; the run itself fails on a FAIL or a version mismatch)"
-            echo "- Timing and memory table: after the run, \`python bin/trace_report.py <outdir>\` appends it to the report from \`$OUTDIR/pipeline_info/execution_trace.tsv\`"
+            echo "- Timing and memory table: after the run, \`python bin/trace_report.py <outdir>\` appends it to the report from \`$OUTDIR/pipeline_info/execution_trace_<time>.txt\`"
             echo "- STAR index key: \`$INDEX_KEY\`, BAM key: \`$BAM_KEY\` (reused from S3 when already built)"
           } >> "$GITHUB_STEP_SUMMARY"
 

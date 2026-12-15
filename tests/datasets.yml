@@ -385,6 +385,14 @@ datasets:
       dir: .fullsize/references/hs_chr22_wts_smoke
     # A degenerate dupRadar fit on a 40 kb genome: the slope differs from R's, as documented for
     # the small datasets (tests/DATASETS.md)
+    #
+    # Two more tools differ from upstream on tiny data only, in ways that are ties or number formats
+    # (found by the first smoke run; not RustQC regressions this pipeline can fix):
+    #   tin: transcripts with identical coordinates and TIN 0.0 come in another order than tin.py's
+    #   qualimap: a coverage value below 1e-3 is printed as 9.70873786407767E-4 by Java, 0.000970873786407767 by RustQC
+    # They stay `match` on the full-size dataset; if they fail there, that is a RustQC finding.
     expect:
       dupradar: regression
+      tin: regression
+      qualimap: regression
     tags: [pe, hs, grch38, smoke]

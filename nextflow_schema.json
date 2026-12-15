@@ -280,11 +280,6 @@
                     "pattern": "^(\\d+\\.?\\s*(s|m|h|d|day)\\s*)+$",
                     "description": "Longest time a full-size task may ask for."
                 },
-                "fullsize_trace": {
-                    "type": "boolean",
-                    "default": true,
-                    "description": "Write the Nextflow trace to <outdir>/pipeline_info/execution_trace.tsv, the source of the report's per-task runtime, CPU and memory table (bin/trace_report.py)."
-                },
                 "dataset": {
                     "type": "string",
                     "description": "Entry of tests/datasets.yml the comparison uses (its sample name and per-tool expectations). Set by the fullsize profile."
