@@ -34,7 +34,13 @@ class Qualimap extends ToolCheck {
                 run.assertIdentical(rel, rel, what)
             }
         }
-        def results = { List<String> lines -> ExactCompare.qualimapMotifTiesAsSets('rnaseq_qc_results.txt', lines) }
+        // Accepted difference `qualimap.infinite_bias_symbol`: an infinite bias (a 5' or 3' bias of 0 in the
+        // ratio) is `inf` in RustQC (src/rna/qualimap/format.rs, `v.to_string()`), `∞` in Qualimap's Java
+        boolean infinity = run.ds.accepts('qualimap.infinite_bias_symbol')
+        def results = { List<String> lines ->
+            def l = infinity ? lines.collect { it.replaceAll(/^(\s+.*bias = )-?inf$/) { all, head -> all.contains('-inf') ? head + '-∞' : head + '∞' } } : lines
+            ExactCompare.qualimapMotifTiesAsSets('rnaseq_qc_results.txt', l)
+        }
         ExactCompare.exactMatch(
             results(run.output(outputs[0]).readLines()),
             results(run.referenceLines('qualimap/rnaseq_qc_results.txt')),
