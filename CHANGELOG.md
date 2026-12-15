@@ -9,6 +9,7 @@ Initial release of seqeralabs/rustqc-benchmarks, created with the [nf-core](http
 
 ### `Added`
 
+- Add a benchmark mode (`--benchmark`, `-profile benchmark`, `workflows/benchmark.nf`, `bin/benchmark.sh`, `bin/benchmark_report.py`): the traditional tools and RustQC on the same pinned GM12878 REP1 BAM, A/B/B/A repeats, wall time, CPU time and peak RSS per task from the Nextflow trace, as a table in the shape of the RustQC docs plus CSV and JSON, with a smoke test (`tests/benchmark.nf.test`)
 - Add Qualimap rnaseq upstream module with name-sorted BAM (via `SAMTOOLS_SORT_QUALIMAP`) to the benchmarking pipeline
 - Add GTF2BED local module (`modules/local/gtf2bed/`, `bin/gtf2bed`) to auto-derive BED gene model from GTF annotation
 - Add shared `ch_bed` channel used by all BED-dependent upstream RSeQC tools (read_distribution, inner_distance, junction_annotation, junction_saturation, infer_experiment, tin)
