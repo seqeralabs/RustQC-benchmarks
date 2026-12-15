@@ -49,8 +49,9 @@ outdir="$(cd "$outdir" && pwd)"
 
 # Defaults from the profile: read them with `nextflow config` so there is one source of truth
 cfg() { "$nxf" config "$repo" -profile "$profile" -flat 2>/dev/null | sed -n "s/^params\.$1 = '\(.*\)'$/\1/p"; }
-bam_url="${bam_url:-$(cfg benchmark_bam_url)}"; gtf_url="${gtf_url:-$(cfg benchmark_gtf_url)}"
-bam_md5="${bam_md5:-$(cfg benchmark_bam_md5)}"; gtf_md5="${gtf_md5:-$(cfg benchmark_gtf_md5)}"
+# The profile's md5 belongs to the profile's URL: with --bam-url/--gtf-url only --bam-md5/--gtf-md5 count
+if [[ -z "$bam_url" ]]; then bam_url="$(cfg benchmark_bam_url)"; bam_md5="${bam_md5:-$(cfg benchmark_bam_md5)}"; fi
+if [[ -z "$gtf_url" ]]; then gtf_url="$(cfg benchmark_gtf_url)"; gtf_md5="${gtf_md5:-$(cfg benchmark_gtf_md5)}"; fi
 [[ -n "$bam_url" && -n "$gtf_url" ]] || { echo "no input URLs: use -P benchmark or --bam-url/--gtf-url" >&2; exit 2; }
 
 fetch() { # url md5 -> path of the verified file
@@ -70,7 +71,7 @@ for slot in "${order[@]}"; do
   n=$((n + 1)); arm="$(arm_name "$slot")"; label="$(printf 'slot_%02d_%s' "$n" "$arm")"
   echo "=== $label: $(date -u +%FT%TZ) ==="
   "$nxf" run "$repo" --benchmark --benchmark_arm "$arm" \
-    --benchmark_bam_url '' --benchmark_gtf_url '' --bam "$bam" --gtf "$gtf" \
+    --bam "$bam" --gtf "$gtf" \
     -profile "$profile" --outdir "$outdir/$label" -w "$outdir/work/$label" \
     ${nxf_args[@]+"${nxf_args[@]}"}
   rm -rf "$outdir/work/$label"

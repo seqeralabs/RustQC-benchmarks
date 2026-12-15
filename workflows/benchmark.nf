@@ -58,11 +58,12 @@ workflow BENCHMARK {
     ]
 
     //
-    // Inputs: pinned downloads (md5-verified, fetched once) or local files
+    // Inputs: local --bam/--gtf files (bin/benchmark.sh downloads and verifies them itself), or
+    // the pinned downloads (md5-verified, fetched once)
     //
-    if (params.benchmark_bam_url) {
-        def bam_name = params.benchmark_bam_url.tokenize('/')[-1]
-        def gtf_name = params.benchmark_gtf_url.tokenize('/')[-1]
+    if (!params.bam && params.benchmark_bam_url) {
+        def bam_name = file(params.benchmark_bam_url).name
+        def gtf_name = file(params.benchmark_gtf_url).name
         BENCHMARK_FETCH(channel.of(
             [ bam_name, params.benchmark_bam_url, params.benchmark_bam_md5 ],
             [ gtf_name, params.benchmark_gtf_url, params.benchmark_gtf_md5 ],
