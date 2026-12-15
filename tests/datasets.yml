@@ -389,7 +389,9 @@ datasets:
     # Two more tools differ from upstream on tiny data only, in ways that are ties or number formats
     # (found by the first smoke run; not RustQC regressions this pipeline can fix):
     #   tin: transcripts with identical coordinates and TIN 0.0 come in another order than tin.py's
-    #   qualimap: a coverage value below 1e-3 is printed as 9.70873786407767E-4 by Java, 0.000970873786407767 by RustQC
+    #   qualimap: raw_data_qualimapReport/coverage_profile_along_genes_(<tier>).txt, the row at position 4.0: Qualimap (Java
+    #     Double.toString) prints `4.0<TAB>9.70873786407767E-4`, RustQC (Rust `{:?}`, src/rna/qualimap/output.rs write_coverage_profile)
+    #     prints `4.0<TAB>0.000970873786407767`. Any value below 1e-3 differs, so the full-size dataset is exposed too
     # They stay `match` on the full-size dataset; if they fail there, that is a RustQC finding.
     expect:
       dupradar: regression
