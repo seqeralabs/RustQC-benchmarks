@@ -40,9 +40,10 @@ workflow FULLSIZE {
     def index_dir = params.star_index_dir ?: "${params.outdir}/cache/star_index"
     def bam_dir   = params.bam_dir ?: "${params.outdir}/cache/bam"
     // Read layout: --single_end (the dataset's meta.single_end, set by tests/fetch_testdata.py --params-json)
-    def single_end = params.single_end as boolean
+    // toString(): `--single_end false` on the command line is the String 'false', and 'false' as boolean is true
+    def single_end = params.single_end.toString().toBoolean()
     def meta   = [ id: sample, single_end: single_end ]
-    log.info "Reads: ${single_end ? 'single' : 'paired'}-end (--single_end ${params.single_end} ${params.single_end?.getClass()?.simpleName})"
+    log.info "Reads: ${single_end ? 'single' : 'paired'}-end"
 
     ch_gtf = channel.value(file(params.gtf, checkIfExists: true))
 
