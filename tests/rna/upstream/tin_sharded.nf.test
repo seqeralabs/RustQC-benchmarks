@@ -1,0 +1,53 @@
+import datasets.Datasets
+
+// The sharded upstream TIN (subworkflows/local/tin_sharded) against one unsharded tin.py run
+// on the same BAM and BED: tin.xls and summary.txt must be byte-identical. Shard counts:
+//   3  several shards per sample on a multi-contig annotation, and
+//   8  more shards than contigs (hs_chr6_pe_rev has one contig, so the contig is split).
+nextflow_workflow {
+
+    name "Test sharded upstream RSeQC TIN"
+    script "../../workflows/tin_sharded_vs_unsharded.nf"
+    workflow "TIN_SHARDED_VS_UNSHARDED"
+
+    tag "upstream"
+    tag "rna"
+    tag "tin"
+    tag "small"
+
+    [ ['hs_chr6_pe_rev', 8], ['hs_chr22_pe_fwd', 3], ['sc_pe_rev', 3] ].each { id, n ->
+
+        test("${id} - TIN in ${n} shards equals unsharded TIN") {
+
+            def ds = Datasets.get(id)
+
+            when {
+                workflow {
+                    """
+                    input[0] = Channel.of([
+                        ${ds.metaLiteral()},
+                        file('${ds.inputs.bam}', checkIfExists: true),
+                        file('${ds.inputs.bai}', checkIfExists: true)
+                    ]).first()
+                    input[1] = Channel.fromPath('${ds.inputs.gtf}', checkIfExists: true).first()
+                    input[2] = ${n}
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+
+                def refXls = path(workflow.out.unsharded_xls[0][1])
+                def refTxt = path(workflow.out.unsharded_txt[0][1])
+                def xls    = path(workflow.out.sharded_xls[0][1])
+                def txt    = path(workflow.out.sharded_txt[0][1])
+
+                // Guard against an empty comparison: the reference has a header and rows
+                assert refXls.readLines().size() > 1
+                assert xls.md5 == refXls.md5 : "sharded tin.xls differs from the unsharded one"
+                assert txt.md5 == refTxt.md5 : "sharded summary.txt differs from the unsharded one"
+            }
+        }
+    }
+}

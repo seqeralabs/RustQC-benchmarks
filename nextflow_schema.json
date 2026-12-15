@@ -76,6 +76,12 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Run the upstream reference tools (dupRadar, featureCounts, preseq, RSeQC, samtools)."
+                },
+                "tin_shards": {
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "description": "Run the upstream RSeQC tin.py on this many shards of the BED, in parallel, and merge them into the output of one unsharded run (subworkflows/local/tin_sharded). The full-size profile uses 8."
                 }
             }
         },

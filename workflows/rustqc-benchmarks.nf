@@ -14,6 +14,9 @@ include { RUSTQC_RNA             } from '../modules/local/rustqc_rna'
 // nf-core modules
 include { MULTIQC                                  } from '../modules/nf-core/multiqc/main'
 
+// Local subworkflows
+include { TIN_SHARDED            } from '../subworkflows/local/tin_sharded/main'
+
 // nf-core modules: upstream reference tools
 include { GUNZIP as GUNZIP_GTF                    } from '../modules/nf-core/gunzip/main'
 include { DUPRADAR                                } from '../modules/nf-core/dupradar/main'
@@ -28,7 +31,6 @@ include { RSEQC_READDISTRIBUTION                  } from '../modules/nf-core/rse
 include { RSEQC_JUNCTIONANNOTATION                } from '../modules/nf-core/rseqc/junctionannotation/main'
 include { RSEQC_JUNCTIONSATURATION                } from '../modules/nf-core/rseqc/junctionsaturation/main'
 include { RSEQC_INNERDISTANCE                     } from '../modules/nf-core/rseqc/innerdistance/main'
-include { RSEQC_TIN                               } from '../modules/nf-core/rseqc/tin/main'
 include { SAMTOOLS_FLAGSTAT                       } from '../modules/nf-core/samtools/flagstat/main'
 include { SAMTOOLS_IDXSTATS                       } from '../modules/nf-core/samtools/idxstats/main'
 include { SAMTOOLS_SORT as SAMTOOLS_SORT_QUALIMAP } from '../modules/nf-core/samtools/sort/main'
@@ -153,7 +155,8 @@ workflow RUSTQC_BENCHMARKS {
         RSEQC_JUNCTIONSATURATION(ch_bam_bai, ch_bed)
         // inner_distance needs read pairs: not run on a single-end BAM
         RSEQC_INNERDISTANCE(ch_bam_bai.filter{ meta, _bam, _bai -> !meta.single_end }, ch_bed)
-        RSEQC_TIN(ch_bam_bai, ch_bed)
+        // tin.py is single-threaded and takes hours on a full-size BAM: run it on --tin_shards shards
+        TIN_SHARDED(ch_bam_bai, ch_bed, params.tin_shards)
 
         //
         // Versions of every upstream tool. Mixed from each module's own `versions_*` output rather
@@ -170,7 +173,7 @@ workflow RUSTQC_BENCHMARKS {
             .mix(RSEQC_JUNCTIONANNOTATION.out.versions_rseqc)
             .mix(RSEQC_JUNCTIONSATURATION.out.versions_rseqc)
             .mix(RSEQC_INNERDISTANCE.out.versions_rseqc)
-            .mix(RSEQC_TIN.out.versions_rseqc)
+            .mix(TIN_SHARDED.out.versions)
             .mix(SAMTOOLS_FLAGSTAT.out.versions_samtools)
             .mix(SAMTOOLS_IDXSTATS.out.versions_samtools)
             .mix(SAMTOOLS_STATS.out.versions_samtools)
@@ -218,8 +221,8 @@ workflow RUSTQC_BENCHMARKS {
             .mix(SAMTOOLS_FLAGSTAT.out.flagstat)
             .mix(SAMTOOLS_IDXSTATS.out.idxstats)
             .mix(SAMTOOLS_STATS.out.stats)
-            .mix(RSEQC_TIN.out.txt)
-            .mix(RSEQC_TIN.out.xls)
+            .mix(TIN_SHARDED.out.txt)
+            .mix(TIN_SHARDED.out.xls)
             .mix(RSEQC_INNERDISTANCE.out.distance)
             .mix(RSEQC_INNERDISTANCE.out.freq)
             .mix(RSEQC_JUNCTIONSATURATION.out.rscript)
