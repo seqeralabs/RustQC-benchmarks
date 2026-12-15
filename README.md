@@ -146,10 +146,9 @@ with every output on. The modules, containers/conda environments and `ext.args` 
 
 **Inputs.** GM12878 REP1, paired-end, reverse-stranded, ~186M reads: the nf-core/rnaseq megatests
 `GM12878_REP1.markdup.sorted.bam` (12,154,327,040 bytes), downloaded once and md5-verified into
-`<outdir>/inputs` (`benchmark_bam_md5`/`benchmark_gtf_md5` in `conf/benchmark.config`; the md5 of what
-a run downloaded is written to `benchmark_params.json`). **The BAM is aligned to GRCh37** (Ensembl
+`<outdir>/inputs` (md5 pinned in `conf/benchmark.config`, also written to `benchmark_params.json`). **The BAM is aligned to GRCh37** (Ensembl
 names, chr1 = 249,250,621 bp, STAR 2.6.1d), not GRCh38, and goes with the iGenomes Ensembl GRCh37
-`genes.gtf`. The `results-<hash>` folder of the megatests bucket is not a permanent location: keep a
+`genes.gtf` (63,677 genes, which is the gene count the docs quote). The `results-<hash>` folder of the megatests bucket is not a permanent location: keep a
 mirror of the BAM and point `--bam-url` at it if it disappears.
 
 **Smoke test.** `nf-test test --tag benchmark` runs both arms once on the small chr6 dataset and checks

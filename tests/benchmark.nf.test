@@ -27,10 +27,12 @@ nextflow_pipeline {
                 'Qualimap rnaseq', 'dupRadar', 'preseq lc_extrap',
             ]
 
-            // The report, as bin/benchmark.sh runs it
+            // The report, as bin/benchmark.sh runs it. nf-test redirects the trace to
+            // <test dir>/meta/trace.csv, a sibling of the output dir, so read the test dir
             def report = new File("${params.outdir}/report")
+            def testDir = new File(params.outdir.toString()).absoluteFile.parentFile
             def proc = ['python3', '-I', "${projectDir}/bin/benchmark_report.py",
-                        '--dir', params.outdir, '--out', report.toString()].execute()
+                        '--dir', testDir.toString(), '--out', report.toString()].execute()
             def out = new StringBuffer(); def err = new StringBuffer()
             proc.waitForProcessOutput(out, err)
             assert proc.exitValue() == 0 : "benchmark_report.py failed: ${err}"

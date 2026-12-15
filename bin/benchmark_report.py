@@ -104,9 +104,14 @@ def fmt_gb(b):
 
 def read_runs(bench_dir):
     """One record per finished task of every trace under bench_dir."""
-    traces = sorted(glob.glob(os.path.join(bench_dir, "**", "execution_trace_*.txt"), recursive=True))
+    # pipeline_info/execution_trace_*.txt of a normal run; meta/trace.csv is where nf-test
+    # redirects the trace (it overrides trace.file), same columns and tab-separated
+    traces = sorted(
+        glob.glob(os.path.join(bench_dir, "**", "execution_trace_*.txt"), recursive=True)
+        + glob.glob(os.path.join(bench_dir, "**", "meta", "trace.csv"), recursive=True)
+    )
     if not traces:
-        sys.exit(f"benchmark_report: no execution_trace_*.txt under {bench_dir}")
+        sys.exit(f"benchmark_report: no execution_trace_*.txt or meta/trace.csv under {bench_dir}")
     rows, slot_names = [], {}
     for path in traces:
         rel = os.path.relpath(path, bench_dir).split(os.sep)
