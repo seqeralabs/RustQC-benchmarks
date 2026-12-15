@@ -137,8 +137,8 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t99.9"
                     ],
-                    "data_md5": "cc489c3cbb4b9b046719f534b9a99774",
-                    "rows": 10562
+                    "data_md5": "c0a302b721372d001505c4478d6a6266",
+                    "rows": 10561
                 },
                 "read_distribution": [
                     "Total Reads                   43476",
@@ -188,10 +188,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:58.998314788",
+        "timestamp": "2026-12-04T10:47:27.721162",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "hs_chr22_pe_fwd": {
@@ -308,8 +308,8 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t100.0"
                     ],
-                    "data_md5": "973493a740fd35d324efa992f954d614",
-                    "rows": 9637
+                    "data_md5": "13ef47c56828da024e52ca6eea81db23",
+                    "rows": 9636
                 },
                 "read_distribution": [
                     "Total Reads                   7042",
@@ -359,10 +359,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:54.154997827",
+        "timestamp": "2026-12-04T10:47:34.386705",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "hs_chrXsub_pe_unstr": {
@@ -479,7 +479,7 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t100.0"
                     ],
-                    "data_md5": "76b53680ea40341eacf0a290cecd747b",
+                    "data_md5": "c79150b8f1b94b21a305b18a32e43e11",
                     "rows": 9163
                 },
                 "read_distribution": [
@@ -530,10 +530,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:57.415782037",
+        "timestamp": "2026-12-04T10:47:41.41795",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "sc_pe_rev": {
@@ -651,7 +651,7 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t100.0"
                     ],
-                    "data_md5": "57326ee77e05445c5518a26a9d537a16",
+                    "data_md5": "bd85c0c625c19f963b5a8228e3f61b03",
                     "rows": 1407
                 },
                 "read_distribution": [
@@ -702,10 +702,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:47.051154585",
+        "timestamp": "2026-12-04T10:47:48.649135",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "sc_se_rev": {
@@ -823,7 +823,7 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t0.0"
                     ],
-                    "data_md5": "d06ce119335721ad078257ce8132a8c7",
+                    "data_md5": "06576bd33fa25b93869a2357da4b9ab7",
                     "rows": 679
                 },
                 "read_distribution": [
@@ -874,10 +874,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:52.715877505",
+        "timestamp": "2026-12-04T10:47:56.034276",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "hs_ribo_chr19_22_se_fwd": {
@@ -1187,8 +1187,8 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t0.0"
                     ],
-                    "data_md5": "bd0ef0d7aaa4ddc410f6963152a54018",
-                    "rows": 817
+                    "data_md5": "9b682c43ebb3c38d5c4b0a2ebffff0e5",
+                    "rows": 819
                 },
                 "read_distribution": [
                     "Total Reads                   82655",
@@ -1238,10 +1238,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:20:06.964433666",
+        "timestamp": "2026-12-04T10:48:05.349715",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "hs_chrX_pe_unstr": {
@@ -1358,8 +1358,8 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t100.0"
                     ],
-                    "data_md5": "10ed9662c24ad7338306862a14242ef6",
-                    "rows": 9494
+                    "data_md5": "867a7ca85e02b6251cda0a4911341002",
+                    "rows": 9495
                 },
                 "read_distribution": [
                     "Total Reads                   98732",
@@ -1409,10 +1409,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:40.570217635",
+        "timestamp": "2026-12-04T10:48:14.36441",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     },
     "hs_ribo_chr20_se_fwd": {
@@ -1529,7 +1529,7 @@
                         "SN\tpairs on different chromosomes:\t0",
                         "SN\tpercentage of properly paired reads (%):\t0.0"
                     ],
-                    "data_md5": "edbff82a85c564c4351616af1436eca4",
+                    "data_md5": "ce0177b4905d08c6712f47bddbaa8abd",
                     "rows": 1014
                 },
                 "read_distribution": [
@@ -1580,10 +1580,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T10:19:50.681362537",
+        "timestamp": "2026-12-04T10:48:24.514694",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.11.0"
         }
     }
 }

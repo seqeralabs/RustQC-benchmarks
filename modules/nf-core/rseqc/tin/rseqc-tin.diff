@@ -4,7 +4,7 @@ Changes in component 'nf-core/rseqc/tin'
 Changes in 'rseqc/tin/main.nf':
 --- modules/nf-core/rseqc/tin/main.nf
 +++ modules/nf-core/rseqc/tin/main.nf
-@@ -28,8 +28,10 @@
+@@ -31,8 +31,10 @@
          -r $bed \\
          $args
  

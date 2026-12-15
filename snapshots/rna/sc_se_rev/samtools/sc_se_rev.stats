@@ -1,4 +1,4 @@
-# This file was produced by samtools stats (1.22.1+htslib-1.22.1) and can be plotted using plot-bamstats
+# This file was produced by samtools stats (1.25+htslib-1.25) and can be plotted using plot-bamstats
 # This file contains statistics for all reads.
 # The command line was:  stats --threads 1 test.single_end.sorted.bam
 # CHK, Checksum	[2]Read Names	[3]Sequences	[4]Qualities
@@ -654,16 +654,16 @@ IC	80	0	0	1	0
 IC	86	1	0	1	0
 IC	87	0	0	1	0
 # Coverage distribution. Use `grep ^COV | cut -f 2-` to extract this part.
-COV	[1-1]	1	14934
-COV	[2-2]	2	3113
+COV	[1-1]	1	14824
+COV	[2-2]	2	3126
 COV	[3-3]	3	855
-COV	[4-4]	4	367
-COV	[5-5]	5	279
-COV	[6-6]	6	467
-COV	[7-7]	7	296
-COV	[8-8]	8	287
-COV	[9-9]	9	310
-COV	[10-10]	10	338
+COV	[4-4]	4	361
+COV	[5-5]	5	272
+COV	[6-6]	6	476
+COV	[7-7]	7	292
+COV	[8-8]	8	247
+COV	[9-9]	9	343
+COV	[10-10]	10	353
 COV	[11-11]	11	410
 COV	[12-12]	12	482
 COV	[13-13]	13	461
@@ -684,11 +684,11 @@ COV	[27-27]	27	153
 COV	[28-28]	28	136
 COV	[29-29]	29	136
 COV	[30-30]	30	116
-COV	[31-31]	31	98
-COV	[32-32]	32	41
-COV	[33-33]	33	55
-COV	[34-34]	34	47
-COV	[35-35]	35	36
+COV	[31-31]	31	101
+COV	[32-32]	32	40
+COV	[33-33]	33	54
+COV	[34-34]	34	50
+COV	[35-35]	35	32
 COV	[36-36]	36	17
 COV	[37-37]	37	12
 COV	[38-38]	38	2

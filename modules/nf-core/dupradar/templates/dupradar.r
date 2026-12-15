@@ -39,9 +39,16 @@ if (!dir.exists(tmp_dir)) {
 if (!dir.exists(tmp_dir) || file.access(tmp_dir, mode = 2) != 0) {
     stop("tmp_dir '", tmp_dir, "' does not exist or is not writable")
 }
-# `--autosort false`: for a BAM already sorted so that mates are adjacent, Rsubread pairs records
-# as they come and writes no temporary files (patch, RustQC-benchmarks tests/DATASETS.md)
-autosort <- !identical(args_opt[['autosort']], 'false')
+
+# autosort = false makes Rsubread read paired-end records as they come, without
+# sorting them into temporary files. Only use it when mates are already adjacent
+# in the input (e.g. 'samtools sort -t HI -n', needed for STAR multi-mappers;
+# plain 'samtools sort -n' mispairs them). Default (true) is unchanged.
+autosort_opt <- tolower(ifelse('autosort' %in% names(args_opt), args_opt[['autosort']], 'true'))
+if (!autosort_opt %in% c('true', 'false')) {
+    stop("autosort must be 'true' or 'false', got '", autosort_opt, "'")
+}
+autosort <- autosort_opt == 'true'
 
 stranded <- 0
 if ('${meta.strandedness}' == 'forward') {

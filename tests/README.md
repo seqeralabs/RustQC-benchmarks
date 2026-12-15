@@ -32,6 +32,15 @@ nf-test test tests/rna/rustqc/bam_stat.nf.test
 
 The dataset matrix, the release regression, test sets and the test-data cache are described in [DATASETS.md](DATASETS.md).
 
+The RustQC tests use `ghcr.io/seqeralabs/rustqc:dev`. To test another image, such as one built
+from a RustQC pull request, set `RUSTQC_IMAGE`. Give a local image its full name, because
+`nextflow.config` sets `docker.registry = 'quay.io'`:
+
+```bash
+docker build -t rustqc:my-branch /path/to/RustQC
+RUSTQC_IMAGE=docker.io/library/rustqc:my-branch nf-test test --tag crosscheck
+```
+
 ## Test Architecture
 
 ### Directory Structure

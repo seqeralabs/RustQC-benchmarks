@@ -107,8 +107,8 @@ workflow RUSTQC_BENCHMARKS {
         SAMTOOLS_FLAGSTAT(ch_bam_bai)
         SAMTOOLS_IDXSTATS(ch_bam_bai)
 
-        // samtools stats: needs tuple(meta, bam, bai) + tuple(meta, fasta) — fasta optional
-        SAMTOOLS_STATS(ch_bam_bai, ch_bam.map{ meta, _bam -> [ meta, [] ] })
+        // samtools stats: needs tuple(meta, bam, bai) + tuple(meta, fasta, fai) — fasta optional
+        SAMTOOLS_STATS(ch_bam_bai, ch_bam.map{ meta, _bam -> [ meta, [], [] ] })
 
         // Tools that require GTF annotation
         //
@@ -124,7 +124,7 @@ workflow RUSTQC_BENCHMARKS {
         // (GUNZIP_GTF already handled above for all GTF consumers)
         SAMTOOLS_SORT_QUALIMAP(
             ch_bam,
-            channel.value([ [:], [] ]),
+            channel.value([ [:], [], [] ]),
             ''
         )
         QUALIMAP_RNASEQ(

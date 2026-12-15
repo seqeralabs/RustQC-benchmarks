@@ -76,13 +76,13 @@ workflow ALIGN_MARKDUP {
     //
     STAR_ALIGN(ch_reads, ch_index, ch_gtf_in, false)
 
-    SAMTOOLS_SORT(STAR_ALIGN.out.bam, channel.value([ [:], [] ]), '')
+    SAMTOOLS_SORT(STAR_ALIGN.out.bam, channel.value([ [:], [], [] ]), '')
 
     PICARD_MARKDUPLICATES(SAMTOOLS_SORT.out.bam, channel.value([ [:], [], [] ]))
 
     SAMTOOLS_INDEX(PICARD_MARKDUPLICATES.out.bam)
 
-    ch_bam_bai = PICARD_MARKDUPLICATES.out.bam.join(SAMTOOLS_INDEX.out.bai)
+    ch_bam_bai = PICARD_MARKDUPLICATES.out.bam.join(SAMTOOLS_INDEX.out.index)
 
     //
     // Strandedness
@@ -93,7 +93,7 @@ workflow ALIGN_MARKDUP {
 
     emit:
     bam          = PICARD_MARKDUPLICATES.out.bam    // [ meta, bam ]
-    bai          = SAMTOOLS_INDEX.out.bai           // [ meta, bai ]
+    bai          = SAMTOOLS_INDEX.out.index           // [ meta, bai ]
     metrics      = PICARD_MARKDUPLICATES.out.metrics
     star_log     = STAR_ALIGN.out.log_final
     infer_report = RSEQC_INFEREXPERIMENT.out.txt
