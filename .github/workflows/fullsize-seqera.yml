@@ -17,6 +17,10 @@ on:
         description: "Pipeline revision to run (branch, tag or commit; default: this workflow's)"
         type: string
         default: ""
+      rustqc_image:
+        description: "RustQC image to test, e.g. ghcr.io/seqeralabs/rustqc:1.0.0 (default: the moving ghcr.io/seqeralabs/rustqc:dev, for non-release use). Resolved to its digest and recorded in the report"
+        type: string
+        default: ""
 
 # One launch at a time per revision; never cancel a launch half way through
 concurrency:
@@ -39,14 +43,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # The revision that is launched, so the cache keys below hash its files, not another ref's
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.inputs.revision || github.sha }}
           persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
+
+      # The image that RustQC runs from, pinned by digest: `:dev` moves, so a report that names only
+      # the tag proves nothing. Recorded in the report (FULLSIZE_COMPARE) and the job summary.
+      - name: Resolve the RustQC image digest
+        id: image
+        env:
+          IMAGE_INPUT: ${{ github.event.inputs.rustqc_image }}
+        run: |
+          image="${IMAGE_INPUT:-ghcr.io/seqeralabs/rustqc:dev}"
+          if [[ "$image" == *@sha256:* ]]; then
+            digest="${image##*@}"
+          else
+            digest=$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r .digest)
+          fi
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Cannot resolve the digest of $image"; exit 1; }
+          {
+            echo "tag=$image"
+            echo "digest=$digest"
+            echo "pinned=${image%%@*}@${digest}"
+          } | tee -a "$GITHUB_OUTPUT"
 
       # The inputs come from tests/datasets.yml. The STAR index is reused from S3 while the genome,
       # annotation and STAR module are unchanged; the aligned BAM while the FASTQ files, genome,
@@ -57,7 +83,12 @@ jobs:
         env:
           REVISION_INPUT: ${{ github.event.inputs.revision }}
           BUCKET: ${{ vars.AWS_S3_BUCKET }}
-          ALIGN_CODE_HASH: ${{ hashFiles('subworkflows/local/align_markdup/**', 'workflows/fullsize.nf', 'conf/fullsize.config', 'modules/nf-core/star/**', 'modules/nf-core/picard/markduplicates/**', 'modules/nf-core/samtools/sort/**', 'modules/nf-core/samtools/index/**', 'modules/nf-core/gunzip/**', 'modules/nf-core/rseqc/inferexperiment/**', 'modules/local/gtf2bed/**') }}
+          ALIGN_CODE_HASH: ${{ hashFiles('subworkflows/local/align_markdup/**', 'workflows/fullsize.nf', 'conf/fullsize_align.config', 'modules/nf-core/star/**', 'modules/nf-core/picard/markduplicates/**', 'modules/nf-core/samtools/sort/**', 'modules/nf-core/samtools/index/**', 'modules/nf-core/gunzip/**', 'modules/nf-core/rseqc/inferexperiment/**', 'modules/local/gtf2bed/**') }}
+          # The comparison's tools: what a result of this run depends on besides the BAM. Their change
+          # starts a new results/work directory but not a new alignment (ALIGN_CODE_HASH)
+          TOOLS_HASH: ${{ hashFiles('conf/fullsize.config', 'conf/modules.config', 'workflows/rustqc-benchmarks.nf', 'workflows/fullsize.nf', 'modules/local/**', 'modules/nf-core/**', 'bin/**', 'tests/lib/**', 'tests/datasets.yml', 'tests/expected_tool_versions.yml') }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          IMAGE_PINNED: ${{ steps.image.outputs.pinned }}
           STAR_CODE_HASH: ${{ hashFiles('modules/nf-core/star/genomegenerate/**', 'modules/nf-core/gunzip/**') }}
         run: |
           python -m pip install pyyaml==6.0.4
@@ -66,17 +97,22 @@ jobs:
           index_inputs=$(python tests/fetch_testdata.py --fingerprint --sets fullsize --datasets "$DATASET" --inputs fasta,gtf)
           bam_key="${FULLSIZE_CACHE_VERSION}-${bam_inputs:0:12}-${ALIGN_CODE_HASH:0:12}"
           index_key="${FULLSIZE_CACHE_VERSION}-${index_inputs:0:12}-${STAR_CODE_HASH:0:12}"
+          # Results and work directory: the revision, the RustQC image and the tools' configuration.
+          # A rerun at the same key can be resumed; a changed image or comparison starts afresh
+          run_key="${IMAGE_DIGEST:7:12}-${TOOLS_HASH:0:12}"
           root="s3://${BUCKET}/rustqc-benchmarks"
-          outdir="${root}/fullsize/results-${revision}"
+          outdir="${root}/fullsize/results-${revision}-${run_key}"
           params=$(python tests/fetch_testdata.py --params-json "$DATASET" | jq -c \
             --arg outdir "$outdir" \
             --arg index "${root}/cache/star_index/${index_key}" \
             --arg bam "${root}/cache/bam/${bam_key}" \
-            '. + {outdir: $outdir, star_index_dir: $index, bam_dir: $bam}')
+            --arg image "$IMAGE_PINNED" \
+            '. + {outdir: $outdir, star_index_dir: $index, bam_dir: $bam, rustqc_image: $image}')
           {
             echo "revision=$revision"
             echo "outdir=$outdir"
-            echo "workdir=${root}/work/fullsize-${revision}"
+            echo "workdir=${root}/work/fullsize-${revision}-${run_key}"
+            echo "run_key=$run_key"
             echo "bam_key=$bam_key"
             echo "index_key=$index_key"
             echo "parameters=$params"
@@ -111,6 +147,8 @@ jobs:
           REVISION: ${{ steps.plan.outputs.revision }}
           BAM_KEY: ${{ steps.plan.outputs.bam_key }}
           INDEX_KEY: ${{ steps.plan.outputs.index_key }}
+          IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: |
           {
             echo "## Full-size run on Seqera Platform"
@@ -121,7 +159,9 @@ jobs:
               echo "- The run was not launched: see the log of the launch step."
             fi
             echo "- Revision: \`$REVISION\`"
-            echo "- Report when it finishes: \`$OUTDIR/report/comparison.md\` (PASS or FAIL per tool; the run itself fails on a FAIL)"
+            echo "- RustQC image: \`$IMAGE_TAG\` = \`$IMAGE_DIGEST\` (the run uses the digest)"
+            echo "- Report when it finishes: \`$OUTDIR/report/comparison.md\` (PASS or FAIL per tool, tool versions; the run itself fails on a FAIL or a version mismatch)"
+            echo "- Timing and memory table: after the run, \`python bin/trace_report.py <outdir>\` appends it to the report from \`$OUTDIR/pipeline_info/execution_trace.tsv\`"
             echo "- STAR index key: \`$INDEX_KEY\`, BAM key: \`$BAM_KEY\` (reused from S3 when already built)"
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -17,6 +17,7 @@ process RUSTQC_RNA {
 
     script:
     def args           = task.ext.args ?: ''
+    def args2          = task.ext.args2 ?: ''   // appended after args: a profile adds options without repeating args
     def prefix         = task.ext.prefix ?: "${meta.id}"
     def paired_flag    = meta.single_end ? '' : '--paired'
     def dup_flag       = params.skip_dup_check ? '--skip-dup-check' : ''
@@ -35,7 +36,8 @@ process RUSTQC_RNA {
         ${dup_flag} \\
         ${config_flag} \\
         ${biotype_flag} \\
-        ${args}
+        ${args} \\
+        ${args2}
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

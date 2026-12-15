@@ -1,0 +1,30 @@
+# The upstream tool versions that RustQC's documentation says its output was validated against
+# (RustQC docs/src/content/docs/rna/benchmark-details.mdx, "Upstream tool versions", plus MultiQC,
+# which the nf-core/rnaseq dev modules this pipeline uses pin). A full-size run records the version
+# each upstream process really ran (pipeline_info/tool_versions.txt) and fails if one differs
+# (tests/lib/checks/ToolVersions.groovy); tests/check_tool_versions.py checks the conda pins of
+# the modules against this file in CI. Change a version here together with the RustQC docs.
+#
+# Keys are the tool names the modules report in the `versions` topic; every process under
+# RUSTQC_BENCHMARKS (the comparison) is checked. Alignment tools (STAR, Picard, ...) only produce the
+# BAM and are not compared with RustQC, so they are listed in the report but not checked.
+# bedtools (2.31.1 in the RustQC docs) is not used by this pipeline: the BED comes from the local
+# GTF2BED (perl) module.
+upstream:
+  bioconductor-dupradar: "1.38.0"
+  subread: "2.1.1"
+  rseqc: "5.0.4"
+  preseq: "3.2.0"
+  samtools: "1.25"
+  qualimap: "2.3"
+  multiqc: "1.35"
+
+# Which modules' environment.yml pin which tool (tests/check_tool_versions.py)
+modules:
+  bioconductor-dupradar: modules/nf-core/dupradar
+  subread: modules/nf-core/subread/featurecounts
+  rseqc: [modules/nf-core/rseqc/bamstat, modules/nf-core/rseqc/inferexperiment, modules/nf-core/rseqc/innerdistance, modules/nf-core/rseqc/junctionannotation, modules/nf-core/rseqc/junctionsaturation, modules/nf-core/rseqc/readdistribution, modules/nf-core/rseqc/readduplication, modules/nf-core/rseqc/tin]
+  preseq: modules/nf-core/preseq/lcextrap
+  samtools: [modules/nf-core/samtools/flagstat, modules/nf-core/samtools/idxstats, modules/nf-core/samtools/index, modules/nf-core/samtools/sort, modules/nf-core/samtools/stats]
+  qualimap: modules/nf-core/qualimap/rnaseq
+  multiqc: modules/nf-core/multiqc

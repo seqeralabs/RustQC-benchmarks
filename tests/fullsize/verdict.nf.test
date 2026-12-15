@@ -1,0 +1,52 @@
+nextflow_process {
+
+    name "Test FULLSIZE_VERDICT"
+    script "../../modules/local/fullsize_compare/main.nf"
+    process "FULLSIZE_VERDICT"
+
+    tag "fullsize"
+    tag "verdict"
+    tag "small"
+
+    // The comparison's verdict is what fails a full-size run: a FAIL must surface as a failed
+    // process (and so a failed run), and the status must be read from its full path, which an exec
+    // process only gets from a `val` input before Nextflow 26.07 (nextflow-io/nextflow#7272).
+    test("PASS - the run succeeds") {
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fullsize/status_pass.txt")
+                """
+            }
+        }
+        then {
+            assert process.success
+        }
+    }
+
+    test("FAIL - the run fails") {
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fullsize/status_fail.txt")
+                """
+            }
+        }
+        then {
+            assert process.failed
+        }
+    }
+
+    test("VERSION_MISMATCH - the run fails") {
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fullsize/status_version_mismatch.txt")
+                """
+            }
+        }
+        then {
+            assert process.failed
+        }
+    }
+}

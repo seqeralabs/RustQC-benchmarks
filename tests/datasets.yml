@@ -346,8 +346,8 @@ datasets:
     references:
       # Written by the comparison from the upstream tools' outputs of the same run (not committed)
       dir: .fullsize/references/hs_hcc1395_wts_fullsize
-    # No `expect:` entries: every converted tool is crosschecked. The upstream tools without a
-    # check yet (TIN, Qualimap, ...) are skipped at this size (conf/fullsize.config).
+    # No `expect:` entries: every tool is crosschecked, TIN, Qualimap, inner_distance, junction
+    # saturation and preseq included (checks.Checks.FULL_SIZE_TOOLS).
     tags: [pe, hs, grch38, ensembl111, markdup]
 
   # Smoke test of the full-size run: the same pipeline on a 40 kb chr22 slice (nf-core test data),

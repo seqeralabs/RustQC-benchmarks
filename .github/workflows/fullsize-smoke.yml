@@ -1,0 +1,97 @@
+name: Full-size smoke test
+
+# The full-size run (workflows/fullsize.nf, tests/DATASETS.md#full-size-tier) on a 40 kb chr22
+# slice, in a few minutes on a GitHub runner: the whole path (STAR two-pass, Picard, RustQC, every
+# upstream tool, the comparison, the tool-version check, the verdict and the resource table), so a
+# change that would break the real run on Seqera Platform shows here first. The numbers mean
+# nothing; only the pipeline path is exercised (dupRadar is `regression` on this dataset).
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/fullsize-smoke.yml"
+      - "bin/**"
+      - "conf/**"
+      - "modules/**"
+      - "subworkflows/**"
+      - "workflows/**"
+      - "tests/lib/**"
+      - "tests/datasets.yml"
+      - "tests/expected_tool_versions.yml"
+      - "tests/fetch_testdata.py"
+      - "main.nf"
+      - "nextflow.config"
+  workflow_dispatch:
+    inputs:
+      rustqc_image:
+        description: "RustQC image (default: ghcr.io/seqeralabs/rustqc:dev)"
+        type: string
+        default: ""
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DATASET: hs_chr22_wts_smoke
+  # Platform's Nextflow version (the full-size run's FULLSIZE_VERDICT needs the `val status` input there)
+  NXF_VERSION: "26.04.7"
+  NXF_ANSI_LOG: false
+  RUSTQC_IMAGE_INPUT: ${{ github.event.inputs.rustqc_image }}
+
+jobs:
+  smoke:
+    name: "smoke | docker | Nextflow 26.04.7"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: nf-core/setup-nextflow@c66f1bfa2dc817ae23f4b34eaa26fa5f1453ca71 # v3.1.0
+        with:
+          version: "${{ env.NXF_VERSION }}"
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+
+      - name: Run the full-size workflow on the smoke dataset
+        run: |
+          python -m pip install pyyaml==6.0.4
+          args=$(python tests/fetch_testdata.py --params-json "$DATASET" | jq -r 'to_entries[] | "--\(.key) \(.value)"')
+          image="${RUSTQC_IMAGE_INPUT:-ghcr.io/seqeralabs/rustqc:dev}"
+          # shellcheck disable=SC2086
+          nextflow run . --fullsize -profile docker,fullsize --outdir results \
+            --fullsize_max_cpus 4 --fullsize_max_memory 12.GB --rustqc_image "$image" $args
+
+      # The trace is complete only after the run: the resource table is added to the report here
+      - name: Resource table and report
+        if: ${{ always() }}
+        run: |
+          [ -f results/pipeline_info/execution_trace.tsv ] && python bin/trace_report.py results > /dev/null || true
+          {
+            echo "## Full-size smoke run (${DATASET})"
+            echo
+            [ -f results/report/comparison.md ] && cat results/report/comparison.md
+            echo
+            echo "### Tool versions file"
+            echo
+            echo '```'
+            cat results/pipeline_info/tool_versions.txt 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          name: fullsize-smoke-report
+          path: |
+            results/report/
+            results/pipeline_info/
+          if-no-files-found: ignore

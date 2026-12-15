@@ -54,7 +54,8 @@ workflow RUSTQC_BENCHMARKS {
 
     main:
 
-    ch_versions       = channel.empty()
+    ch_versions       = channel.empty()   // versions.yml files (local modules, dupRadar)
+    ch_version_tuples = channel.empty()   // [ process, tool, version ] from the nf-core modules' `versions_*` outputs
     ch_multiqc_files  = channel.empty()
     ch_bam            = ch_bam_bai.map{ meta, bam, _bai -> [ meta, bam ] }
     ch_upstream_refs  = channel.empty()
@@ -150,8 +151,33 @@ workflow RUSTQC_BENCHMARKS {
         RSEQC_READDISTRIBUTION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONANNOTATION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONSATURATION(ch_bam_bai, ch_bed)
-        RSEQC_INNERDISTANCE(ch_bam_bai, ch_bed)
+        // inner_distance needs read pairs: not run on a single-end BAM
+        RSEQC_INNERDISTANCE(ch_bam_bai.filter{ meta, _bam, _bai -> !meta.single_end }, ch_bed)
         RSEQC_TIN(ch_bam_bai, ch_bed)
+
+        //
+        // Versions of every upstream tool. Mixed from each module's own `versions_*` output rather
+        // than read from the `versions` topic: the topic only closes when the run ends, so
+        // MultiQC and FULLSIZE_COMPARE, which need the versions, would wait for themselves
+        //
+        ch_version_tuples = ch_version_tuples
+            .mix(GUNZIP_GTF.out.versions_gunzip)
+            .mix(PRESEQ_LCEXTRAP.out.versions_preseq)
+            .mix(RSEQC_BAMSTAT.out.versions_rseqc)
+            .mix(RSEQC_READDUPLICATION.out.versions_rseqc)
+            .mix(RSEQC_INFEREXPERIMENT.out.versions_rseqc)
+            .mix(RSEQC_READDISTRIBUTION.out.versions_rseqc)
+            .mix(RSEQC_JUNCTIONANNOTATION.out.versions_rseqc)
+            .mix(RSEQC_JUNCTIONSATURATION.out.versions_rseqc)
+            .mix(RSEQC_INNERDISTANCE.out.versions_rseqc)
+            .mix(RSEQC_TIN.out.versions_rseqc)
+            .mix(SAMTOOLS_FLAGSTAT.out.versions_samtools)
+            .mix(SAMTOOLS_IDXSTATS.out.versions_samtools)
+            .mix(SAMTOOLS_STATS.out.versions_samtools)
+            .mix(SAMTOOLS_SORT_QUALIMAP.out.versions_samtools)
+            .mix(SUBREAD_FEATURECOUNTS.out.versions_subread)
+            .mix(SUBREAD_FEATURECOUNTS_GENEID.out.versions_subread)
+            .mix(QUALIMAP_RNASEQ.out.versions_qualimap)
 
         //
         // Collect upstream tool outputs for MultiQC
@@ -192,13 +218,28 @@ workflow RUSTQC_BENCHMARKS {
             .mix(SAMTOOLS_FLAGSTAT.out.flagstat)
             .mix(SAMTOOLS_IDXSTATS.out.idxstats)
             .mix(SAMTOOLS_STATS.out.stats)
+            .mix(RSEQC_TIN.out.txt)
+            .mix(RSEQC_TIN.out.xls)
+            .mix(RSEQC_INNERDISTANCE.out.distance)
+            .mix(RSEQC_INNERDISTANCE.out.freq)
+            .mix(RSEQC_JUNCTIONSATURATION.out.rscript)
+            .mix(PRESEQ_LCEXTRAP.out.lc_extrap)
+            .mix(QUALIMAP_RNASEQ.out.results)   // a directory, named after the sample
             .map{ _meta, f -> f }
     }
 
     //
     // Collate and save software versions
     //
+    // The nf-core modules' [ process, tool, version ] tuples, as the versions.yml entries of the
+    // other modules (same as nf-core/rnaseq's collation of the `versions` topic)
+    ch_tuple_versions_yaml = ch_version_tuples
+        .map{ process, tool, version -> [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ] }
+        .groupTuple(by: 0)
+        .map{ process, tool_versions -> "${process}:\n${tool_versions.unique().sort().join('\n')}".toString() }
+
     ch_collated_versions = softwareVersionsToYAML(ch_versions)
+        .mix(ch_tuple_versions_yaml)
         .collectFile(
             storeDir: "${params.outdir}/pipeline_info",
             name:  'rustqc_benchmarks_software_versions.yml',
@@ -232,9 +273,31 @@ workflow RUSTQC_BENCHMARKS {
         }
     MULTIQC( ch_multiqc_input )
 
+    //
+    // Every tool and version, one row each, with MultiQC's: pipeline_info/tool_versions.txt, read by
+    // the full-size comparison (tests/lib/checks/ToolVersions.groovy) and shown in its report
+    //
+    ch_yaml_version_rows = ch_versions.flatMap{ versions_yml ->
+        def doc = new org.yaml.snakeyaml.Yaml().load(versions_yml.text) as Map
+        doc.collectMany{ process, tools -> (tools as Map).collect{ tool, version -> [ process as String, tool as String, version as String ] } }
+    }
+    ch_tool_versions = ch_version_tuples
+        .mix(MULTIQC.out.versions)
+        .mix(ch_yaml_version_rows)
+        .map{ process, tool, version -> "${process}\t${tool}\t${version}".toString() }
+        .unique()
+        .collectFile(
+            storeDir: "${params.outdir}/pipeline_info",
+            name: 'tool_versions.txt',
+            seed: "process\ttool\tversion",
+            sort: true,
+            newLine: true
+        )
+
     emit:
     multiqc_report = MULTIQC.out.report
     versions       = ch_versions
+    tool_versions  = ch_tool_versions    // file: process, tool, version of every task
     rustqc_results = ch_rustqc_results   // [ meta, rustqc/ ]
     upstream_refs  = ch_upstream_refs    // files (empty without --run_upstream)
 }

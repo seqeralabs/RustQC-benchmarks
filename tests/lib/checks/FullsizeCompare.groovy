@@ -22,12 +22,14 @@ import groovy.json.JsonOutput
 class FullsizeCompare {
 
     static void main(String[] args) {
-        assert args.length == 4 : 'usage: FullsizeCompare <dataset id> <rustqc dir> <upstream dir> <report dir>'
+        assert args.length in [4, 6] : 'usage: FullsizeCompare <dataset id> <rustqc dir> <upstream dir> <report dir> [<tool_versions.txt> <RustQC image>]'
         def (String id, String rustqc, String upstream, String report) = args as List
-        System.exit(run(id, new File(rustqc), new File(upstream), new File(report)))
+        File versions = args.length == 6 ? new File(args[4]) : null
+        String image  = args.length == 6 ? args[5] : ''
+        System.exit(run(id, new File(rustqc), new File(upstream), new File(report), versions, image))
     }
 
-    static int run(String id, File rustqcDir, File upstreamDir, File reportDir) {
+    static int run(String id, File rustqcDir, File upstreamDir, File reportDir, File versionsFile = null, String image = '') {
         reportDir.mkdirs()
         def ds = datasets.Datasets.get(id)
         assert rustqcDir.isDirectory() : "No RustQC output directory ${rustqcDir}"
@@ -35,11 +37,10 @@ class FullsizeCompare {
         // Lay the flat upstream files out as the pipeline publishes them (the `references` of
         // each tool: reference name -> published path)
         File layout = new File(reportDir.absoluteFile.parentFile, 'upstream-layout')
-        Checks.TOOLS.each { ToolCheck check ->
+        Checks.toolsFor(ds).each { ToolCheck check ->
             check.references.each { ref, src ->
-                def name = new File(src.replace('{sample}', ds.sample as String)).name
-                def found = new File(upstreamDir, name)
-                if (!found.isFile()) return
+                def found = findUpstream(upstreamDir, src.replace('{sample}', ds.sample as String))
+                if (found == null) return
                 def link = new File(layout, src.replace('{sample}', ds.sample as String))
                 link.parentFile.mkdirs()
                 java.nio.file.Files.createSymbolicLink(link.toPath(), found.toPath().toAbsolutePath())
@@ -55,8 +56,14 @@ class FullsizeCompare {
         // inconsistent (the upstream run is broken, RustQC was not compared with it); not a RustQC failure.
         boolean failed  = tools.any { tool, r -> r.status == 'fail' }
         boolean invalid = tools.any { tool, r -> r.status == 'upstream_invalid' }
-        String verdict  = failed ? 'FAIL' : invalid ? 'UPSTREAM_INVALID' : 'PASS'
-        boolean pass = verdict == 'PASS'
+
+        // The tool versions that ran against the ones the RustQC docs claim
+        List<List<String>> versionTable = versionsFile == null ? [] :
+            ToolVersions.table(ToolVersions.read(versionsFile), ToolVersions.expected(new File('tests/expected_tool_versions.yml')))
+        List<String> versionProblems = versionsFile == null ? [] : ToolVersions.problems(versionTable)
+        boolean versionsBad = !versionProblems.isEmpty()
+
+        String verdict  = failed ? 'FAIL' : invalid ? 'UPSTREAM_INVALID' : versionsBad ? 'VERSION_MISMATCH' : 'PASS'
 
         tools.each { tool, r ->
             if (r.status in ['fail', 'upstream_invalid']) new File(reportDir, "${tool}.txt").text = r.message + '\n'
@@ -66,7 +73,9 @@ class FullsizeCompare {
             dataset: ds.id,
             sample : ds.sample,
             status : verdict,
+            rustqc_image: image,
             tools  : tools,
+            versions: versionTable.collect { [process: it[0], tool: it[1], version: it[2], expected: it[3], status: it[4]] },
         ])) + '\n'
 
         def rows = tools.collect { tool, r ->
@@ -74,14 +83,33 @@ class FullsizeCompare {
         }
         def md = ["# RustQC against the upstream tools: ${ds.id}", '',
             "Result: **${verdict == 'UPSTREAM_INVALID' ? 'UPSTREAM REFERENCE INVALID' : verdict}**  (sample `${ds.sample}`)", '',
+            "RustQC image: `${image ?: 'not recorded'}`", '',
+            "Tools compared: ${tools.count { k, r -> r.status == 'pass' }} of ${tools.size()} pass", '',
             '| Tool | Expectation | Result |', '| --- | --- | --- |'] + rows
+        if (versionsFile != null) {
+            md += ['', '## Tool versions', '',
+                'Checked against the versions the RustQC documentation claims (tests/expected_tool_versions.yml).', '',
+                '| Process | Tool | Version | Documented | |', '| --- | --- | --- | --- | --- |']
+            versionTable.each { r -> md << "| ${r[0].tokenize(':')[-1]} | ${r[1]} | ${r[2]} | ${r[3]} | ${r[4]} |".toString() }
+            versionProblems.each { md << "" ; md << "**Version problem:** ${it}".toString() }
+        }
         tools.findAll { tool, r -> r.status in ['fail', 'upstream_invalid'] }.each { tool, r ->
             md += ['', "## ${tool}", '', '```', abbreviate(r.message as String), '```', '', "Full text: `${tool}.txt`"]
         }
         new File(reportDir, 'comparison.md').text = md.join('\n') + '\n'
 
-        println md.take(6 + rows.size()).join('\n')
+        println md.join('\n')
         return 0
+    }
+
+    /** An upstream file by its path under the layout: the bare file name, else a path suffix (a staged directory, e.g. Qualimap's). */
+    private static File findUpstream(File dir, String src) {
+        def parts = src.tokenize('/')
+        for (int i = parts.size() - 1; i >= 0; i--) {
+            def f = new File(dir, parts[i..-1].join('/'))
+            if (f.isFile()) return f
+        }
+        return null
     }
 
     private static String resultCell(Map r) {

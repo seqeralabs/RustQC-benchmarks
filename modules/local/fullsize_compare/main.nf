@@ -10,6 +10,8 @@ process FULLSIZE_COMPARE {
     path upstream, stageAs: 'upstream/*'
     path tests
     val dataset
+    path versions      // pipeline_info/tool_versions.txt: process, tool, version of every task
+    val rustqc_image   // the RustQC image that ran (with its digest when pinned)
 
     output:
     tuple val(meta), path("report"), emit: report
@@ -22,7 +24,7 @@ process FULLSIZE_COMPARE {
     """
     export RUSTQC_DATASET_SETS=fullsize
     groovy -cp tests/lib tests/lib/checks/FullsizeCompare.groovy \\
-        ${dataset} ${rustqc} upstream report
+        ${dataset} ${rustqc} upstream report ${versions} '${rustqc_image}'
     """
 
     stub:
@@ -54,6 +56,9 @@ process FULLSIZE_VERDICT {
     if (verdict == 'UPSTREAM_INVALID') {
         // Not a RustQC failure: the upstream tools' own output is inconsistent. Fail so it is seen.
         error "An upstream reference is invalid (${verdict}); RustQC was not compared with it. The upstream tool's own output is inconsistent, so re-run it (a Resume re-uses the cached upstream task): see report/comparison.md in the output directory"
+    }
+    if (verdict == 'VERSION_MISMATCH') {
+        error "RustQC matches the upstream tools, but an upstream tool ran at a version the RustQC documentation does not claim (${verdict}): see the Tool versions table in report/comparison.md, and tests/expected_tool_versions.yml"
     }
     if (verdict != 'PASS') {
         error "RustQC differs from the upstream tools on the full-size dataset (${verdict}): see report/comparison.md in the output directory"

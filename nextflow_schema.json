@@ -258,6 +258,33 @@
                     "format": "directory-path",
                     "description": "Where the reusable aligned BAM is kept (<sample>.markdup.sorted.bam, .bai and the infer_experiment report holding its strandedness): used instead of aligning when present, published here when not. Default: <outdir>/cache/bam."
                 },
+                "single_end": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "The full-size dataset is single-end: only --fastq_1 is read, and inner_distance is not run. Set from the dataset's meta.single_end by tests/fetch_testdata.py --params-json."
+                },
+                "fullsize_max_cpus": {
+                    "type": "integer",
+                    "default": 16,
+                    "description": "Largest number of CPUs a full-size task may ask for (the compute environment must offer a machine this size)."
+                },
+                "fullsize_max_memory": {
+                    "type": "string",
+                    "default": "64.GB",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
+                    "description": "Largest memory a full-size task may ask for."
+                },
+                "fullsize_max_time": {
+                    "type": "string",
+                    "default": "48.h",
+                    "pattern": "^(\\d+\\.?\\s*(s|m|h|d|day)\\s*)+$",
+                    "description": "Longest time a full-size task may ask for."
+                },
+                "fullsize_trace": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Write the Nextflow trace to <outdir>/pipeline_info/execution_trace.tsv, the source of the report's per-task runtime, CPU and memory table (bin/trace_report.py)."
+                },
                 "dataset": {
                     "type": "string",
                     "description": "Entry of tests/datasets.yml the comparison uses (its sample name and per-tool expectations). Set by the fullsize profile."

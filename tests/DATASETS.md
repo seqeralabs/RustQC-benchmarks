@@ -285,8 +285,26 @@ Results, under `--outdir`: `report/comparison.md` and `comparison.json` (PASS/FA
 `expect:` of the dataset applies), `report/<tool>.txt` (the differences of a failing tool), then
 `rustqc/`, the upstream tools' directories and `picard/`, `star/` logs. The run fails on Platform
 when the comparison fails; the workflow's job summary links to the run and the report.
-Upstream tools without a check yet (TIN, Qualimap, inner distance, junction saturation, preseq) are
-skipped at this size (`conf/fullsize.config`); RustQC runs everything.
+Every upstream tool runs and is compared, the slow ones too (TIN, Qualimap, inner distance,
+junction saturation, preseq: `Checks.FULL_SIZE_TOOLS`, the same comparisons as their
+`tests/rna/rustqc/*.nf.test` crosschecks; MultiQC runs but is not compared). infer_experiment samples
+200,000 reads in both RustQC (`--infer-experiment-sample-size 200000`; its own default is all reads) and RSeQC.
+
+The report also records what the run was made of, so that a PASS is evidence of the release:
+
+- the RustQC image, resolved to its digest by `fullsize-seqera.yml` (input `rustqc_image`, default
+  the moving `:dev`);
+- a tool-version table (`pipeline_info/tool_versions.txt`: every process, tool and version). The
+  run fails (`VERSION_MISMATCH`) when an upstream tool ran at a version other than the one
+  `tests/expected_tool_versions.yml` lists (the versions the RustQC docs claim; CI also checks the
+  modules' conda pins, `tests/check_tool_versions.py`);
+- per-process runtime, CPU and peak memory from Nextflow's trace
+  (`pipeline_info/execution_trace.tsv`). The trace is complete only after the run: run
+  `python bin/trace_report.py <outdir>` on it to add the table to `report/comparison.md`
+  (and `report/resources.md`).
+
+A single-end dataset sets `meta.single_end: true` in `tests/datasets.yml` (`--params-json` then
+prints `single_end` and no `fastq_2`); inner_distance is not run on it.
 
 **Invalid upstream reference.** Before RustQC is compared with an upstream dupRadar dupMatrix
 (here and in the nf-test crosscheck, via `ToolCheck.validateReferences`), the matrix is checked
@@ -349,6 +367,10 @@ quay.io and ghcr.io, and no spot reclaim for the alignment (or retries via Resum
 the resources in `conf/fullsize.config` are estimates to tune after the first run.
 
 ### Smoke test
+
+`.github/workflows/fullsize-smoke.yml` runs it on every pull request that touches the pipeline
+(Nextflow 26.04.7, docker) and prints the report, the version table and the resource table in the
+job summary.
 
 `hs_chr22_wts_smoke` runs the same pipeline on a 40 kb chr22 slice in a few minutes, e.g. with
 the conda profile (RustQC then comes from the PATH: the module is container-only):
