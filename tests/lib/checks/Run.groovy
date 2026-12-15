@@ -69,6 +69,28 @@ class Run {
         return f.readLines()
     }
 
+    /**
+     * Lines with, inside each run of consecutive data rows that share the same values in `keyCols`
+     * (0-based tab-separated columns), the rows sorted by the whole line. The order of the runs, every
+     * value, and the first `header` lines stay as they are: only the order among rows that tie on the
+     * key is ignored (e.g. TIN rows of transcripts with identical coordinates, whose order the tools
+     * leave unspecified).
+     */
+    static List<String> sortTieRuns(List<String> lines, List<Integer> keyCols, int header = 1) {
+        List<String> out = new ArrayList<String>(lines.take(header))
+        List<String> run = []
+        String runKey = null
+        lines.drop(header).each { String line ->
+            def cols = line.split('\t', -1)
+            String key = keyCols.collect { it < cols.length ? cols[it] : '' }.join('\t')
+            if (runKey != null && key != runKey) { out.addAll(run.sort(false)); run = [] }
+            runKey = key
+            run << line
+        }
+        out.addAll(run.sort(false))
+        return out
+    }
+
     static String md5(List<String> lines) {
         def digest = MessageDigest.getInstance('MD5')
         lines.each { digest.update((it + '\n').getBytes('UTF-8')) }

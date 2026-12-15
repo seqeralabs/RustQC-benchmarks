@@ -30,6 +30,7 @@ class Dataset {
     Map rustqc
     Map references
     Map expect
+    List<String> acceptedDifferences
     List<String> tags
     File projectDir
 
@@ -46,6 +47,7 @@ class Dataset {
         this.rustqc      = (raw.rustqc ?: [:]) as Map
         this.references  = (raw.references ?: [:]) as Map
         this.expect      = (raw.expect ?: [:]) as Map
+        this.acceptedDifferences = (raw.accepted_differences ?: []).collect { it as String }
         this.tags        = (raw.tags ?: []).collect { it as String }
         // Conda CI jobs run only `--tag upstream`, which never runs RustQC; a dataset tag must
         // not pull RustQC tests into them.
@@ -115,6 +117,11 @@ class Dataset {
 
     File referencesDir() {
         return references.dir ? new File(projectDir, references.dir as String) : null
+    }
+
+    /** Whether the dataset accepts a named, documented difference from upstream (`accepted_differences:` in tests/datasets.yml). */
+    boolean accepts(String difference) {
+        return difference in acceptedDifferences
     }
 
     /** match | regression | absent | upstream_error */

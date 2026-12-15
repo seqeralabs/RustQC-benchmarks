@@ -27,7 +27,12 @@ class Qualimap extends ToolCheck {
     void crosscheck(Run run) {
         TIERS.eachWithIndex { tier, i ->
             def rel = outputs[i + 1]
-            run.assertIdentical(rel, rel, "coverage_profile_along_genes_(${tier}).txt")
+            def what = "coverage_profile_along_genes_(${tier}).txt"
+            if (run.ds.accepts('qualimap.coverage_profile_number_format')) {
+                sameValues(run.lines(run.output(rel)), run.referenceLines(rel), what)
+            } else {
+                run.assertIdentical(rel, rel, what)
+            }
         }
         def results = { List<String> lines -> ExactCompare.qualimapMotifTiesAsSets('rnaseq_qc_results.txt', lines) }
         ExactCompare.exactMatch(
@@ -35,6 +40,25 @@ class Qualimap extends ToolCheck {
             results(run.referenceLines('qualimap/rnaseq_qc_results.txt')),
             ['    bam file = ', '    gff file = ']
         )
+    }
+
+    /**
+     * Accepted difference `qualimap.coverage_profile_number_format` (tests/datasets.yml): the same rows
+     * with the same values, whatever the number format. RustQC prints a value below 1e-3 in decimal
+     * (0.000970873786407767), Java's Double.toString in E notation (9.70873786407767E-4); until
+     * RustQC prints Java's format, a dataset can accept it for the coverage profiles only.
+     */
+    static void sameValues(List<String> actual, List<String> expected, String what) {
+        assert actual.size() == expected.size() : "${what}: ${actual.size()} lines, upstream ${expected.size()}"
+        actual.indices.each { i ->
+            def a = actual[i].split('\t', -1), e = expected[i].split('\t', -1)
+            assert a.length == e.length : "${what} line ${i + 1}: ${actual[i]} vs ${expected[i]}"
+            a.indices.each { j ->
+                if (a[j] == e[j]) return
+                def x = a[j].isDouble() ? a[j].toDouble() : null, y = e[j].isDouble() ? e[j].toDouble() : null
+                assert x != null && x == y : "${what} line ${i + 1}, column ${j + 1}: '${a[j]}' vs upstream '${e[j]}'"
+            }
+        }
     }
 
     Object regressionView(Run run) {
