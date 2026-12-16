@@ -1,4 +1,532 @@
 {
+    "hs_chrX_pe_unstr": {
+        "content": [
+            {
+                "bam_stat": [
+                    "#==================================================",
+                    "#All numbers are READ count",
+                    "#==================================================",
+                    "Total records:                          100826",
+                    "QC failed:                              0",
+                    "Optical/PCR duplicate:                  0",
+                    "Non primary hits                        2094",
+                    "Unmapped reads:                         0",
+                    "mapq < mapq_cut (non-unique):           1556",
+                    "mapq >= mapq_cut (unique):              97176",
+                    "Read-1:                                 48588",
+                    "Read-2:                                 48588",
+                    "Reads map to '+':                       48588",
+                    "Reads map to '-':                       48588",
+                    "Non-splice reads:                       72484",
+                    "Splice reads:                           24692",
+                    "Reads mapped in proper pairs:           97176",
+                    "Proper-paired reads map to different chrom:0"
+                ],
+                "infer_experiment": [
+                    "This is PairEnd Data",
+                    "Fraction of reads failed to determine: 0.0831",
+                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.4643",
+                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.4525"
+                ],
+                "flagstat": [
+                    "100826 + 0 in total (QC-passed reads + QC-failed reads)",
+                    "98732 + 0 primary",
+                    "2094 + 0 secondary",
+                    "0 + 0 supplementary",
+                    "0 + 0 duplicates",
+                    "0 + 0 primary duplicates",
+                    "100826 + 0 mapped (100.00% : N/A)",
+                    "98732 + 0 primary mapped (100.00% : N/A)",
+                    "98732 + 0 paired in sequencing",
+                    "49366 + 0 read1",
+                    "49366 + 0 read2",
+                    "98732 + 0 properly paired (100.00% : N/A)",
+                    "98732 + 0 with itself and mate mapped",
+                    "0 + 0 singletons (0.00% : N/A)",
+                    "0 + 0 with mate mapped to a different chr",
+                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
+                ],
+                "idxstats": [
+                    "X\t155270560\t100826\t0",
+                    "*\t0\t0\t0"
+                ],
+                "featurecounts_geneid": {
+                    "counts_md5": "2a4eff89ec8329b58e0291a64ab468d6",
+                    "genes": 2392,
+                    "summary": [
+                        "Status\tERR188383.Aligned.out.bam",
+                        "Assigned\t91178",
+                        "Unassigned_Unmapped\t0",
+                        "Unassigned_Read_Type\t0",
+                        "Unassigned_Singleton\t0",
+                        "Unassigned_MappingQuality\t0",
+                        "Unassigned_Chimera\t0",
+                        "Unassigned_FragmentLength\t0",
+                        "Unassigned_Duplicate\t0",
+                        "Unassigned_MultiMapping\t3650",
+                        "Unassigned_Secondary\t0",
+                        "Unassigned_NonSplit\t0",
+                        "Unassigned_NoFeatures\t4011",
+                        "Unassigned_Overlapping_Length\t0",
+                        "Unassigned_Ambiguity\t1987"
+                    ]
+                },
+                "samtools_stats": {
+                    "summary": [
+                        "SN\traw total sequences:\t98732\t# excluding supplementary and secondary reads",
+                        "SN\tfiltered sequences:\t0",
+                        "SN\tsequences:\t98732",
+                        "SN\tis sorted:\t1\t# sorted by coordinate",
+                        "SN\t1st fragments:\t49366",
+                        "SN\tlast fragments:\t49366",
+                        "SN\treads mapped:\t98732",
+                        "SN\treads mapped and paired:\t98732\t# paired-end technology bit set + both mates mapped",
+                        "SN\treads unmapped:\t0",
+                        "SN\treads properly paired:\t98732\t# proper-pair bit set",
+                        "SN\treads paired:\t98732\t# paired-end technology bit set",
+                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
+                        "SN\treads MQ0:\t46\t# mapped and MQ=0",
+                        "SN\treads QC failed:\t0",
+                        "SN\tnon-primary alignments:\t2094",
+                        "SN\tsupplementary alignments:\t0",
+                        "SN\ttotal length:\t7404900\t# ignores clipping",
+                        "SN\ttotal first fragment length:\t3702450\t# ignores clipping",
+                        "SN\ttotal last fragment length:\t3702450\t# ignores clipping",
+                        "SN\tbases mapped:\t7404900\t# ignores clipping",
+                        "SN\tbases mapped (cigar):\t7373518\t# more accurate",
+                        "SN\tbases trimmed:\t0",
+                        "SN\tbases duplicated:\t0",
+                        "SN\tmismatches:\t30902\t# from NM fields",
+                        "SN\terror rate:\t4.190944e-03\t# mismatches / bases mapped (cigar)",
+                        "SN\taverage length:\t75",
+                        "SN\taverage first fragment length:\t75",
+                        "SN\taverage last fragment length:\t75",
+                        "SN\tmaximum length:\t75",
+                        "SN\tmaximum first fragment length:\t75",
+                        "SN\tmaximum last fragment length:\t75",
+                        "SN\taverage quality:\t36.5",
+                        "SN\tinsert size average:\t1044.9",
+                        "SN\tinsert size standard deviation:\t1821.6",
+                        "SN\tinward oriented pairs:\t49366",
+                        "SN\toutward oriented pairs:\t0",
+                        "SN\tpairs with other orientation:\t0",
+                        "SN\tpairs on different chromosomes:\t0",
+                        "SN\tpercentage of properly paired reads (%):\t100.0"
+                    ],
+                    "data_md5": "867a7ca85e02b6251cda0a4911341002",
+                    "rows": 9495
+                },
+                "read_distribution": [
+                    "Total Reads                   98732",
+                    "Total Tags                    124903",
+                    "Total Assigned Tags           123176",
+                    "=====================================================================",
+                    "Group               Total_bases         Tag_count           Tags/Kb",
+                    "CDS_Exons           3021205             89963               29.78",
+                    "5'UTR_Exons         224336              3793                16.91",
+                    "3'UTR_Exons         994438              25767               25.91",
+                    "Introns             53604956            2173                0.04",
+                    "TSS_up_1kb          1580801             54                  0.03",
+                    "TSS_up_5kb          7305626             133                 0.02",
+                    "TSS_up_10kb         13520180            183                 0.01",
+                    "TES_down_1kb        1642953             639                 0.39",
+                    "TES_down_5kb        7388864             1226                0.17",
+                    "TES_down_10kb       13529318            1297                0.10",
+                    "====================================================================="
+                ],
+                "read_duplication": {
+                    "pos": {
+                        "md5": "aa9b196c097a7d89f023b454a9215539",
+                        "rows": 111
+                    },
+                    "seq": {
+                        "md5": "c719ba0a0d329f60d25d11a5a4f2e59a",
+                        "rows": 102
+                    }
+                },
+                "junction_annotation": {
+                    "bed": {
+                        "md5": "775840e1ec224b8ce75651f599abe0dd",
+                        "rows": 2833
+                    },
+                    "xls": {
+                        "md5": "821d23819d80f3f2dc6106cb73da2f0a",
+                        "rows": 2834
+                    }
+                },
+                "dupradar": {
+                    "matrix_md5": "54d4ac2c164fd2329821286fb27babdf",
+                    "genes": 2392,
+                    "slope": [
+                        "hs_chrX_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010003868241196094",
+                        "hs_chrX_pe_unstr - dupRadar Sl (progression of the duplication rate): 0.9999999999999564"
+                    ]
+                }
+            }
+        ],
+        "timestamp": "2026-12-04T10:48:14.36441",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.11.0"
+        }
+    },
+    "sc_pe_rev": {
+        "content": [
+            {
+                "bam_stat": [
+                    "#==================================================",
+                    "#All numbers are READ count",
+                    "#==================================================",
+                    "Total records:                          1872",
+                    "QC failed:                              0",
+                    "Optical/PCR duplicate:                  0",
+                    "Non primary hits                        68",
+                    "Unmapped reads:                         0",
+                    "mapq < mapq_cut (non-unique):           40",
+                    "mapq >= mapq_cut (unique):              1764",
+                    "Read-1:                                 882",
+                    "Read-2:                                 882",
+                    "Reads map to '+':                       882",
+                    "Reads map to '-':                       882",
+                    "Non-splice reads:                       1757",
+                    "Splice reads:                           7",
+                    "Reads mapped in proper pairs:           1764",
+                    "Proper-paired reads map to different chrom:0"
+                ],
+                "infer_experiment": [
+                    "This is PairEnd Data",
+                    "Fraction of reads failed to determine: 0.1367",
+                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.0062",
+                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.8571"
+                ],
+                "flagstat": [
+                    "1872 + 0 in total (QC-passed reads + QC-failed reads)",
+                    "1804 + 0 primary",
+                    "68 + 0 secondary",
+                    "0 + 0 supplementary",
+                    "0 + 0 duplicates",
+                    "0 + 0 primary duplicates",
+                    "1872 + 0 mapped (100.00% : N/A)",
+                    "1804 + 0 primary mapped (100.00% : N/A)",
+                    "1804 + 0 paired in sequencing",
+                    "902 + 0 read1",
+                    "902 + 0 read2",
+                    "1804 + 0 properly paired (100.00% : N/A)",
+                    "1804 + 0 with itself and mate mapped",
+                    "0 + 0 singletons (0.00% : N/A)",
+                    "0 + 0 with mate mapped to a different chr",
+                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
+                ],
+                "idxstats": [
+                    "I\t230218\t1872\t0",
+                    "Gfp_transgene\t729\t0\t0",
+                    "*\t0\t0\t0"
+                ],
+                "featurecounts_geneid": {
+                    "counts_md5": "12d18550db5fc631bbb3ff2abbd8cf73",
+                    "genes": 125,
+                    "summary": [
+                        "Status\ttest.paired_end.sorted.bam",
+                        "Assigned\t1616",
+                        "Unassigned_Unmapped\t0",
+                        "Unassigned_Read_Type\t0",
+                        "Unassigned_Singleton\t0",
+                        "Unassigned_MappingQuality\t0",
+                        "Unassigned_Chimera\t0",
+                        "Unassigned_FragmentLength\t0",
+                        "Unassigned_Duplicate\t0",
+                        "Unassigned_MultiMapping\t108",
+                        "Unassigned_Secondary\t0",
+                        "Unassigned_NonSplit\t0",
+                        "Unassigned_NoFeatures\t147",
+                        "Unassigned_Overlapping_Length\t0",
+                        "Unassigned_Ambiguity\t1"
+                    ]
+                },
+                "samtools_stats": {
+                    "summary": [
+                        "SN\traw total sequences:\t1804\t# excluding supplementary and secondary reads",
+                        "SN\tfiltered sequences:\t0",
+                        "SN\tsequences:\t1804",
+                        "SN\tis sorted:\t1\t# sorted by coordinate",
+                        "SN\t1st fragments:\t902",
+                        "SN\tlast fragments:\t902",
+                        "SN\treads mapped:\t1804",
+                        "SN\treads mapped and paired:\t1804\t# paired-end technology bit set + both mates mapped",
+                        "SN\treads unmapped:\t0",
+                        "SN\treads properly paired:\t1804\t# proper-pair bit set",
+                        "SN\treads paired:\t1804\t# paired-end technology bit set",
+                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
+                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
+                        "SN\treads QC failed:\t0",
+                        "SN\tnon-primary alignments:\t68",
+                        "SN\tsupplementary alignments:\t0",
+                        "SN\ttotal length:\t178471\t# ignores clipping",
+                        "SN\ttotal first fragment length:\t89224\t# ignores clipping",
+                        "SN\ttotal last fragment length:\t89247\t# ignores clipping",
+                        "SN\tbases mapped:\t178471\t# ignores clipping",
+                        "SN\tbases mapped (cigar):\t176927\t# more accurate",
+                        "SN\tbases trimmed:\t0",
+                        "SN\tbases duplicated:\t0",
+                        "SN\tmismatches:\t1558\t# from NM fields",
+                        "SN\terror rate:\t8.805891e-03\t# mismatches / bases mapped (cigar)",
+                        "SN\taverage length:\t99",
+                        "SN\taverage first fragment length:\t99",
+                        "SN\taverage last fragment length:\t99",
+                        "SN\tmaximum length:\t101",
+                        "SN\tmaximum first fragment length:\t101",
+                        "SN\tmaximum last fragment length:\t101",
+                        "SN\taverage quality:\t35.6",
+                        "SN\tinsert size average:\t166.0",
+                        "SN\tinsert size standard deviation:\t68.2",
+                        "SN\tinward oriented pairs:\t898",
+                        "SN\toutward oriented pairs:\t4",
+                        "SN\tpairs with other orientation:\t0",
+                        "SN\tpairs on different chromosomes:\t0",
+                        "SN\tpercentage of properly paired reads (%):\t100.0"
+                    ],
+                    "data_md5": "bd85c0c625c19f963b5a8228e3f61b03",
+                    "rows": 1407
+                },
+                "read_distribution": [
+                    "Total Reads                   1804",
+                    "Total Tags                    1847",
+                    "Total Assigned Tags           1636",
+                    "=====================================================================",
+                    "Group               Total_bases         Tag_count           Tags/Kb",
+                    "CDS_Exons           146030              1636                11.20",
+                    "5'UTR_Exons         0                   0                   0.00",
+                    "3'UTR_Exons         0                   0                   0.00",
+                    "Introns             530                 0                   0.00",
+                    "TSS_up_1kb          43552               0                   0.00",
+                    "TSS_up_5kb          76907               0                   0.00",
+                    "TSS_up_10kb         89031               0                   0.00",
+                    "TES_down_1kb        40737               0                   0.00",
+                    "TES_down_5kb        81271               0                   0.00",
+                    "TES_down_10kb       97060               0                   0.00",
+                    "====================================================================="
+                ],
+                "read_duplication": {
+                    "pos": {
+                        "md5": "ae658848e182671218e14a79941ecf67",
+                        "rows": 6
+                    },
+                    "seq": {
+                        "md5": "97fc0d868448adf5f8799da0644c2df7",
+                        "rows": 6
+                    }
+                },
+                "junction_annotation": {
+                    "bed": {
+                        "md5": "527fd8104eaa2378415756e7f5557090",
+                        "rows": 5
+                    },
+                    "xls": {
+                        "md5": "598ccbbd3e411fb1ca97514260085372",
+                        "rows": 6
+                    }
+                },
+                "dupradar": {
+                    "matrix_md5": "4cd083a8144215f9d80c34d3841bde36",
+                    "genes": 125,
+                    "slope": [
+                        "sc_pe_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695768",
+                        "sc_pe_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
+                    ]
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 2492,
+                        "md5": "e4f4b1bac86149f1dd38dd92d1758d93"
+                    },
+                    "forward": {
+                        "intervals": 579,
+                        "md5": "78d19d022947568b5f8cb1cfc576b14e"
+                    },
+                    "reverse": {
+                        "intervals": 1914,
+                        "md5": "72a92e9a06277623c5e4fe8618a968ba"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "sc_pe_rev\t65.0\t67.0\t68.0\t79.0\t80.0\t82.0\t86.0\t85.0\t81.0\t80.0\t88.0\t86.0\t89.0\t91.0\t82.0\t80.0\t86.0\t85.0\t87.0\t92.0\t93.0\t89.0\t84.0\t85.0\t80.0\t81.0\t77.0\t75.0\t80.0\t84.0\t85.0\t90.0\t93.0\t96.0\t90.0\t89.0\t76.0\t83.0\t86.0\t93.0\t99.0\t102.0\t100.0\t106.0\t97.0\t86.0\t72.0\t76.0\t68.0\t67.0\t68.0\t73.0\t69.0\t78.0\t80.0\t83.0\t76.0\t82.0\t85.0\t87.0\t79.0\t86.0\t81.0\t74.0\t75.0\t81.0\t78.0\t80.0\t69.0\t72.0\t61.0\t61.0\t56.0\t56.0\t58.0\t60.0\t60.0\t71.0\t73.0\t65.0\t61.0\t58.0\t59.0\t62.0\t70.0\t73.0\t78.0\t87.0\t80.0\t79.0\t84.0\t83.0\t81.0\t82.0\t74.0\t74.0\t66.0\t69.0\t70.0\t64.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 194,
+                    "md5": "3272ff00d3cc74efcb07a381e2afeb6f"
+                },
+                "split_bam": [
+                    "Total records:                                         1872",
+                    "sc_pe_rev.in.bam (Alignments consumed by input gene list):1634",
+                    "sc_pe_rev.ex.bam (Alignments not consumed by input gene list):238",
+                    "sc_pe_rev.junk.bam (qcfailed, unmapped reads):         0"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:47:45.213369509",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "hs_chr22_edge_cases": {
+        "content": [
+            {
+                "bam_stat": [
+                    "#==================================================",
+                    "#All numbers are READ count",
+                    "#==================================================",
+                    "Total records:                          180",
+                    "QC failed:                              6",
+                    "Optical/PCR duplicate:                  12",
+                    "Non primary hits                        6",
+                    "Unmapped reads:                         11",
+                    "mapq < mapq_cut (non-unique):           8",
+                    "mapq >= mapq_cut (unique):              137",
+                    "Read-1:                                 68",
+                    "Read-2:                                 69",
+                    "Reads map to '+':                       70",
+                    "Reads map to '-':                       67",
+                    "Non-splice reads:                       125",
+                    "Splice reads:                           12",
+                    "Reads mapped in proper pairs:           131",
+                    "Proper-paired reads map to different chrom:0"
+                ],
+                "infer_experiment": [
+                    "This is PairEnd Data",
+                    "Fraction of reads failed to determine: 0.0000",
+                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.3711",
+                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.6289"
+                ],
+                "flagstat": [
+                    "174 + 6 in total (QC-passed reads + QC-failed reads)",
+                    "164 + 6 primary",
+                    "6 + 0 secondary",
+                    "4 + 0 supplementary",
+                    "12 + 0 duplicates",
+                    "12 + 0 primary duplicates",
+                    "163 + 6 mapped (93.68% : 100.00%)",
+                    "153 + 6 primary mapped (93.29% : 100.00%)",
+                    "164 + 6 paired in sequencing",
+                    "82 + 3 read1",
+                    "82 + 3 read2",
+                    "148 + 6 properly paired (90.24% : 100.00%)",
+                    "150 + 6 with itself and mate mapped",
+                    "3 + 0 singletons (1.83% : 0.00%)",
+                    "0 + 0 with mate mapped to a different chr",
+                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
+                ],
+                "idxstats": [
+                    "chr22\t40001\t169\t3",
+                    "chrUn\t1000\t0\t0",
+                    "*\t0\t0\t8"
+                ],
+                "featurecounts_geneid": {
+                    "counts_md5": "d83336d59239803adad63b17c524820b",
+                    "genes": 7,
+                    "summary": [
+                        "Status\tedge_cases.bam",
+                        "Assigned\t52",
+                        "Unassigned_Unmapped\t11",
+                        "Unassigned_Read_Type\t0",
+                        "Unassigned_Singleton\t0",
+                        "Unassigned_MappingQuality\t0",
+                        "Unassigned_Chimera\t0",
+                        "Unassigned_FragmentLength\t0",
+                        "Unassigned_Duplicate\t0",
+                        "Unassigned_MultiMapping\t20",
+                        "Unassigned_Secondary\t0",
+                        "Unassigned_NonSplit\t0",
+                        "Unassigned_NoFeatures\t95",
+                        "Unassigned_Overlapping_Length\t0",
+                        "Unassigned_Ambiguity\t2"
+                    ]
+                },
+                "read_distribution": [
+                    "Total Reads                   145",
+                    "Total Tags                    148",
+                    "Total Assigned Tags           128",
+                    "=====================================================================",
+                    "Group               Total_bases         Tag_count           Tags/Kb",
+                    "CDS_Exons           7178                87                  12.12",
+                    "5'UTR_Exons         260                 1                   3.83",
+                    "3'UTR_Exons         126                 1                   7.87",
+                    "Introns             11997               16                  1.33",
+                    "TSS_up_1kb          2084                0                   0.00",
+                    "TSS_up_5kb          9716                0                   0.00",
+                    "TSS_up_10kb         13173               0                   0.00",
+                    "TES_down_1kb        3725                0                   0.00",
+                    "TES_down_5kb        12585               7                   0.56",
+                    "TES_down_10kb       20628               23                  1.11",
+                    "====================================================================="
+                ],
+                "read_duplication": {
+                    "pos": {
+                        "md5": "ba590cba25a7bb92a4b44338726dc94e",
+                        "rows": 7
+                    },
+                    "seq": {
+                        "md5": "aedeb6b91059dea92c17f1ea6eaf2ad3",
+                        "rows": 7
+                    }
+                },
+                "junction_annotation": {
+                    "bed": {
+                        "md5": "ca1a84c2bec63ea6906583224c89bb1b",
+                        "rows": 4
+                    },
+                    "xls": {
+                        "md5": "e864559707d0caed9fcdf7434ccdacaa",
+                        "rows": 5
+                    }
+                },
+                "dupradar": {
+                    "matrix_md5": "4ffcd1577eecb3d7d8d003246ad4940e",
+                    "genes": 7,
+                    "slope": [
+                        "hs_chr22_edge_cases - dupRadar Int (duprate at low read counts): 0.0000000001279011754851631",
+                        "hs_chr22_edge_cases - dupRadar Sl (progression of the duplication rate): 1"
+                    ]
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 177,
+                        "md5": "3ecaa9f36b26053287dfce993eabb2f6"
+                    },
+                    "forward": {
+                        "intervals": 50,
+                        "md5": "8ec878e3514c605637079d48efa49c57"
+                    },
+                    "reverse": {
+                        "intervals": 135,
+                        "md5": "50874bdc96758d5e99ef26f80ad6fbdb"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_chr22_edge_cases\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t2.0\t1.0\t0.0\t1.0\t2.0\t0.0\t1.0\t1.0\t0.0\t7.0\t11.0\t10.0\t9.0\t1.0\t7.0\t7.0\t9.0\t10.0\t2.0\t2.0\t4.0\t3.0\t1.0\t8.0\t12.0\t14.0\t14.0\t13.0\t12.0\t11.0\t12.0\t6.0\t7.0\t5.0\t3.0\t1.0\t2.0\t2.0\t4.0\t6.0\t7.0\t5.0\t2.0\t2.0\t3.0\t4.0\t8.0\t6.0\t1.0\t4.0\t5.0\t3.0\t3.0\t3.0\t2.0\t2.0\t1.0\t1.0\t1.0\t3.0\t3.0\t3.0\t2.0\t2.0\t2.0\t2.0\t6.0\t6.0\t6.0\t6.0\t7.0\t7.0\t7.0\t8.0\t2.0\t0.0\t0.0\t0.0\t1.0\t2.0\t2.0\t1.0\t2.0\t4.0\t3.0\t2.0\t2.0\t1.0\t6.0\t1.0\t1.0\t4.0\t4.0\t0.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 33,
+                    "md5": "31d5527d8f30139c0a4bb9bdad181f47"
+                },
+                "split_bam": [
+                    "Total records:                                         180",
+                    "hs_chr22_edge_cases.in.bam (Alignments consumed by input gene list):103",
+                    "hs_chr22_edge_cases.ex.bam (Alignments not consumed by input gene list):60",
+                    "hs_chr22_edge_cases.junk.bam (qcfailed, unmapped reads):17"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:48:15.587630624",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
     "hs_chr6_pe_rev": {
         "content": [
             {
@@ -185,13 +713,42 @@
                         "test - dupRadar Int (duprate at low read counts): 0.03312947025247037",
                         "test - dupRadar Sl (progression of the duplication rate): 1.5522385655558626"
                     ]
-                }
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 54615,
+                        "md5": "ad5370cc6ef150d20cff064879f6881b"
+                    },
+                    "forward": {
+                        "intervals": 24961,
+                        "md5": "20d27ec2a436abedf7f157b251eb945a"
+                    },
+                    "reverse": {
+                        "intervals": 29656,
+                        "md5": "fd64f43bdd33a977c07f8e18a920713b"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "test\t655.0\t880.0\t1108.0\t1116.0\t1377.0\t1696.0\t1771.0\t1868.0\t1908.0\t1874.0\t2004.0\t1941.0\t1966.0\t2006.0\t1928.0\t2113.0\t2034.0\t1910.0\t1952.0\t1912.0\t2025.0\t1974.0\t2267.0\t2295.0\t2300.0\t2192.0\t2192.0\t2171.0\t2243.0\t2294.0\t2363.0\t2389.0\t2285.0\t2198.0\t2183.0\t2214.0\t2258.0\t2314.0\t2385.0\t2352.0\t2467.0\t2493.0\t2733.0\t2717.0\t2924.0\t2985.0\t2955.0\t2826.0\t2820.0\t2740.0\t2896.0\t2933.0\t2737.0\t2747.0\t2545.0\t2481.0\t2475.0\t2396.0\t2359.0\t2255.0\t2223.0\t2212.0\t2255.0\t2235.0\t2234.0\t2227.0\t2217.0\t2186.0\t2118.0\t2275.0\t2147.0\t2125.0\t2096.0\t2028.0\t2056.0\t2006.0\t1993.0\t2008.0\t1922.0\t1935.0\t1910.0\t1887.0\t1779.0\t1720.0\t1742.0\t1702.0\t1593.0\t1453.0\t1347.0\t1349.0\t1229.0\t1087.0\t917.0\t791.0\t761.0\t672.0\t512.0\t332.0\t255.0\t167.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 2411,
+                    "md5": "ebde34f3b982e5e05b2bf9178cb8eeb2"
+                },
+                "split_bam": [
+                    "Total records:                                         52839",
+                    "test.in.bam (Alignments consumed by input gene list):  0",
+                    "test.ex.bam (Alignments not consumed by input gene list):52839",
+                    "test.junk.bam (qcfailed, unmapped reads):              0"
+                ]
             }
         ],
-        "timestamp": "2026-12-04T10:47:27.721162",
+        "timestamp": "2026-12-16T11:47:17.823333334",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
+            "nextflow": "25.10.4"
         }
     },
     "hs_chr22_pe_fwd": {
@@ -356,528 +913,42 @@
                         "hs_chr22_pe_fwd - dupRadar Int (duprate at low read counts): 0.00000000022124483807487796",
                         "hs_chr22_pe_fwd - dupRadar Sl (progression of the duplication rate): 1"
                     ]
-                }
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 1060,
+                        "md5": "152c8082f903ec4ca068e5877e12725b"
+                    },
+                    "forward": {
+                        "intervals": 707,
+                        "md5": "9188289068509ea7b96abb578745d64e"
+                    },
+                    "reverse": {
+                        "intervals": 355,
+                        "md5": "dac83b679656c58f147e0aa180e90e4c"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_chr22_pe_fwd\t1.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t1.0\t2.0\t2.0\t2.0\t2.0\t2.0\t1.0\t1.0\t1.0\t2.0\t5.0\t5.0\t5.0\t8.0\t7.0\t7.0\t10.0\t14.0\t12.0\t15.0\t14.0\t11.0\t10.0\t7.0\t8.0\t5.0\t7.0\t7.0\t7.0\t4.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t1.0\t0.0\t0.0\t25.0\t29.0\t34.0\t36.0\t25.0\t0.0\t1.0\t1.0\t2.0\t2.0\t0.0\t1.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t0.0\t28.0\t25.0\t20.0\t0.0\t0.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 755,
+                    "md5": "aa20141329aa0fc2fa2db701977ab9b4"
+                },
+                "split_bam": [
+                    "Total records:                                         8828",
+                    "hs_chr22_pe_fwd.in.bam (Alignments consumed by input gene list):170",
+                    "hs_chr22_pe_fwd.ex.bam (Alignments not consumed by input gene list):8658",
+                    "hs_chr22_pe_fwd.junk.bam (qcfailed, unmapped reads):   0"
+                ]
             }
         ],
-        "timestamp": "2026-12-04T10:47:34.386705",
+        "timestamp": "2026-12-16T11:47:27.172405516",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
-        }
-    },
-    "hs_chrXsub_pe_unstr": {
-        "content": [
-            {
-                "bam_stat": [
-                    "#==================================================",
-                    "#All numbers are READ count",
-                    "#==================================================",
-                    "Total records:                          8120",
-                    "QC failed:                              0",
-                    "Optical/PCR duplicate:                  0",
-                    "Non primary hits                        120",
-                    "Unmapped reads:                         0",
-                    "mapq < mapq_cut (non-unique):           100",
-                    "mapq >= mapq_cut (unique):              7900",
-                    "Read-1:                                 3950",
-                    "Read-2:                                 3950",
-                    "Reads map to '+':                       3950",
-                    "Reads map to '-':                       3950",
-                    "Non-splice reads:                       2806",
-                    "Splice reads:                           5094",
-                    "Reads mapped in proper pairs:           7900",
-                    "Proper-paired reads map to different chrom:0"
-                ],
-                "infer_experiment": [
-                    "This is PairEnd Data",
-                    "Fraction of reads failed to determine: 0.1227",
-                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.4390",
-                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.4384"
-                ],
-                "flagstat": [
-                    "8120 + 0 in total (QC-passed reads + QC-failed reads)",
-                    "8000 + 0 primary",
-                    "120 + 0 secondary",
-                    "0 + 0 supplementary",
-                    "0 + 0 duplicates",
-                    "0 + 0 primary duplicates",
-                    "8120 + 0 mapped (100.00% : N/A)",
-                    "8000 + 0 primary mapped (100.00% : N/A)",
-                    "8000 + 0 paired in sequencing",
-                    "4000 + 0 read1",
-                    "4000 + 0 read2",
-                    "8000 + 0 properly paired (100.00% : N/A)",
-                    "8000 + 0 with itself and mate mapped",
-                    "0 + 0 singletons (0.00% : N/A)",
-                    "0 + 0 with mate mapped to a different chr",
-                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
-                ],
-                "idxstats": [
-                    "X\t3400162\t8120\t0",
-                    "*\t0\t0\t0"
-                ],
-                "featurecounts_geneid": {
-                    "counts_md5": "4873e6e9b7e00045ee110f7505c902af",
-                    "genes": 82,
-                    "summary": [
-                        "Status\tERR188383.Aligned.out.bam",
-                        "Assigned\t7703",
-                        "Unassigned_Unmapped\t0",
-                        "Unassigned_Read_Type\t0",
-                        "Unassigned_Singleton\t0",
-                        "Unassigned_MappingQuality\t0",
-                        "Unassigned_Chimera\t0",
-                        "Unassigned_FragmentLength\t0",
-                        "Unassigned_Duplicate\t0",
-                        "Unassigned_MultiMapping\t220",
-                        "Unassigned_Secondary\t0",
-                        "Unassigned_NonSplit\t0",
-                        "Unassigned_NoFeatures\t2",
-                        "Unassigned_Overlapping_Length\t0",
-                        "Unassigned_Ambiguity\t195"
-                    ]
-                },
-                "samtools_stats": {
-                    "summary": [
-                        "SN\traw total sequences:\t8000\t# excluding supplementary and secondary reads",
-                        "SN\tfiltered sequences:\t0",
-                        "SN\tsequences:\t8000",
-                        "SN\tis sorted:\t1\t# sorted by coordinate",
-                        "SN\t1st fragments:\t4000",
-                        "SN\tlast fragments:\t4000",
-                        "SN\treads mapped:\t8000",
-                        "SN\treads mapped and paired:\t8000\t# paired-end technology bit set + both mates mapped",
-                        "SN\treads unmapped:\t0",
-                        "SN\treads properly paired:\t8000\t# proper-pair bit set",
-                        "SN\treads paired:\t8000\t# paired-end technology bit set",
-                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
-                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
-                        "SN\treads QC failed:\t0",
-                        "SN\tnon-primary alignments:\t120",
-                        "SN\tsupplementary alignments:\t0",
-                        "SN\ttotal length:\t592074\t# ignores clipping",
-                        "SN\ttotal first fragment length:\t295916\t# ignores clipping",
-                        "SN\ttotal last fragment length:\t296158\t# ignores clipping",
-                        "SN\tbases mapped:\t592074\t# ignores clipping",
-                        "SN\tbases mapped (cigar):\t590583\t# more accurate",
-                        "SN\tbases trimmed:\t0",
-                        "SN\tbases duplicated:\t0",
-                        "SN\tmismatches:\t1355\t# from NM fields",
-                        "SN\terror rate:\t2.294343e-03\t# mismatches / bases mapped (cigar)",
-                        "SN\taverage length:\t74",
-                        "SN\taverage first fragment length:\t74",
-                        "SN\taverage last fragment length:\t74",
-                        "SN\tmaximum length:\t75",
-                        "SN\tmaximum first fragment length:\t75",
-                        "SN\tmaximum last fragment length:\t75",
-                        "SN\taverage quality:\t36.6",
-                        "SN\tinsert size average:\t1686.2",
-                        "SN\tinsert size standard deviation:\t1846.4",
-                        "SN\tinward oriented pairs:\t4000",
-                        "SN\toutward oriented pairs:\t0",
-                        "SN\tpairs with other orientation:\t0",
-                        "SN\tpairs on different chromosomes:\t0",
-                        "SN\tpercentage of properly paired reads (%):\t100.0"
-                    ],
-                    "data_md5": "c79150b8f1b94b21a305b18a32e43e11",
-                    "rows": 9163
-                },
-                "read_distribution": [
-                    "Total Reads                   8000",
-                    "Total Tags                    13221",
-                    "Total Assigned Tags           13178",
-                    "=====================================================================",
-                    "Group               Total_bases         Tag_count           Tags/Kb",
-                    "CDS_Exons           235637              13157               55.84",
-                    "5'UTR_Exons         0                   0                   0.00",
-                    "3'UTR_Exons         0                   0                   0.00",
-                    "Introns             3088507             21                  0.01",
-                    "TSS_up_1kb          31047               0                   0.00",
-                    "TSS_up_5kb          65346               0                   0.00",
-                    "TSS_up_10kb         67569               0                   0.00",
-                    "TES_down_1kb        33046               0                   0.00",
-                    "TES_down_5kb        62944               0                   0.00",
-                    "TES_down_10kb       72018               0                   0.00",
-                    "====================================================================="
-                ],
-                "read_duplication": {
-                    "pos": {
-                        "md5": "b1e8457f275d1a77684cfc0a6142e685",
-                        "rows": 41
-                    },
-                    "seq": {
-                        "md5": "81e9f3e2557af581941652d9d1dd26f0",
-                        "rows": 39
-                    }
-                },
-                "junction_annotation": {
-                    "bed": {
-                        "md5": "a9fff8fef4c940251490a6ae5dae4032",
-                        "rows": 419
-                    },
-                    "xls": {
-                        "md5": "91c4512926fdcc5e04c200938ce1ddfc",
-                        "rows": 420
-                    }
-                },
-                "dupradar": {
-                    "matrix_md5": "7c9d83da69342434ec6c097ab53001a5",
-                    "genes": 82,
-                    "slope": [
-                        "hs_chrXsub_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010283353772695804",
-                        "hs_chrXsub_pe_unstr - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
-                    ]
-                }
-            }
-        ],
-        "timestamp": "2026-12-04T10:47:41.41795",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
-        }
-    },
-    "sc_pe_rev": {
-        "content": [
-            {
-                "bam_stat": [
-                    "#==================================================",
-                    "#All numbers are READ count",
-                    "#==================================================",
-                    "Total records:                          1872",
-                    "QC failed:                              0",
-                    "Optical/PCR duplicate:                  0",
-                    "Non primary hits                        68",
-                    "Unmapped reads:                         0",
-                    "mapq < mapq_cut (non-unique):           40",
-                    "mapq >= mapq_cut (unique):              1764",
-                    "Read-1:                                 882",
-                    "Read-2:                                 882",
-                    "Reads map to '+':                       882",
-                    "Reads map to '-':                       882",
-                    "Non-splice reads:                       1757",
-                    "Splice reads:                           7",
-                    "Reads mapped in proper pairs:           1764",
-                    "Proper-paired reads map to different chrom:0"
-                ],
-                "infer_experiment": [
-                    "This is PairEnd Data",
-                    "Fraction of reads failed to determine: 0.1367",
-                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.0062",
-                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.8571"
-                ],
-                "flagstat": [
-                    "1872 + 0 in total (QC-passed reads + QC-failed reads)",
-                    "1804 + 0 primary",
-                    "68 + 0 secondary",
-                    "0 + 0 supplementary",
-                    "0 + 0 duplicates",
-                    "0 + 0 primary duplicates",
-                    "1872 + 0 mapped (100.00% : N/A)",
-                    "1804 + 0 primary mapped (100.00% : N/A)",
-                    "1804 + 0 paired in sequencing",
-                    "902 + 0 read1",
-                    "902 + 0 read2",
-                    "1804 + 0 properly paired (100.00% : N/A)",
-                    "1804 + 0 with itself and mate mapped",
-                    "0 + 0 singletons (0.00% : N/A)",
-                    "0 + 0 with mate mapped to a different chr",
-                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
-                ],
-                "idxstats": [
-                    "I\t230218\t1872\t0",
-                    "Gfp_transgene\t729\t0\t0",
-                    "*\t0\t0\t0"
-                ],
-                "featurecounts_geneid": {
-                    "counts_md5": "12d18550db5fc631bbb3ff2abbd8cf73",
-                    "genes": 125,
-                    "summary": [
-                        "Status\ttest.paired_end.sorted.bam",
-                        "Assigned\t1616",
-                        "Unassigned_Unmapped\t0",
-                        "Unassigned_Read_Type\t0",
-                        "Unassigned_Singleton\t0",
-                        "Unassigned_MappingQuality\t0",
-                        "Unassigned_Chimera\t0",
-                        "Unassigned_FragmentLength\t0",
-                        "Unassigned_Duplicate\t0",
-                        "Unassigned_MultiMapping\t108",
-                        "Unassigned_Secondary\t0",
-                        "Unassigned_NonSplit\t0",
-                        "Unassigned_NoFeatures\t147",
-                        "Unassigned_Overlapping_Length\t0",
-                        "Unassigned_Ambiguity\t1"
-                    ]
-                },
-                "samtools_stats": {
-                    "summary": [
-                        "SN\traw total sequences:\t1804\t# excluding supplementary and secondary reads",
-                        "SN\tfiltered sequences:\t0",
-                        "SN\tsequences:\t1804",
-                        "SN\tis sorted:\t1\t# sorted by coordinate",
-                        "SN\t1st fragments:\t902",
-                        "SN\tlast fragments:\t902",
-                        "SN\treads mapped:\t1804",
-                        "SN\treads mapped and paired:\t1804\t# paired-end technology bit set + both mates mapped",
-                        "SN\treads unmapped:\t0",
-                        "SN\treads properly paired:\t1804\t# proper-pair bit set",
-                        "SN\treads paired:\t1804\t# paired-end technology bit set",
-                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
-                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
-                        "SN\treads QC failed:\t0",
-                        "SN\tnon-primary alignments:\t68",
-                        "SN\tsupplementary alignments:\t0",
-                        "SN\ttotal length:\t178471\t# ignores clipping",
-                        "SN\ttotal first fragment length:\t89224\t# ignores clipping",
-                        "SN\ttotal last fragment length:\t89247\t# ignores clipping",
-                        "SN\tbases mapped:\t178471\t# ignores clipping",
-                        "SN\tbases mapped (cigar):\t176927\t# more accurate",
-                        "SN\tbases trimmed:\t0",
-                        "SN\tbases duplicated:\t0",
-                        "SN\tmismatches:\t1558\t# from NM fields",
-                        "SN\terror rate:\t8.805891e-03\t# mismatches / bases mapped (cigar)",
-                        "SN\taverage length:\t99",
-                        "SN\taverage first fragment length:\t99",
-                        "SN\taverage last fragment length:\t99",
-                        "SN\tmaximum length:\t101",
-                        "SN\tmaximum first fragment length:\t101",
-                        "SN\tmaximum last fragment length:\t101",
-                        "SN\taverage quality:\t35.6",
-                        "SN\tinsert size average:\t166.0",
-                        "SN\tinsert size standard deviation:\t68.2",
-                        "SN\tinward oriented pairs:\t898",
-                        "SN\toutward oriented pairs:\t4",
-                        "SN\tpairs with other orientation:\t0",
-                        "SN\tpairs on different chromosomes:\t0",
-                        "SN\tpercentage of properly paired reads (%):\t100.0"
-                    ],
-                    "data_md5": "bd85c0c625c19f963b5a8228e3f61b03",
-                    "rows": 1407
-                },
-                "read_distribution": [
-                    "Total Reads                   1804",
-                    "Total Tags                    1847",
-                    "Total Assigned Tags           1636",
-                    "=====================================================================",
-                    "Group               Total_bases         Tag_count           Tags/Kb",
-                    "CDS_Exons           146030              1636                11.20",
-                    "5'UTR_Exons         0                   0                   0.00",
-                    "3'UTR_Exons         0                   0                   0.00",
-                    "Introns             530                 0                   0.00",
-                    "TSS_up_1kb          43552               0                   0.00",
-                    "TSS_up_5kb          76907               0                   0.00",
-                    "TSS_up_10kb         89031               0                   0.00",
-                    "TES_down_1kb        40737               0                   0.00",
-                    "TES_down_5kb        81271               0                   0.00",
-                    "TES_down_10kb       97060               0                   0.00",
-                    "====================================================================="
-                ],
-                "read_duplication": {
-                    "pos": {
-                        "md5": "ae658848e182671218e14a79941ecf67",
-                        "rows": 6
-                    },
-                    "seq": {
-                        "md5": "97fc0d868448adf5f8799da0644c2df7",
-                        "rows": 6
-                    }
-                },
-                "junction_annotation": {
-                    "bed": {
-                        "md5": "527fd8104eaa2378415756e7f5557090",
-                        "rows": 5
-                    },
-                    "xls": {
-                        "md5": "598ccbbd3e411fb1ca97514260085372",
-                        "rows": 6
-                    }
-                },
-                "dupradar": {
-                    "matrix_md5": "4cd083a8144215f9d80c34d3841bde36",
-                    "genes": 125,
-                    "slope": [
-                        "sc_pe_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695768",
-                        "sc_pe_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
-                    ]
-                }
-            }
-        ],
-        "timestamp": "2026-12-04T10:47:48.649135",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
-        }
-    },
-    "sc_se_rev": {
-        "content": [
-            {
-                "bam_stat": [
-                    "#==================================================",
-                    "#All numbers are READ count",
-                    "#==================================================",
-                    "Total records:                          1986",
-                    "QC failed:                              0",
-                    "Optical/PCR duplicate:                  0",
-                    "Non primary hits                        49",
-                    "Unmapped reads:                         0",
-                    "mapq < mapq_cut (non-unique):           48",
-                    "mapq >= mapq_cut (unique):              1889",
-                    "Read-1:                                 0",
-                    "Read-2:                                 0",
-                    "Reads map to '+':                       1414",
-                    "Reads map to '-':                       475",
-                    "Non-splice reads:                       1879",
-                    "Splice reads:                           10",
-                    "Reads mapped in proper pairs:           0",
-                    "Proper-paired reads map to different chrom:0"
-                ],
-                "infer_experiment": [
-                    "This is SingleEnd Data",
-                    "Fraction of reads failed to determine: 0.1508",
-                    "Fraction of reads explained by \"++,--\": 0.0062",
-                    "Fraction of reads explained by \"+-,-+\": 0.8430"
-                ],
-                "flagstat": [
-                    "1986 + 0 in total (QC-passed reads + QC-failed reads)",
-                    "1937 + 0 primary",
-                    "49 + 0 secondary",
-                    "0 + 0 supplementary",
-                    "0 + 0 duplicates",
-                    "0 + 0 primary duplicates",
-                    "1986 + 0 mapped (100.00% : N/A)",
-                    "1937 + 0 primary mapped (100.00% : N/A)",
-                    "0 + 0 paired in sequencing",
-                    "0 + 0 read1",
-                    "0 + 0 read2",
-                    "0 + 0 properly paired (N/A : N/A)",
-                    "0 + 0 with itself and mate mapped",
-                    "0 + 0 singletons (N/A : N/A)",
-                    "0 + 0 with mate mapped to a different chr",
-                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
-                ],
-                "idxstats": [
-                    "I\t230218\t1986\t0",
-                    "Gfp_transgene\t729\t0\t0",
-                    "*\t0\t0\t0"
-                ],
-                "featurecounts_geneid": {
-                    "counts_md5": "30c2c725f14d588ea0726915646a8aaf",
-                    "genes": 125,
-                    "summary": [
-                        "Status\ttest.single_end.sorted.bam",
-                        "Assigned\t1751",
-                        "Unassigned_Unmapped\t0",
-                        "Unassigned_Read_Type\t0",
-                        "Unassigned_Singleton\t0",
-                        "Unassigned_MappingQuality\t0",
-                        "Unassigned_Chimera\t0",
-                        "Unassigned_FragmentLength\t0",
-                        "Unassigned_Duplicate\t0",
-                        "Unassigned_MultiMapping\t97",
-                        "Unassigned_Secondary\t0",
-                        "Unassigned_NonSplit\t0",
-                        "Unassigned_NoFeatures\t135",
-                        "Unassigned_Overlapping_Length\t0",
-                        "Unassigned_Ambiguity\t3"
-                    ]
-                },
-                "samtools_stats": {
-                    "summary": [
-                        "SN\traw total sequences:\t1937\t# excluding supplementary and secondary reads",
-                        "SN\tfiltered sequences:\t0",
-                        "SN\tsequences:\t1937",
-                        "SN\tis sorted:\t1\t# sorted by coordinate",
-                        "SN\t1st fragments:\t1937",
-                        "SN\tlast fragments:\t0",
-                        "SN\treads mapped:\t1937",
-                        "SN\treads mapped and paired:\t0\t# paired-end technology bit set + both mates mapped",
-                        "SN\treads unmapped:\t0",
-                        "SN\treads properly paired:\t0\t# proper-pair bit set",
-                        "SN\treads paired:\t0\t# paired-end technology bit set",
-                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
-                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
-                        "SN\treads QC failed:\t0",
-                        "SN\tnon-primary alignments:\t49",
-                        "SN\tsupplementary alignments:\t0",
-                        "SN\ttotal length:\t192216\t# ignores clipping",
-                        "SN\ttotal first fragment length:\t192216\t# ignores clipping",
-                        "SN\ttotal last fragment length:\t0\t# ignores clipping",
-                        "SN\tbases mapped:\t192216\t# ignores clipping",
-                        "SN\tbases mapped (cigar):\t191367\t# more accurate",
-                        "SN\tbases trimmed:\t0",
-                        "SN\tbases duplicated:\t0",
-                        "SN\tmismatches:\t2365\t# from NM fields",
-                        "SN\terror rate:\t1.235845e-02\t# mismatches / bases mapped (cigar)",
-                        "SN\taverage length:\t99",
-                        "SN\taverage first fragment length:\t99",
-                        "SN\taverage last fragment length:\t0",
-                        "SN\tmaximum length:\t101",
-                        "SN\tmaximum first fragment length:\t101",
-                        "SN\tmaximum last fragment length:\t0",
-                        "SN\taverage quality:\t35.4",
-                        "SN\tinsert size average:\t0.0",
-                        "SN\tinsert size standard deviation:\t0.0",
-                        "SN\tinward oriented pairs:\t0",
-                        "SN\toutward oriented pairs:\t0",
-                        "SN\tpairs with other orientation:\t0",
-                        "SN\tpairs on different chromosomes:\t0",
-                        "SN\tpercentage of properly paired reads (%):\t0.0"
-                    ],
-                    "data_md5": "06576bd33fa25b93869a2357da4b9ab7",
-                    "rows": 679
-                },
-                "read_distribution": [
-                    "Total Reads                   1937",
-                    "Total Tags                    1973",
-                    "Total Assigned Tags           1753",
-                    "=====================================================================",
-                    "Group               Total_bases         Tag_count           Tags/Kb",
-                    "CDS_Exons           146030              1753                12.00",
-                    "5'UTR_Exons         0                   0                   0.00",
-                    "3'UTR_Exons         0                   0                   0.00",
-                    "Introns             530                 0                   0.00",
-                    "TSS_up_1kb          43552               0                   0.00",
-                    "TSS_up_5kb          76907               0                   0.00",
-                    "TSS_up_10kb         89031               0                   0.00",
-                    "TES_down_1kb        40737               0                   0.00",
-                    "TES_down_5kb        81271               0                   0.00",
-                    "TES_down_10kb       97060               0                   0.00",
-                    "====================================================================="
-                ],
-                "read_duplication": {
-                    "pos": {
-                        "md5": "290cb109fa1ff4524ec5bda36ecd222e",
-                        "rows": 8
-                    },
-                    "seq": {
-                        "md5": "a0abd41eae5a0db12b3206ba39c2ac6f",
-                        "rows": 8
-                    }
-                },
-                "junction_annotation": {
-                    "bed": {
-                        "md5": "1017f014d2ba37f0cdbc05060e0d030a",
-                        "rows": 5
-                    },
-                    "xls": {
-                        "md5": "a2b6db58d652ee2b22fa33b23a50dba0",
-                        "rows": 6
-                    }
-                },
-                "dupradar": {
-                    "matrix_md5": "0b4aafa812ef154a2409b3e0acfebada",
-                    "genes": 125,
-                    "slope": [
-                        "sc_se_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695914",
-                        "sc_se_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000042"
-                    ]
-                }
-            }
-        ],
-        "timestamp": "2026-12-04T10:47:56.034276",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
+            "nextflow": "25.10.4"
         }
     },
     "hs_ribo_chr19_22_se_fwd": {
@@ -1235,184 +1306,42 @@
                         "hs_ribo_chr19_22_se_fwd - dupRadar Int (duprate at low read counts): 0.00000000010003868241198901",
                         "hs_ribo_chr19_22_se_fwd - dupRadar Sl (progression of the duplication rate): 0.9999999999998382"
                     ]
-                }
-            }
-        ],
-        "timestamp": "2026-12-04T10:48:05.349715",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
-        }
-    },
-    "hs_chrX_pe_unstr": {
-        "content": [
-            {
-                "bam_stat": [
-                    "#==================================================",
-                    "#All numbers are READ count",
-                    "#==================================================",
-                    "Total records:                          100826",
-                    "QC failed:                              0",
-                    "Optical/PCR duplicate:                  0",
-                    "Non primary hits                        2094",
-                    "Unmapped reads:                         0",
-                    "mapq < mapq_cut (non-unique):           1556",
-                    "mapq >= mapq_cut (unique):              97176",
-                    "Read-1:                                 48588",
-                    "Read-2:                                 48588",
-                    "Reads map to '+':                       48588",
-                    "Reads map to '-':                       48588",
-                    "Non-splice reads:                       72484",
-                    "Splice reads:                           24692",
-                    "Reads mapped in proper pairs:           97176",
-                    "Proper-paired reads map to different chrom:0"
-                ],
-                "infer_experiment": [
-                    "This is PairEnd Data",
-                    "Fraction of reads failed to determine: 0.0831",
-                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.4643",
-                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.4525"
-                ],
-                "flagstat": [
-                    "100826 + 0 in total (QC-passed reads + QC-failed reads)",
-                    "98732 + 0 primary",
-                    "2094 + 0 secondary",
-                    "0 + 0 supplementary",
-                    "0 + 0 duplicates",
-                    "0 + 0 primary duplicates",
-                    "100826 + 0 mapped (100.00% : N/A)",
-                    "98732 + 0 primary mapped (100.00% : N/A)",
-                    "98732 + 0 paired in sequencing",
-                    "49366 + 0 read1",
-                    "49366 + 0 read2",
-                    "98732 + 0 properly paired (100.00% : N/A)",
-                    "98732 + 0 with itself and mate mapped",
-                    "0 + 0 singletons (0.00% : N/A)",
-                    "0 + 0 with mate mapped to a different chr",
-                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
-                ],
-                "idxstats": [
-                    "X\t155270560\t100826\t0",
-                    "*\t0\t0\t0"
-                ],
-                "featurecounts_geneid": {
-                    "counts_md5": "2a4eff89ec8329b58e0291a64ab468d6",
-                    "genes": 2392,
-                    "summary": [
-                        "Status\tERR188383.Aligned.out.bam",
-                        "Assigned\t91178",
-                        "Unassigned_Unmapped\t0",
-                        "Unassigned_Read_Type\t0",
-                        "Unassigned_Singleton\t0",
-                        "Unassigned_MappingQuality\t0",
-                        "Unassigned_Chimera\t0",
-                        "Unassigned_FragmentLength\t0",
-                        "Unassigned_Duplicate\t0",
-                        "Unassigned_MultiMapping\t3650",
-                        "Unassigned_Secondary\t0",
-                        "Unassigned_NonSplit\t0",
-                        "Unassigned_NoFeatures\t4011",
-                        "Unassigned_Overlapping_Length\t0",
-                        "Unassigned_Ambiguity\t1987"
-                    ]
                 },
-                "samtools_stats": {
-                    "summary": [
-                        "SN\traw total sequences:\t98732\t# excluding supplementary and secondary reads",
-                        "SN\tfiltered sequences:\t0",
-                        "SN\tsequences:\t98732",
-                        "SN\tis sorted:\t1\t# sorted by coordinate",
-                        "SN\t1st fragments:\t49366",
-                        "SN\tlast fragments:\t49366",
-                        "SN\treads mapped:\t98732",
-                        "SN\treads mapped and paired:\t98732\t# paired-end technology bit set + both mates mapped",
-                        "SN\treads unmapped:\t0",
-                        "SN\treads properly paired:\t98732\t# proper-pair bit set",
-                        "SN\treads paired:\t98732\t# paired-end technology bit set",
-                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
-                        "SN\treads MQ0:\t46\t# mapped and MQ=0",
-                        "SN\treads QC failed:\t0",
-                        "SN\tnon-primary alignments:\t2094",
-                        "SN\tsupplementary alignments:\t0",
-                        "SN\ttotal length:\t7404900\t# ignores clipping",
-                        "SN\ttotal first fragment length:\t3702450\t# ignores clipping",
-                        "SN\ttotal last fragment length:\t3702450\t# ignores clipping",
-                        "SN\tbases mapped:\t7404900\t# ignores clipping",
-                        "SN\tbases mapped (cigar):\t7373518\t# more accurate",
-                        "SN\tbases trimmed:\t0",
-                        "SN\tbases duplicated:\t0",
-                        "SN\tmismatches:\t30902\t# from NM fields",
-                        "SN\terror rate:\t4.190944e-03\t# mismatches / bases mapped (cigar)",
-                        "SN\taverage length:\t75",
-                        "SN\taverage first fragment length:\t75",
-                        "SN\taverage last fragment length:\t75",
-                        "SN\tmaximum length:\t75",
-                        "SN\tmaximum first fragment length:\t75",
-                        "SN\tmaximum last fragment length:\t75",
-                        "SN\taverage quality:\t36.5",
-                        "SN\tinsert size average:\t1044.9",
-                        "SN\tinsert size standard deviation:\t1821.6",
-                        "SN\tinward oriented pairs:\t49366",
-                        "SN\toutward oriented pairs:\t0",
-                        "SN\tpairs with other orientation:\t0",
-                        "SN\tpairs on different chromosomes:\t0",
-                        "SN\tpercentage of properly paired reads (%):\t100.0"
-                    ],
-                    "data_md5": "867a7ca85e02b6251cda0a4911341002",
-                    "rows": 9495
-                },
-                "read_distribution": [
-                    "Total Reads                   98732",
-                    "Total Tags                    124903",
-                    "Total Assigned Tags           123176",
-                    "=====================================================================",
-                    "Group               Total_bases         Tag_count           Tags/Kb",
-                    "CDS_Exons           3021205             89963               29.78",
-                    "5'UTR_Exons         224336              3793                16.91",
-                    "3'UTR_Exons         994438              25767               25.91",
-                    "Introns             53604956            2173                0.04",
-                    "TSS_up_1kb          1580801             54                  0.03",
-                    "TSS_up_5kb          7305626             133                 0.02",
-                    "TSS_up_10kb         13520180            183                 0.01",
-                    "TES_down_1kb        1642953             639                 0.39",
-                    "TES_down_5kb        7388864             1226                0.17",
-                    "TES_down_10kb       13529318            1297                0.10",
-                    "====================================================================="
-                ],
-                "read_duplication": {
-                    "pos": {
-                        "md5": "aa9b196c097a7d89f023b454a9215539",
-                        "rows": 111
+                "bigwig": {
+                    "combined": {
+                        "intervals": 37572,
+                        "md5": "04de39b164fc7e3a8b3920d2ae28d5bb"
                     },
-                    "seq": {
-                        "md5": "c719ba0a0d329f60d25d11a5a4f2e59a",
-                        "rows": 102
+                    "forward": {
+                        "intervals": 20397,
+                        "md5": "cf4aad1e0a05938cc7fdc84cb7c7acf2"
+                    },
+                    "reverse": {
+                        "intervals": 17146,
+                        "md5": "2c730213e2c5a9129f6acff4c5a559a0"
                     }
                 },
-                "junction_annotation": {
-                    "bed": {
-                        "md5": "775840e1ec224b8ce75651f599abe0dd",
-                        "rows": 2833
-                    },
-                    "xls": {
-                        "md5": "821d23819d80f3f2dc6106cb73da2f0a",
-                        "rows": 2834
-                    }
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_ribo_chr19_22_se_fwd\t425.0\t426.0\t359.0\t379.0\t343.0\t387.0\t548.0\t623.0\t394.0\t367.0\t369.0\t331.0\t432.0\t341.0\t488.0\t441.0\t436.0\t456.0\t566.0\t470.0\t561.0\t556.0\t492.0\t483.0\t347.0\t392.0\t322.0\t686.0\t545.0\t536.0\t409.0\t410.0\t386.0\t362.0\t323.0\t373.0\t428.0\t407.0\t416.0\t410.0\t570.0\t500.0\t568.0\t583.0\t283.0\t251.0\t317.0\t372.0\t266.0\t392.0\t483.0\t497.0\t547.0\t303.0\t297.0\t410.0\t502.0\t620.0\t415.0\t502.0\t569.0\t388.0\t372.0\t1475.0\t303.0\t251.0\t322.0\t286.0\t281.0\t241.0\t436.0\t390.0\t267.0\t328.0\t412.0\t330.0\t324.0\t462.0\t274.0\t273.0\t261.0\t286.0\t378.0\t310.0\t447.0\t296.0\t293.0\t356.0\t368.0\t256.0\t220.0\t193.0\t174.0\t166.0\t211.0\t167.0\t100.0\t80.0\t88.0\t55.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 301,
+                    "md5": "79f7bbf6d8f2b396d6ff5c32700f49f9"
                 },
-                "dupradar": {
-                    "matrix_md5": "54d4ac2c164fd2329821286fb27babdf",
-                    "genes": 2392,
-                    "slope": [
-                        "hs_chrX_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010003868241196094",
-                        "hs_chrX_pe_unstr - dupRadar Sl (progression of the duplication rate): 0.9999999999999564"
-                    ]
-                }
+                "split_bam": [
+                    "Total records:                                         82655",
+                    "hs_ribo_chr19_22_se_fwd.in.bam (Alignments consumed by input gene list):40484",
+                    "hs_ribo_chr19_22_se_fwd.ex.bam (Alignments not consumed by input gene list):42171",
+                    "hs_ribo_chr19_22_se_fwd.junk.bam (qcfailed, unmapped reads):0"
+                ]
             }
         ],
-        "timestamp": "2026-12-04T10:48:14.36441",
+        "timestamp": "2026-12-16T11:48:06.626657359",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
+            "nextflow": "25.10.4"
         }
     },
     "hs_ribo_chr20_se_fwd": {
@@ -1584,6 +1513,401 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.11.0"
+        }
+    },
+    "sc_se_rev": {
+        "content": [
+            {
+                "bam_stat": [
+                    "#==================================================",
+                    "#All numbers are READ count",
+                    "#==================================================",
+                    "Total records:                          1986",
+                    "QC failed:                              0",
+                    "Optical/PCR duplicate:                  0",
+                    "Non primary hits                        49",
+                    "Unmapped reads:                         0",
+                    "mapq < mapq_cut (non-unique):           48",
+                    "mapq >= mapq_cut (unique):              1889",
+                    "Read-1:                                 0",
+                    "Read-2:                                 0",
+                    "Reads map to '+':                       1414",
+                    "Reads map to '-':                       475",
+                    "Non-splice reads:                       1879",
+                    "Splice reads:                           10",
+                    "Reads mapped in proper pairs:           0",
+                    "Proper-paired reads map to different chrom:0"
+                ],
+                "infer_experiment": [
+                    "This is SingleEnd Data",
+                    "Fraction of reads failed to determine: 0.1508",
+                    "Fraction of reads explained by \"++,--\": 0.0062",
+                    "Fraction of reads explained by \"+-,-+\": 0.8430"
+                ],
+                "flagstat": [
+                    "1986 + 0 in total (QC-passed reads + QC-failed reads)",
+                    "1937 + 0 primary",
+                    "49 + 0 secondary",
+                    "0 + 0 supplementary",
+                    "0 + 0 duplicates",
+                    "0 + 0 primary duplicates",
+                    "1986 + 0 mapped (100.00% : N/A)",
+                    "1937 + 0 primary mapped (100.00% : N/A)",
+                    "0 + 0 paired in sequencing",
+                    "0 + 0 read1",
+                    "0 + 0 read2",
+                    "0 + 0 properly paired (N/A : N/A)",
+                    "0 + 0 with itself and mate mapped",
+                    "0 + 0 singletons (N/A : N/A)",
+                    "0 + 0 with mate mapped to a different chr",
+                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
+                ],
+                "idxstats": [
+                    "I\t230218\t1986\t0",
+                    "Gfp_transgene\t729\t0\t0",
+                    "*\t0\t0\t0"
+                ],
+                "featurecounts_geneid": {
+                    "counts_md5": "30c2c725f14d588ea0726915646a8aaf",
+                    "genes": 125,
+                    "summary": [
+                        "Status\ttest.single_end.sorted.bam",
+                        "Assigned\t1751",
+                        "Unassigned_Unmapped\t0",
+                        "Unassigned_Read_Type\t0",
+                        "Unassigned_Singleton\t0",
+                        "Unassigned_MappingQuality\t0",
+                        "Unassigned_Chimera\t0",
+                        "Unassigned_FragmentLength\t0",
+                        "Unassigned_Duplicate\t0",
+                        "Unassigned_MultiMapping\t97",
+                        "Unassigned_Secondary\t0",
+                        "Unassigned_NonSplit\t0",
+                        "Unassigned_NoFeatures\t135",
+                        "Unassigned_Overlapping_Length\t0",
+                        "Unassigned_Ambiguity\t3"
+                    ]
+                },
+                "samtools_stats": {
+                    "summary": [
+                        "SN\traw total sequences:\t1937\t# excluding supplementary and secondary reads",
+                        "SN\tfiltered sequences:\t0",
+                        "SN\tsequences:\t1937",
+                        "SN\tis sorted:\t1\t# sorted by coordinate",
+                        "SN\t1st fragments:\t1937",
+                        "SN\tlast fragments:\t0",
+                        "SN\treads mapped:\t1937",
+                        "SN\treads mapped and paired:\t0\t# paired-end technology bit set + both mates mapped",
+                        "SN\treads unmapped:\t0",
+                        "SN\treads properly paired:\t0\t# proper-pair bit set",
+                        "SN\treads paired:\t0\t# paired-end technology bit set",
+                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
+                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
+                        "SN\treads QC failed:\t0",
+                        "SN\tnon-primary alignments:\t49",
+                        "SN\tsupplementary alignments:\t0",
+                        "SN\ttotal length:\t192216\t# ignores clipping",
+                        "SN\ttotal first fragment length:\t192216\t# ignores clipping",
+                        "SN\ttotal last fragment length:\t0\t# ignores clipping",
+                        "SN\tbases mapped:\t192216\t# ignores clipping",
+                        "SN\tbases mapped (cigar):\t191367\t# more accurate",
+                        "SN\tbases trimmed:\t0",
+                        "SN\tbases duplicated:\t0",
+                        "SN\tmismatches:\t2365\t# from NM fields",
+                        "SN\terror rate:\t1.235845e-02\t# mismatches / bases mapped (cigar)",
+                        "SN\taverage length:\t99",
+                        "SN\taverage first fragment length:\t99",
+                        "SN\taverage last fragment length:\t0",
+                        "SN\tmaximum length:\t101",
+                        "SN\tmaximum first fragment length:\t101",
+                        "SN\tmaximum last fragment length:\t0",
+                        "SN\taverage quality:\t35.4",
+                        "SN\tinsert size average:\t0.0",
+                        "SN\tinsert size standard deviation:\t0.0",
+                        "SN\tinward oriented pairs:\t0",
+                        "SN\toutward oriented pairs:\t0",
+                        "SN\tpairs with other orientation:\t0",
+                        "SN\tpairs on different chromosomes:\t0",
+                        "SN\tpercentage of properly paired reads (%):\t0.0"
+                    ],
+                    "data_md5": "06576bd33fa25b93869a2357da4b9ab7",
+                    "rows": 679
+                },
+                "read_distribution": [
+                    "Total Reads                   1937",
+                    "Total Tags                    1973",
+                    "Total Assigned Tags           1753",
+                    "=====================================================================",
+                    "Group               Total_bases         Tag_count           Tags/Kb",
+                    "CDS_Exons           146030              1753                12.00",
+                    "5'UTR_Exons         0                   0                   0.00",
+                    "3'UTR_Exons         0                   0                   0.00",
+                    "Introns             530                 0                   0.00",
+                    "TSS_up_1kb          43552               0                   0.00",
+                    "TSS_up_5kb          76907               0                   0.00",
+                    "TSS_up_10kb         89031               0                   0.00",
+                    "TES_down_1kb        40737               0                   0.00",
+                    "TES_down_5kb        81271               0                   0.00",
+                    "TES_down_10kb       97060               0                   0.00",
+                    "====================================================================="
+                ],
+                "read_duplication": {
+                    "pos": {
+                        "md5": "290cb109fa1ff4524ec5bda36ecd222e",
+                        "rows": 8
+                    },
+                    "seq": {
+                        "md5": "a0abd41eae5a0db12b3206ba39c2ac6f",
+                        "rows": 8
+                    }
+                },
+                "junction_annotation": {
+                    "bed": {
+                        "md5": "1017f014d2ba37f0cdbc05060e0d030a",
+                        "rows": 5
+                    },
+                    "xls": {
+                        "md5": "a2b6db58d652ee2b22fa33b23a50dba0",
+                        "rows": 6
+                    }
+                },
+                "dupradar": {
+                    "matrix_md5": "0b4aafa812ef154a2409b3e0acfebada",
+                    "genes": 125,
+                    "slope": [
+                        "sc_se_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695914",
+                        "sc_se_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000042"
+                    ]
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 2628,
+                        "md5": "c0156a93bc060f0dfc355c970ca45649"
+                    },
+                    "forward": {
+                        "intervals": 677,
+                        "md5": "b6f69423559693b41af3e517f5c318fa"
+                    },
+                    "reverse": {
+                        "intervals": 1952,
+                        "md5": "5f866e0e298289c84580e40464276bab"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "sc_se_rev\t69.0\t85.0\t94.0\t95.0\t97.0\t103.0\t110.0\t112.0\t127.0\t121.0\t122.0\t113.0\t141.0\t147.0\t148.0\t142.0\t136.0\t132.0\t124.0\t127.0\t123.0\t126.0\t128.0\t135.0\t129.0\t130.0\t138.0\t124.0\t117.0\t113.0\t117.0\t127.0\t134.0\t123.0\t112.0\t119.0\t122.0\t114.0\t112.0\t115.0\t117.0\t120.0\t122.0\t123.0\t130.0\t128.0\t123.0\t128.0\t125.0\t120.0\t112.0\t112.0\t127.0\t132.0\t151.0\t128.0\t134.0\t129.0\t133.0\t140.0\t136.0\t145.0\t136.0\t148.0\t148.0\t160.0\t151.0\t142.0\t123.0\t121.0\t105.0\t109.0\t108.0\t100.0\t102.0\t99.0\t95.0\t112.0\t119.0\t126.0\t116.0\t111.0\t95.0\t105.0\t123.0\t124.0\t126.0\t121.0\t115.0\t111.0\t110.0\t109.0\t111.0\t108.0\t109.0\t96.0\t93.0\t92.0\t94.0\t79.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 267,
+                    "md5": "6b3a487bb06ab77da5a22bf286ff27ef"
+                },
+                "split_bam": [
+                    "Total records:                                         1986",
+                    "sc_se_rev.in.bam (Alignments consumed by input gene list):1732",
+                    "sc_se_rev.ex.bam (Alignments not consumed by input gene list):254",
+                    "sc_se_rev.junk.bam (qcfailed, unmapped reads):         0"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:47:54.486767303",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "hs_chrXsub_pe_unstr": {
+        "content": [
+            {
+                "bam_stat": [
+                    "#==================================================",
+                    "#All numbers are READ count",
+                    "#==================================================",
+                    "Total records:                          8120",
+                    "QC failed:                              0",
+                    "Optical/PCR duplicate:                  0",
+                    "Non primary hits                        120",
+                    "Unmapped reads:                         0",
+                    "mapq < mapq_cut (non-unique):           100",
+                    "mapq >= mapq_cut (unique):              7900",
+                    "Read-1:                                 3950",
+                    "Read-2:                                 3950",
+                    "Reads map to '+':                       3950",
+                    "Reads map to '-':                       3950",
+                    "Non-splice reads:                       2806",
+                    "Splice reads:                           5094",
+                    "Reads mapped in proper pairs:           7900",
+                    "Proper-paired reads map to different chrom:0"
+                ],
+                "infer_experiment": [
+                    "This is PairEnd Data",
+                    "Fraction of reads failed to determine: 0.1227",
+                    "Fraction of reads explained by \"1++,1--,2+-,2-+\": 0.4390",
+                    "Fraction of reads explained by \"1+-,1-+,2++,2--\": 0.4384"
+                ],
+                "flagstat": [
+                    "8120 + 0 in total (QC-passed reads + QC-failed reads)",
+                    "8000 + 0 primary",
+                    "120 + 0 secondary",
+                    "0 + 0 supplementary",
+                    "0 + 0 duplicates",
+                    "0 + 0 primary duplicates",
+                    "8120 + 0 mapped (100.00% : N/A)",
+                    "8000 + 0 primary mapped (100.00% : N/A)",
+                    "8000 + 0 paired in sequencing",
+                    "4000 + 0 read1",
+                    "4000 + 0 read2",
+                    "8000 + 0 properly paired (100.00% : N/A)",
+                    "8000 + 0 with itself and mate mapped",
+                    "0 + 0 singletons (0.00% : N/A)",
+                    "0 + 0 with mate mapped to a different chr",
+                    "0 + 0 with mate mapped to a different chr (mapQ>=5)"
+                ],
+                "idxstats": [
+                    "X\t3400162\t8120\t0",
+                    "*\t0\t0\t0"
+                ],
+                "featurecounts_geneid": {
+                    "counts_md5": "4873e6e9b7e00045ee110f7505c902af",
+                    "genes": 82,
+                    "summary": [
+                        "Status\tERR188383.Aligned.out.bam",
+                        "Assigned\t7703",
+                        "Unassigned_Unmapped\t0",
+                        "Unassigned_Read_Type\t0",
+                        "Unassigned_Singleton\t0",
+                        "Unassigned_MappingQuality\t0",
+                        "Unassigned_Chimera\t0",
+                        "Unassigned_FragmentLength\t0",
+                        "Unassigned_Duplicate\t0",
+                        "Unassigned_MultiMapping\t220",
+                        "Unassigned_Secondary\t0",
+                        "Unassigned_NonSplit\t0",
+                        "Unassigned_NoFeatures\t2",
+                        "Unassigned_Overlapping_Length\t0",
+                        "Unassigned_Ambiguity\t195"
+                    ]
+                },
+                "samtools_stats": {
+                    "summary": [
+                        "SN\traw total sequences:\t8000\t# excluding supplementary and secondary reads",
+                        "SN\tfiltered sequences:\t0",
+                        "SN\tsequences:\t8000",
+                        "SN\tis sorted:\t1\t# sorted by coordinate",
+                        "SN\t1st fragments:\t4000",
+                        "SN\tlast fragments:\t4000",
+                        "SN\treads mapped:\t8000",
+                        "SN\treads mapped and paired:\t8000\t# paired-end technology bit set + both mates mapped",
+                        "SN\treads unmapped:\t0",
+                        "SN\treads properly paired:\t8000\t# proper-pair bit set",
+                        "SN\treads paired:\t8000\t# paired-end technology bit set",
+                        "SN\treads duplicated:\t0\t# PCR or optical duplicate bit set",
+                        "SN\treads MQ0:\t0\t# mapped and MQ=0",
+                        "SN\treads QC failed:\t0",
+                        "SN\tnon-primary alignments:\t120",
+                        "SN\tsupplementary alignments:\t0",
+                        "SN\ttotal length:\t592074\t# ignores clipping",
+                        "SN\ttotal first fragment length:\t295916\t# ignores clipping",
+                        "SN\ttotal last fragment length:\t296158\t# ignores clipping",
+                        "SN\tbases mapped:\t592074\t# ignores clipping",
+                        "SN\tbases mapped (cigar):\t590583\t# more accurate",
+                        "SN\tbases trimmed:\t0",
+                        "SN\tbases duplicated:\t0",
+                        "SN\tmismatches:\t1355\t# from NM fields",
+                        "SN\terror rate:\t2.294343e-03\t# mismatches / bases mapped (cigar)",
+                        "SN\taverage length:\t74",
+                        "SN\taverage first fragment length:\t74",
+                        "SN\taverage last fragment length:\t74",
+                        "SN\tmaximum length:\t75",
+                        "SN\tmaximum first fragment length:\t75",
+                        "SN\tmaximum last fragment length:\t75",
+                        "SN\taverage quality:\t36.6",
+                        "SN\tinsert size average:\t1686.2",
+                        "SN\tinsert size standard deviation:\t1846.4",
+                        "SN\tinward oriented pairs:\t4000",
+                        "SN\toutward oriented pairs:\t0",
+                        "SN\tpairs with other orientation:\t0",
+                        "SN\tpairs on different chromosomes:\t0",
+                        "SN\tpercentage of properly paired reads (%):\t100.0"
+                    ],
+                    "data_md5": "c79150b8f1b94b21a305b18a32e43e11",
+                    "rows": 9163
+                },
+                "read_distribution": [
+                    "Total Reads                   8000",
+                    "Total Tags                    13221",
+                    "Total Assigned Tags           13178",
+                    "=====================================================================",
+                    "Group               Total_bases         Tag_count           Tags/Kb",
+                    "CDS_Exons           235637              13157               55.84",
+                    "5'UTR_Exons         0                   0                   0.00",
+                    "3'UTR_Exons         0                   0                   0.00",
+                    "Introns             3088507             21                  0.01",
+                    "TSS_up_1kb          31047               0                   0.00",
+                    "TSS_up_5kb          65346               0                   0.00",
+                    "TSS_up_10kb         67569               0                   0.00",
+                    "TES_down_1kb        33046               0                   0.00",
+                    "TES_down_5kb        62944               0                   0.00",
+                    "TES_down_10kb       72018               0                   0.00",
+                    "====================================================================="
+                ],
+                "read_duplication": {
+                    "pos": {
+                        "md5": "b1e8457f275d1a77684cfc0a6142e685",
+                        "rows": 41
+                    },
+                    "seq": {
+                        "md5": "81e9f3e2557af581941652d9d1dd26f0",
+                        "rows": 39
+                    }
+                },
+                "junction_annotation": {
+                    "bed": {
+                        "md5": "a9fff8fef4c940251490a6ae5dae4032",
+                        "rows": 419
+                    },
+                    "xls": {
+                        "md5": "91c4512926fdcc5e04c200938ce1ddfc",
+                        "rows": 420
+                    }
+                },
+                "dupradar": {
+                    "matrix_md5": "7c9d83da69342434ec6c097ab53001a5",
+                    "genes": 82,
+                    "slope": [
+                        "hs_chrXsub_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010283353772695804",
+                        "hs_chrXsub_pe_unstr - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
+                    ]
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 7131,
+                        "md5": "6ff240141f901a74ad95618792b85689"
+                    },
+                    "forward": null,
+                    "reverse": null
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_chrXsub_pe_unstr\t203.0\t748.0\t909.0\t218.0\t242.0\t253.0\t259.0\t297.0\t321.0\t329.0\t274.0\t272.0\t311.0\t341.0\t341.0\t323.0\t338.0\t366.0\t400.0\t362.0\t254.0\t256.0\t292.0\t282.0\t220.0\t295.0\t267.0\t272.0\t225.0\t177.0\t157.0\t126.0\t122.0\t132.0\t111.0\t100.0\t78.0\t81.0\t83.0\t90.0\t102.0\t86.0\t53.0\t51.0\t52.0\t61.0\t50.0\t51.0\t53.0\t45.0\t50.0\t44.0\t55.0\t53.0\t62.0\t60.0\t68.0\t78.0\t82.0\t75.0\t68.0\t84.0\t78.0\t93.0\t92.0\t93.0\t863.0\t916.0\t767.0\t799.0\t837.0\t876.0\t852.0\t955.0\t745.0\t628.0\t405.0\t129.0\t101.0\t230.0\t253.0\t217.0\t199.0\t176.0\t177.0\t149.0\t146.0\t158.0\t155.0\t128.0\t102.0\t79.0\t59.0\t68.0\t87.0\t100.0\t112.0\t99.0\t74.0\t75.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 268,
+                    "md5": "fa3536ebdb985cca71a1145b5c05b786"
+                },
+                "split_bam": [
+                    "Total records:                                         8120",
+                    "hs_chrXsub_pe_unstr.in.bam (Alignments consumed by input gene list):8110",
+                    "hs_chrXsub_pe_unstr.ex.bam (Alignments not consumed by input gene list):10",
+                    "hs_chrXsub_pe_unstr.junk.bam (qcfailed, unmapped reads):0"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:47:35.993143527",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
         }
     }
 }
