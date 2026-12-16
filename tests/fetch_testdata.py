@@ -118,7 +118,12 @@ def main():
         if ds is None:
             p.error(f"unknown dataset {args.params_json}")
         params = {"dataset": ds["id"], "sample_id": ds.get("sample", ds["id"])}
+        # Layout of the dataset's reads (meta.single_end): a single-end dataset has no fastq_2
+        single_end = bool((ds.get("meta") or {}).get("single_end", False))
+        params["single_end"] = single_end
         for name in ("fastq_1", "fastq_2", "fasta", "gtf"):
+            if single_end and name == "fastq_2":
+                continue
             spec = (ds.get("inputs") or {}).get(name)
             spec = spec if isinstance(spec, dict) else {"url": spec}
             if not spec.get("url"):

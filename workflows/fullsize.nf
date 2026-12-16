@@ -27,6 +27,7 @@
 include { ALIGN_MARKDUP; inferStrandedness } from '../subworkflows/local/align_markdup/main'
 include { RUSTQC_BENCHMARKS                } from './rustqc-benchmarks'
 include { FULLSIZE_COMPARE; FULLSIZE_VERDICT } from '../modules/local/fullsize_compare/main'
+include { BIGWIG_TO_BEDGRAPH               } from '../modules/local/bigwig_to_bedgraph/main'
 
 workflow FULLSIZE {
 
@@ -39,7 +40,11 @@ workflow FULLSIZE {
     def sample = params.sample_id as String
     def index_dir = params.star_index_dir ?: "${params.outdir}/cache/star_index"
     def bam_dir   = params.bam_dir ?: "${params.outdir}/cache/bam"
-    def meta   = [ id: sample, single_end: false ]
+    // Read layout: --single_end (the dataset's meta.single_end, set by tests/fetch_testdata.py --params-json)
+    // toString(): `--single_end false` on the command line is the String 'false', and 'false' as boolean is true
+    def single_end = params.single_end.toString().toBoolean()
+    def meta   = [ id: sample, single_end: single_end ]
+    log.info "Reads: ${single_end ? 'single' : 'paired'}-end"
 
     ch_gtf = channel.value(file(params.gtf, checkIfExists: true))
 
@@ -62,12 +67,11 @@ workflow FULLSIZE {
         //
         // Align: STAR index (reused if published), STAR two-pass, sort, Picard MarkDuplicates
         //
-        if (!params.fastq_1 || !params.fastq_2) error "--fastq_1 and --fastq_2 are required to align (no BAM in ${bam_dir})"
+        if (!params.fastq_1 || (!single_end && !params.fastq_2)) error "--fastq_1${single_end ? '' : ' and --fastq_2'} required to align (no BAM in ${bam_dir})"
 
-        ch_reads = channel.value([ meta, [
-            file(params.fastq_1, checkIfExists: true),
-            file(params.fastq_2, checkIfExists: true),
-        ] ])
+        ch_reads = channel.value([ meta, single_end
+            ? [ file(params.fastq_1, checkIfExists: true) ]
+            : [ file(params.fastq_1, checkIfExists: true), file(params.fastq_2, checkIfExists: true) ] ])
         if (index_cached.exists()) {
             log.info "Reusing the STAR index in ${index_dir}"
             ch_fasta      = channel.empty()
@@ -95,11 +99,17 @@ workflow FULLSIZE {
     //
     // RustQC against the upstream tools
     //
+    // RustQC's bigWig tracks decoded to bedGraph: FULLSIZE_COMPARE's image has no UCSC tools
+    BIGWIG_TO_BEDGRAPH(RUSTQC_BENCHMARKS.out.rustqc_results)
+
     FULLSIZE_COMPARE(
         RUSTQC_BENCHMARKS.out.rustqc_results,
         RUSTQC_BENCHMARKS.out.upstream_refs.collect(),
+        BIGWIG_TO_BEDGRAPH.out.decoded.map { _meta, dir -> dir },
         file("${projectDir}/tests", type: 'dir'),
         params.dataset,
+        RUSTQC_BENCHMARKS.out.tool_versions,
+        params.rustqc_image,
     )
     FULLSIZE_VERDICT(FULLSIZE_COMPARE.out.status)
 }

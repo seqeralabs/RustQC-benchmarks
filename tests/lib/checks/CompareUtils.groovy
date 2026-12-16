@@ -182,6 +182,15 @@ class CompareUtils {
         def bw = bigWig.toAbsolutePath()
         assert java.nio.file.Files.exists(bw) : "bigWig not found: ${bw}"
 
+        // The full-size comparison (FULLSIZE_COMPARE runs in an image without the UCSC tools) is given the
+        // tracks already decoded by BIGWIG_TO_BEDGRAPH (same tool, `bigWigToBedGraph <bw> stdout`): <dir>/<bigWig name>.bedGraph
+        def decoded = System.getenv('RUSTQC_BIGWIG_BEDGRAPH_DIR')
+        if (decoded) {
+            def f = new java.io.File(decoded, "${bw.fileName}.bedGraph")
+            assert f.isFile() : "No decoded bedGraph ${f} for ${bw.fileName} (BIGWIG_TO_BEDGRAPH)"
+            return f.readLines()
+        }
+
         // Write to stdout so the Docker fallback only needs the input directory mounted
         List<String> cmd = hasCommand('bigWigToBedGraph')
             ? ['bigWigToBedGraph', bw, 'stdout']

@@ -1,0 +1,54 @@
+import datasets.Datasets
+
+// The sharded upstream geneBody_coverage.py (subworkflows/local/genebody_sharded) against one unsharded
+// run on the same BAM and BED: .geneBodyCoverage.txt and .r must be byte-identical. Shard counts:
+//   3  several shards per sample on a multi-contig annotation, and
+//   8  more shards than contigs (hs_chr6_pe_rev has one contig, so the contig is split).
+nextflow_workflow {
+
+    name "Test sharded upstream RSeQC geneBody_coverage"
+    script "../../workflows/genebody_sharded_vs_unsharded.nf"
+    workflow "GENEBODY_SHARDED_VS_UNSHARDED"
+
+    tag "upstream"
+    tag "rna"
+    tag "gene_body_coverage"
+    tag "small"
+
+    [ ['hs_chr6_pe_rev', 8], ['hs_chr22_pe_fwd', 3], ['sc_pe_rev', 3] ].each { id, n ->
+
+        test("${id} - geneBody_coverage in ${n} shards equals unsharded") {
+
+            def ds = Datasets.get(id)
+
+            when {
+                workflow {
+                    """
+                    input[0] = Channel.of([
+                        ${ds.metaLiteral()},
+                        file('${ds.inputs.bam}', checkIfExists: true),
+                        file('${ds.inputs.bai}', checkIfExists: true)
+                    ]).first()
+                    input[1] = Channel.fromPath('${ds.inputs.gtf}', checkIfExists: true).first()
+                    input[2] = ${n}
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+
+                def refTxt = path(workflow.out.unsharded_txt[0][1])
+                def refR   = path(workflow.out.unsharded_r[0][1])
+                def txt    = path(workflow.out.sharded_txt[0][1])
+                def r      = path(workflow.out.sharded_r[0][1])
+
+                // Guard against an empty comparison: the reference has the header and the coverage row
+                assert refTxt.readLines().size() == 2
+                assert refTxt.readLines()[1].split('\t').size() == 101
+                assert txt.md5 == refTxt.md5 : "sharded geneBodyCoverage.txt differs from the unsharded one"
+                assert r.md5 == refR.md5 : "sharded geneBodyCoverage.r differs from the unsharded one"
+            }
+        }
+    }
+}

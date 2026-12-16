@@ -1,34 +1,39 @@
-nextflow_process {
+// The upstream TIN as the pipeline runs it (subworkflows/local/tin_sharded), unsharded (1 shard)
+// and in 4 shards, against the same committed reference.
+nextflow_workflow {
 
     name "Test upstream RSeQC TIN"
-    script "../../../modules/nf-core/rseqc/tin/main.nf"
-    process "RSEQC_TIN"
+    script "../../../subworkflows/local/tin_sharded/main.nf"
+    workflow "TIN_SHARDED"
 
     tag "upstream"
     tag "rna"
     tag "tin"
     tag "small"
 
-    test("small dataset - upstream TIN") {
+    [ 1, 4 ].each { n ->
+
+    test("small dataset - upstream TIN, ${n} shard(s)") {
 
         when {
-            process {
+            workflow {
                 """
                 input[0] = Channel.of([
                     [ id: 'test', single_end: false, strandedness: 'reverse' ],
                     file("${projectDir}/test-data/rna/small/test.bam", checkIfExists: true),
                     file("${projectDir}/test-data/rna/small/test.bam.bai", checkIfExists: true)
-                ])
-                input[1] = file("${projectDir}/test-data/rna/small/chr6.eautils.bed", checkIfExists: true)
+                ]).first()
+                input[1] = Channel.fromPath("${projectDir}/test-data/rna/small/chr6.eautils.bed", checkIfExists: true).first()
+                input[2] = ${n}
                 """
             }
         }
 
         then {
-            assert process.success
+            assert workflow.success
 
-            def summaryFile = process.out.txt[0][1]
-            def xlsFile     = process.out.xls[0][1]
+            def summaryFile = workflow.out.txt[0][1]
+            def xlsFile     = workflow.out.xls[0][1]
             assert path(summaryFile).exists()
             assert path(xlsFile).exists()
 
@@ -40,5 +45,6 @@ nextflow_process {
             assert path(summaryFile).md5 == path("${refDir}/summary.txt").md5 : "TIN summary differs from the reference"
             assert path(xlsFile).md5     == path("${refDir}/tin.xls").md5     : "TIN xls differs from the reference"
         }
+    }
     }
 }

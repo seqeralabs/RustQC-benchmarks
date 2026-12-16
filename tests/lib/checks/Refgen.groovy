@@ -33,7 +33,7 @@ class Refgen {
 
         List<String> missingTools = []
         List<String> written = []
-        Checks.TOOLS.each { ToolCheck check ->
+        Checks.toolsFor(ds).each { ToolCheck check ->
             if (ds.expectFor(check.name) == 'absent') return
             def pairs = check.references.collect { ref, src ->
                 [ref.replace('{sample}', ds.sample as String), src.replace('{sample}', ds.sample as String)]

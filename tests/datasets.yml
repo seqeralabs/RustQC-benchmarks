@@ -460,10 +460,14 @@ datasets:
     references:
       # Written by the comparison from the upstream tools' outputs of the same run (not committed)
       dir: .fullsize/references/hs_hcc1395_wts_fullsize
-    # Every converted tool is crosschecked, except geneBody_coverage.py: like TIN it is too slow at
-    # this size and is skipped with the other upstream tools without a check (conf/fullsize.config).
-    expect:
-      gene_body_coverage: regression
+    # Every tool is crosschecked, TIN, Qualimap, inner_distance, junction
+    # saturation and preseq included (checks.Checks.toolsFor), geneBody_coverage (sharded, like TIN)
+    # and bigWig (decoded by BIGWIG_TO_BEDGRAPH) too.
+    # inner_distance tolerates two pairs (checks.InnerDistance: RSeQC's first-BED-transcript drop).
+    tolerances:
+      # TIN(mean) of summary.txt differs from tin.py in the last bit (61.80582632719888 vs ...887 in the first
+      # run): tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+      tin_rel: 1.0e-15
     tags: [pe, hs, grch38, ensembl111, markdup]
 
   # Smoke test of the full-size run: the same pipeline on a 40 kb chr22 slice (nf-core test data),

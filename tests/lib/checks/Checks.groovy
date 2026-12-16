@@ -47,8 +47,23 @@ class Checks {
         new Preseq(),
     ].asImmutable()
 
+    /**
+     * Checked only on the `fullsize` dataset set: the small and large datasets check
+     * junction_saturation in tests/rna/rustqc/junction_saturation.nf.test against committed
+     * snapshots, while the full-size run runs every upstream tool on its own BAM. The other tools
+     * the full-size run compares are in TOOLS.
+     */
+    static final List<ToolCheck> FULL_SIZE_TOOLS = [
+        new JunctionSaturation(),
+    ].asImmutable()
+
+    /** The checks that apply to a dataset: TOOLS, plus FULL_SIZE_TOOLS for the `fullsize` set. */
+    static List<ToolCheck> toolsFor(def ds) {
+        return ds?.set == 'fullsize' ? TOOLS + FULL_SIZE_TOOLS : TOOLS
+    }
+
     static List<String> toolNames() {
-        return TOOLS*.name
+        return (TOOLS + FULL_SIZE_TOOLS)*.name
     }
 
     static void crosscheck(def ds, def outDir) {
@@ -72,7 +87,7 @@ class Checks {
     static Map<String, Map> crosscheckReport(def ds, def outDir) {
         def run = new Run(ds, outDir)
         Map<String, Map> report = [:]
-        selected().each { ToolCheck check ->
+        selected(ds).each { ToolCheck check ->
             def expect = ds.expectFor(check.name)
             try {
                 switch (expect) {
@@ -107,19 +122,20 @@ class Checks {
      */
     static Map regressionView(def ds, def outDir) {
         def run = new Run(ds, outDir)
-        return TOOLS.findAll { ds.expectFor(it.name) != 'absent' }.collectEntries { ToolCheck check ->
+        return toolsFor(ds).findAll { ds.expectFor(it.name) != 'absent' }.collectEntries { ToolCheck check ->
             def wrote = check.outputs.every { run.output(it).isFile() }
             def view = (ds.expectFor(check.name) == 'upstream_error' && !wrote) ? null : check.regressionView(run)
             [(check.name): view]
         }
     }
 
-    private static List<ToolCheck> selected() {
+    private static List<ToolCheck> selected(def ds) {
         def only = System.getenv('RUSTQC_CHECK_TOOLS')
-        if (!only) return TOOLS
+        def tools = toolsFor(ds)
+        if (!only) return tools
         def wanted = only.split(',')*.trim() as Set
         def unknown = wanted - (toolNames() as Set)
         assert !unknown : "RUSTQC_CHECK_TOOLS names unknown tools ${unknown}; known: ${toolNames()}"
-        return TOOLS.findAll { it.name in wanted }
+        return tools.findAll { it.name in wanted }
     }
 }

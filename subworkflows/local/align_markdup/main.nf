@@ -49,7 +49,7 @@ def inferStrandedness(String report) {
 workflow ALIGN_MARKDUP {
 
     take:
-    ch_reads       // channel: [ meta, [ fastq_1, fastq_2 ] ]   meta.single_end = false
+    ch_reads       // channel: [ meta, [ fastq_1, fastq_2 ] ] (paired) or [ meta, [ fastq_1 ] ] (meta.single_end)
     ch_fasta       // channel: [ meta, genome.fa(.gz) ]   (empty when ch_star_index is given)
     ch_gtf         // channel: [ meta, annotation.gtf(.gz) ]
     ch_star_index  // channel: [ meta, star/ ] of a built index to reuse (empty: it is built from ch_fasta)

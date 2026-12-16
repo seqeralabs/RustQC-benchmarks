@@ -12,12 +12,15 @@ include { GTF2BED                } from '../modules/local/gtf2bed'
 include { RUSTQC_RNA             } from '../modules/local/rustqc_rna'
 include { BAM_CHROM_SIZES        } from '../modules/local/chrom_sizes'
 include { GTF_REPRESENTATIVE_BED } from '../modules/local/gtf_representative_bed'
-include { RSEQC_GENEBODYCOVERAGE } from '../modules/local/rseqc_genebodycoverage'
 include { RSEQC_READGC           } from '../modules/local/rseqc_readgc'
 include { SPLIT_BAM_REGIONS      } from '../modules/local/split_bam_regions'
 
 // nf-core modules
 include { MULTIQC                                  } from '../modules/nf-core/multiqc/main'
+
+// Local subworkflows
+include { TIN_SHARDED            } from '../subworkflows/local/tin_sharded/main'
+include { GENEBODY_SHARDED       } from '../subworkflows/local/genebody_sharded/main'
 
 // nf-core modules: upstream reference tools
 include { GUNZIP as GUNZIP_GTF                    } from '../modules/nf-core/gunzip/main'
@@ -33,7 +36,6 @@ include { RSEQC_READDISTRIBUTION                  } from '../modules/nf-core/rse
 include { RSEQC_JUNCTIONANNOTATION                } from '../modules/nf-core/rseqc/junctionannotation/main'
 include { RSEQC_JUNCTIONSATURATION                } from '../modules/nf-core/rseqc/junctionsaturation/main'
 include { RSEQC_INNERDISTANCE                     } from '../modules/nf-core/rseqc/innerdistance/main'
-include { RSEQC_TIN                               } from '../modules/nf-core/rseqc/tin/main'
 include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_COMBINED } from '../modules/nf-core/bedtools/genomecov/main'
 include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_FORWARD  } from '../modules/nf-core/bedtools/genomecov/main'
 include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_REVERSE  } from '../modules/nf-core/bedtools/genomecov/main'
@@ -69,7 +71,8 @@ workflow RUSTQC_BENCHMARKS {
 
     main:
 
-    ch_versions       = channel.empty()
+    ch_versions       = channel.empty()   // versions.yml files (local modules, dupRadar)
+    ch_version_tuples = channel.empty()   // [ process, tool, version ] from the nf-core modules' `versions_*` outputs
     ch_multiqc_files  = channel.empty()
     ch_bam            = ch_bam_bai.map{ meta, bam, _bai -> [ meta, bam ] }
     ch_upstream_refs  = channel.empty()
@@ -182,19 +185,53 @@ workflow RUSTQC_BENCHMARKS {
         RSEQC_READDISTRIBUTION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONANNOTATION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONSATURATION(ch_bam_bai, ch_bed)
-        // inner distance is a paired-end measure (nf-core/rnaseq skips it for single-end samples)
+        // inner_distance needs read pairs: not run on a single-end BAM
         RSEQC_INNERDISTANCE(ch_bam_bai.filter{ meta, _bam, _bai -> !meta.single_end }, ch_bed)
-        RSEQC_TIN(ch_bam_bai, ch_bed)
+        // tin.py is single-threaded and takes hours on a full-size BAM: run it on --tin_shards shards
+        TIN_SHARDED(ch_bam_bai, ch_bed, params.tin_shards)
+
+        //
+        // Versions of every upstream tool. Mixed from each module's own `versions_*` output rather
+        // than read from the `versions` topic: the topic only closes when the run ends, so
+        // MultiQC and FULLSIZE_COMPARE, which need the versions, would wait for themselves
+        //
+        ch_version_tuples = ch_version_tuples
+            .mix(GUNZIP_GTF.out.versions_gunzip)
+            .mix(PRESEQ_LCEXTRAP.out.versions_preseq)
+            .mix(RSEQC_BAMSTAT.out.versions_rseqc)
+            .mix(RSEQC_READDUPLICATION.out.versions_rseqc)
+            .mix(RSEQC_INFEREXPERIMENT.out.versions_rseqc)
+            .mix(RSEQC_READDISTRIBUTION.out.versions_rseqc)
+            .mix(RSEQC_JUNCTIONANNOTATION.out.versions_rseqc)
+            .mix(RSEQC_JUNCTIONSATURATION.out.versions_rseqc)
+            .mix(RSEQC_INNERDISTANCE.out.versions_rseqc)
+            .mix(TIN_SHARDED.out.versions)
+            .mix(SAMTOOLS_FLAGSTAT.out.versions_samtools)
+            .mix(SAMTOOLS_IDXSTATS.out.versions_samtools)
+            .mix(SAMTOOLS_STATS.out.versions_samtools)
+            .mix(SAMTOOLS_SORT_QUALIMAP.out.versions_samtools)
+            .mix(SUBREAD_FEATURECOUNTS.out.versions_subread)
+            .mix(SUBREAD_FEATURECOUNTS_GENEID.out.versions_subread)
+            .mix(QUALIMAP_RNASEQ.out.versions_qualimap)
 
         // geneBody_coverage.py profiles every BED12 entry; give it the transcripts RustQC profiles
         // (one representative transcript per gene), see bin/gtf_representative_bed.py
         GTF_REPRESENTATIVE_BED(ch_plain_gtf.map{ _meta, f -> f })
-        RSEQC_GENEBODYCOVERAGE(ch_bam_bai, GTF_REPRESENTATIVE_BED.out.bed)
+        // single-threaded and slow at full size: run on --genebody_shards shards of the BED (as TIN)
+        GENEBODY_SHARDED(ch_bam_bai, GTF_REPRESENTATIVE_BED.out.bed, params.genebody_shards)
         RSEQC_READGC(ch_bam_bai)
 
         // split_bam: classify the alignments against the region BED that RustQC got
         if (params.run_split_bam) {
             RSEQC_SPLITBAM(ch_bam_bai, ch_split_bed.map{ bed -> [ [ id: 'split_bam_regions' ], bed ] })
+        }
+
+        // the versions of the RSeQC scripts above, as for the other tools
+        ch_version_tuples = ch_version_tuples
+            .mix(GENEBODY_SHARDED.out.versions)
+            .mix(RSEQC_READGC.out.versions_rseqc)
+        if (params.run_split_bam) {
+            ch_version_tuples = ch_version_tuples.mix(RSEQC_SPLITBAM.out.versions_rseqc)
         }
 
         // bigWig: nf-core/rnaseq's chains (bedtools genomecov -> bedClip -> bedGraphToBigWig).
@@ -284,7 +321,14 @@ workflow RUSTQC_BENCHMARKS {
             .mix(SAMTOOLS_FLAGSTAT.out.flagstat)
             .mix(SAMTOOLS_IDXSTATS.out.idxstats)
             .mix(SAMTOOLS_STATS.out.stats)
-            .mix(RSEQC_GENEBODYCOVERAGE.out.txt)
+            .mix(TIN_SHARDED.out.txt)
+            .mix(TIN_SHARDED.out.xls)
+            .mix(RSEQC_INNERDISTANCE.out.distance)
+            .mix(RSEQC_INNERDISTANCE.out.freq)
+            .mix(RSEQC_JUNCTIONSATURATION.out.rscript)
+            .mix(PRESEQ_LCEXTRAP.out.lc_extrap)
+            .mix(QUALIMAP_RNASEQ.out.results)   // a directory, named after the sample
+            .mix(GENEBODY_SHARDED.out.txt)
             .mix(RSEQC_READGC.out.xls)
             .mix(UCSC_BEDCLIP_COMBINED.out.bedgraph)
             .mix(UCSC_BEDCLIP_FORWARD.out.bedgraph)
@@ -297,7 +341,15 @@ workflow RUSTQC_BENCHMARKS {
     //
     // Collate and save software versions
     //
+    // The nf-core modules' [ process, tool, version ] tuples, as the versions.yml entries of the
+    // other modules (same as nf-core/rnaseq's collation of the `versions` topic)
+    ch_tuple_versions_yaml = ch_version_tuples
+        .map{ process, tool, version -> [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ] }
+        .groupTuple(by: 0)
+        .map{ process, tool_versions -> "${process}:\n${tool_versions.unique().sort().join('\n')}".toString() }
+
     ch_collated_versions = softwareVersionsToYAML(ch_versions)
+        .mix(ch_tuple_versions_yaml)
         .collectFile(
             storeDir: "${params.outdir}/pipeline_info",
             name:  'rustqc_benchmarks_software_versions.yml',
@@ -331,9 +383,31 @@ workflow RUSTQC_BENCHMARKS {
         }
     MULTIQC( ch_multiqc_input )
 
+    //
+    // Every tool and version, one row each, with MultiQC's: pipeline_info/tool_versions.txt, read by
+    // the full-size comparison (tests/lib/checks/ToolVersions.groovy) and shown in its report
+    //
+    ch_yaml_version_rows = ch_versions.flatMap{ versions_yml ->
+        def doc = new org.yaml.snakeyaml.Yaml().load(versions_yml.text) as Map
+        doc.collectMany{ process, tools -> (tools as Map).collect{ tool, version -> [ process as String, tool as String, version as String ] } }
+    }
+    ch_tool_versions = ch_version_tuples
+        .mix(MULTIQC.out.versions)
+        .mix(ch_yaml_version_rows)
+        .map{ process, tool, version -> "${process}\t${tool}\t${version}".toString() }
+        .unique()
+        .collectFile(
+            storeDir: "${params.outdir}/pipeline_info",
+            name: 'tool_versions.txt',
+            seed: "process\ttool\tversion",
+            sort: true,
+            newLine: true
+        )
+
     emit:
     multiqc_report = MULTIQC.out.report
     versions       = ch_versions
+    tool_versions  = ch_tool_versions    // file: process, tool, version of every task
     rustqc_results = ch_rustqc_results   // [ meta, rustqc/ ]
     upstream_refs  = ch_upstream_refs    // files (empty without --run_upstream)
 }

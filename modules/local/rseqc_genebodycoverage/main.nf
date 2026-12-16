@@ -17,7 +17,8 @@ process RSEQC_GENEBODYCOVERAGE {
 
     output:
     tuple val(meta), path("*.geneBodyCoverage.txt")      , emit: txt
-    tuple val(meta), path("*.geneBodyCoverage.r")        , emit: rscript
+    // optional: a shard (ext.shard) whose coverage is constant makes the script fail after it wrote the table
+    tuple val(meta), path("*.geneBodyCoverage.r")        , emit: rscript, optional: true
     tuple val(meta), path("*.geneBodyCoverage.curves.pdf"), emit: pdf, optional: true
     tuple val("${task.process}"), val('rseqc'), eval('geneBody_coverage.py --version | sed "s/geneBody_coverage.py //"'), emit: versions_rseqc, topic: versions
 
@@ -27,12 +28,22 @@ process RSEQC_GENEBODYCOVERAGE {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    """
-    geneBody_coverage.py \\
+    // ext.shard: a shard of subworkflows/local/genebody_sharded. The script ends by scaling the coverage
+    // to 0-1 for the R plot, which divides by zero when a shard's row is constant (e.g. all zeros); the
+    // table is written before that, and is all the merge reads. Only that failure, with a table, is tolerated.
+    def run = """geneBody_coverage.py \\
         -i $bam \\
         -r $bed \\
         -o $prefix \\
-        $args
+        $args"""
+    def tolerant = """status=0
+        $run 2> gene_body.err || status=\$?
+        cat gene_body.err >&2
+        if [ \$status -ne 0 ]; then
+            grep -q ZeroDivisionError gene_body.err && [ \$(wc -l < ${prefix}.geneBodyCoverage.txt) -gt 1 ] || exit \$status
+        fi"""
+    """
+    ${task.ext.shard ? tolerant : run}
     """
 
     stub:
