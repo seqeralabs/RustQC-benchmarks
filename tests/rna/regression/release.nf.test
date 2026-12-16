@@ -72,6 +72,13 @@ nextflow_workflow {
                 )
 
                 ReleaseRegression.compare(ds, current, baseline)
+
+                // Negative check: a line that no accepted_differences entry allows, appended to a
+                // copy of each narrowly accepted file, must make that file fail.
+                def tried = []
+                def wronglyAccepted = ReleaseRegression.selfCheck(ds, current, baseline, tried)
+                assert !wronglyAccepted : "An injected change was accepted in: ${wronglyAccepted}"
+                println "release regression [${ds.id}]: injected change rejected in ${tried.size()} narrowly accepted file(s)"
             }
         }
     }

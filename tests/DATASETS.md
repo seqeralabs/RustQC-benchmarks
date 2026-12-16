@@ -247,6 +247,8 @@ from `tests/datasets.yml` (override with `RUSTQC_BASELINE_IMAGE`). It then compa
 - a file the baseline writes but the current run does not fails; a new file is only reported;
 - intentional changes since the release go in `release_regression.accepted_differences`
   (`{path: <glob under rustqc/>, reason: ..., datasets: [optional ids]}`): reported, not failed.
+  An entry says which change it accepts, so the file still fails on any other (see
+  [Narrowed accepted differences](#narrowed-accepted-differences)).
 
 It is tagged `release_regression` (not `regression`, which is the snapshot suite and needs no
 extra image) and needs a container engine for the two images. Without one, run it on two local
@@ -290,6 +292,35 @@ allCounts` (`NA` at zero counts); `RPK = counts * 1000 / geneLength`; `RPKM` fol
 with one whole-number total of fragments for the run; the intercept and slope are positive and finite (dupRadar returns exp of the
 fitted coefficients). The tolerances are justified in the class comment, from RustQC runs of all
 datasets.
+
+### Narrowed accepted differences
+
+An `accepted_differences` entry does not accept "anything in this file". It names the lines or
+the kind of change it accepts, and every other change in the file still fails:
+
+| key               | accepts                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `lines`           | lines matching one of these regexes (whole line; `{sample}` allowed), wherever they are |
+| `sort_rows`       | the rows after the first line in a different order                                      |
+| `sort_list_items` | `;`-lists in these tab-separated columns (1-based) with the items in another order      |
+| `ignore_columns`  | different values in these columns (the other columns and the row count must match)      |
+| `value_range`     | `[{column, min, max}]`: the current values of that column must lie in the range         |
+
+Matching lines are dropped from both files before comparing, so every other line must be
+identical and in the same place. Several entries for one file are combined. Use single quotes for
+regexes in YAML, so that `\t` reaches the regex as a tab. An entry with none of these keys accepts
+the whole file; none is left.
+
+Each entry was checked by running `ghcr.io/seqeralabs/rustqc:dev` (c0ad3cc,
+`sha256:4080334a981a41ac0d418c52130650fb17e7a7db97f7afb8946e60fda1f3ee1b`) and `:v0.2.1` with the
+module's command on all nine datasets (small and large sets) and running `ReleaseRegression.compare`
+on the two trees: every dataset passes, and the only differences are the accepted lines.
+`ReleaseRegression.selfCheck` (called by the release test) is the negative test: for each narrowly
+accepted file that differs, it appends a line no entry accepts to a copy of the current file, and
+that file must fail. The TIN values (`ignore_columns: [5]`) are covered separately: `:dev` equals
+`tin.py` 5.0.4 (the `rseqc` 5.0.4 conda package of the TIN module) on every transcript of
+hs_chr22_edge_cases, hs_chr22_pe_fwd, hs_chrXsub_pe_unstr, sc_pe_rev and sc_se_rev, while v0.2.1
+differs on 1, 1, 219, 8 and 0 of them.
 
 ## Upstream references
 
