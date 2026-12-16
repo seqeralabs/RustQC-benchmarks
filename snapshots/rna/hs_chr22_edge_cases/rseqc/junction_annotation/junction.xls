@@ -1,0 +1,5 @@
+chrom	intron_st(0-based)	intron_end(1-based)	read_count	annotation
+chr22	124	681	6	 annotated
+chr22	99	656	1	 complete_novel
+chr22	124	824	2	 partial_novel
+chr22	1186	1395	3	 annotated

@@ -1,0 +1,52 @@
+import checks.InputFormats
+import datasets.Datasets
+
+// RustQC takes CRAM (with --reference) and SAM as well as BAM. The same alignments as a BAM, a
+// CRAM 3.0, a CRAM 3.1 and a SAM (tests/workflows/rustqc_input_formats.nf) must give identical
+// outputs, apart from run-specific lines and the plots (checks.InputFormats).
+//
+// The BAM is the hs_chr22_pe_fwd dataset's, whose reference is the nf-core 40 kb chr22 genome.
+nextflow_workflow {
+
+    name "RustQC input formats: BAM, CRAM 3.0, CRAM 3.1, SAM"
+    script "../../workflows/rustqc_input_formats.nf"
+    workflow "RUSTQC_INPUT_FORMATS"
+    config "./rustqc_extra_args.config"
+
+    tag "rustqc"
+    tag "rna"
+    tag "input_formats"
+    tag "small"
+
+    def ds = Datasets.get('hs_chr22_pe_fwd')
+
+    test("hs_chr22_pe_fwd - BAM, CRAM 3.0, CRAM 3.1 and SAM give the same outputs") {
+
+        tag "crosscheck"
+
+        when {
+            params {
+                skip_dup_check = true
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    ${ds.metaLiteral()},
+                    file('${ds.inputs.bam}', checkIfExists: true)
+                ])
+                input[1] = file('${ds.inputs.gtf}', checkIfExists: true)
+                input[2] = Channel.value(file('${ds.inputs.fasta}', checkIfExists: true))
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+
+            def byFormat = workflow.out.results.collectEntries { meta, dir -> [(meta.format): dir] }
+            assert byFormat.keySet() == ['bam', 'cram30', 'cram31', 'sam'] as Set
+
+            InputFormats.compare(ds, byFormat)
+        }
+    }
+}

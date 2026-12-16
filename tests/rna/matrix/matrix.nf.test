@@ -23,6 +23,12 @@ nextflow_process {
     // The full-size datasets have no committed references or snapshot (workflows/fullsize.nf)
     Datasets.ofClass('content').findAll { it.set != 'fullsize' }.each { ds ->
 
+        // The split_bam region BED of the references is staged next to the index
+        def indexSlot = "file('${ds.inputs.bai}', checkIfExists: true)"
+        if (ds.splitBamBed()) {
+            indexSlot = "[ ${indexSlot}, file('${ds.splitBamBed().absolutePath}', checkIfExists: true) ]"
+        }
+
         test(ds.id) {
 
             ds.allTags().each { tag it }
@@ -38,7 +44,7 @@ nextflow_process {
                     input[0] = Channel.of([
                         ${ds.metaLiteral()},
                         file('${ds.inputs.bam}', checkIfExists: true),
-                        file('${ds.inputs.bai}', checkIfExists: true)
+                        ${indexSlot}
                     ])
                     input[1] = file('${ds.inputs.gtf}', checkIfExists: true)
                     """

@@ -1,0 +1,65 @@
+import checks.Checks
+import datasets.Datasets
+
+// Samplesheet input (--input): two samples in one run, one of them single-end, with a BAM index
+// for one and none for the other (indexed by the pipeline). Every output is checked per sample:
+// RustQC against the committed upstream references of each sample's dataset, and the upstream
+// tools' outputs must exist for both samples.
+nextflow_pipeline {
+
+    name "Test the pipeline with a samplesheet"
+    script "../../main.nf"
+
+    tag "rna"
+    tag "pipeline"
+    tag "multisample"
+    tag "small"
+
+    def pe = Datasets.get('sc_pe_rev')
+    def se = Datasets.get('sc_se_rev')
+
+    test("samplesheet - two samples, one single-end") {
+
+        config "./multisample.config"
+
+        // A samplesheet of the two datasets: pe with its index, se without one
+        def sheet = File.createTempFile('samplesheet', '.csv')
+        sheet.deleteOnExit()
+        sheet.text = "sample,bam,bai,single_end,strandedness\n" +
+            "${pe.sample},${pe.inputs.bam},${pe.inputs.bai},false,${pe.meta.strandedness}\n" +
+            "${se.sample},${se.inputs.bam},,true,${se.meta.strandedness}\n"
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = sheet.absolutePath
+                bam          = null
+                bai          = null
+                sample_id    = null
+                gtf          = pe.inputs.gtf
+                run_rustqc   = true
+                run_upstream = true
+                skip_dup_check = true
+            }
+        }
+
+        then {
+            assert workflow.success
+
+            [ pe, se ].each { ds ->
+                // RustQC and the upstream tools wrote this sample's outputs
+                Checks.crosscheck(ds, "${params.outdir}/rustqc/${ds.sample}")
+                assert path("${params.outdir}/samtools/${ds.sample}.flagstat").exists()
+                assert path("${params.outdir}/rseqc/bam_stat/${ds.sample}.bam_stat.txt").exists()
+            }
+
+            // the upstream inner distance runs on the paired sample only
+            def innerDistance = { String sample ->
+                def dir = new File("${params.outdir}/rseqc/inner_distance/txt")
+                dir.exists() && (dir.list() as List).any { it.startsWith(sample) }
+            }
+            assert innerDistance(pe.sample)
+            assert !innerDistance(se.sample)
+        }
+    }
+}

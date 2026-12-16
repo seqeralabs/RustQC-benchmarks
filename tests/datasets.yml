@@ -59,33 +59,67 @@ release_regression:
   accepted_differences:
     # RustQC #194 and #195 (TIN follows RSeQC's tin.py: pileup coverage, gtf2bed row order, number formatting)
     - path: rseqc/tin/{sample}.tin.xls
-      reason: TIN values and row order changed to match tin.py (RustQC #194, #195)
+      reason: "TIN values and row order changed to match tin.py (RustQC #194, #195)"
     - path: rseqc/tin/{sample}.summary.txt
-      reason: TIN summary values changed to match tin.py (RustQC #194, #195)
+      reason: "TIN summary values changed to match tin.py (RustQC #194, #195)"
     # RustQC #193 (exons of a gene are listed in Subread featureCounts' order)
     - path: featurecounts/{sample}.featureCounts.tsv
-      reason: exons are listed in Subread featureCounts' order (RustQC #193)
+      reason: "exons are listed in Subread featureCounts' order (RustQC #193)"
     # RustQC #198 (samtools stats follows samtools 1.22.1: coverage histogram, error rate, GC-depth
     # percentiles and the quality-columns comment), then samtools 1.25 (COV is the exact depth on
     # every dataset; supplementary duplicates and TLEN 0 pairs change SN where present).
     - path: samtools/{sample}.stats
-      reason: samtools stats lines changed to match samtools 1.22.1 (RustQC #198) and 1.25
+      reason: "samtools stats lines changed to match samtools 1.22.1 (RustQC #198) and 1.25"
     # RustQC #201 (the pdf() call names the PDF by sample name only, as RSeQC does)
     - path: rseqc/junction_saturation/{sample}.junctionSaturation_plot.r
-      reason: the pdf() line names the PDF by sample name only (RustQC #201)
+      reason: "the pdf() line names the PDF by sample name only (RustQC #201)"
     # RustQC #203 (the MultiQC files are written as the nf-core dupradar module writes them)
     - path: dupradar/{sample}_dup_intercept_mqc.txt
-      reason: MultiQC general-stats header written as the nf-core dupradar module does (RustQC #203)
+      reason: "MultiQC general-stats header written as the nf-core dupradar module does (RustQC #203)"
     - path: dupradar/{sample}_duprateExpDensCurve_mqc.txt
-      reason: MultiQC line-graph header and layout written as the nf-core dupradar module does (RustQC #203)
+      reason: "MultiQC line-graph header and layout written as the nf-core dupradar module does (RustQC #203)"
     # RustQC #204 (Qualimap number formatting, read selection and 5'-3' bias)
     - path: qualimap/rnaseq_qc_results.txt
-      reason: Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)
+      reason: "Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)"
     - path: qualimap/qualimapReport.html
-      reason: Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)
+      reason: "Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)"
     - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
-      datasets: [hs_chr22_pe_fwd]
-      reason: Qualimap 2.3 number formatting in the coverage profiles (RustQC #204)
+      datasets: [hs_chr22_pe_fwd, hs_chr22_edge_cases]
+      reason: "Qualimap 2.3 number formatting in the coverage profiles (RustQC #204)"
+    # hs_chr22_edge_cases (tests/DATASETS.md#edge-case-dataset): records that no clean dataset has
+    # (supplementary with SA tags, QC-fail, `=`/`X` CIGARs). Each file below differs from v0.2.1
+    # because of the RustQC change named in its reason (checked against :dev c0ad3cc).
+    # RustQC #206 (featureCounts and dupRadar count supplementary 0x800 and QC-fail 0x200 records, as
+    # Subread does): on this BAM +10 records, the 4 supplementary and the 6 QC-fail ones.
+    - path: featurecounts/{sample}.featureCounts.tsv.summary
+      datasets: [hs_chr22_edge_cases]
+      reason: "Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)"
+    - path: featurecounts/{sample}.featureCounts.biotype.tsv.summary
+      datasets: [hs_chr22_edge_cases]
+      reason: "Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)"
+    - path: featurecounts/{sample}.biotype_counts.tsv
+      datasets: [hs_chr22_edge_cases]
+      reason: "transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
+    - path: featurecounts/{sample}.biotype_counts_mqc.tsv
+      datasets: [hs_chr22_edge_cases]
+      reason: "transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
+    - path: dupradar/{sample}_dupMatrix.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: "ENSG00000239435 counts +3 (13 to 16 filtered, 17 to 20 multi), as supplementary records are counted, and the other genes' RPK/RPKM shift with the larger total of counted reads (RustQC #206)"
+    - path: dupradar/{sample}_intercept_slope.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: "the dupRadar fit is made on the dupMatrix counts that changed with RustQC #206"
+    # RustQC #198 (flagstat fills the QC-failed column; it was always 0)
+    - path: samtools/{sample}.flagstat
+      datasets: [hs_chr22_edge_cases]
+      reason: "the 6 QC-fail records move to the QC-failed column, and its percentages are printed (RustQC #198)"
+    # RustQC #258 (read_duplication ignores `=`/`X` CIGAR operations in the position key, as RSeQC does)
+    - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
+      datasets: [hs_chr22_edge_cases]
+      reason: "reads with `=`/`X` CIGARs group differently (occurrence 1 110 to 112, 4 2 to 3, 5 and 7 to 6), as RSeQC (RustQC #258)"
+    - path: rseqc/read_duplication/{sample}.DupRate_plot.r
+      datasets: [hs_chr22_edge_cases]
+      reason: "the pos_occ/pos_uniqRead vectors follow pos.DupRate.xls (RustQC #258)"
 
 datasets:
   - id: hs_chr6_pe_rev
@@ -137,6 +171,10 @@ datasets:
       gtf:
         url: "{nfcore_modules}/genomics/homo_sapiens/genome/genome.gtf"
         md5: 50fc877b1c53b36b3b413aff88bda48c
+      # The genome the BAM is aligned to: the CRAM copies of the input-format test need it
+      fasta:
+        url: "{nfcore_modules}/genomics/homo_sapiens/genome/genome.fasta"
+        md5: f315020d899597c1b57e5fe9f60f4c3e
     meta:
       single_end: false
       strandedness: forward
@@ -250,6 +288,36 @@ datasets:
     expect: {}
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, many_contigs]
 
+  - id: hs_chr22_edge_cases
+    description: >-
+      Synthetic paired-end reads (50 bp, 184 records) on the nf-core 40 kb chr22 test genome and
+      its 6-gene annotation, made by tests/create_edge_case_data.py. Not from an aligner: it holds
+      the records the clean STAR BAMs of the other datasets do not have (tests/DATASETS.md#edge-case-dataset):
+      supplementary records with SA tags, among them proper pairs whose read 2 has an SA tag;
+      secondary, QC-fail and duplicate-flagged records; unmapped reads placed at their mate and
+      unplaced ones; mapped reads without qualities (`*`); `=`/`X` CIGARs; spliced reads on
+      known and novel junctions; soft clips and indels; low MAPQ and low-quality bases.
+    inputs:
+      bam:
+        local: test-data/rna/edge_cases/edge_cases.bam
+        md5: b822e3b5ca54af5a47f9cf90dc18919d
+      bai:
+        local: test-data/rna/edge_cases/edge_cases.bam.bai
+        md5: 2c2a3c1d294da86f1b8de3f3ec8791ea
+      gtf:
+        url: "{nfcore_modules}/genomics/homo_sapiens/genome/genome.gtf"
+        md5: 50fc877b1c53b36b3b413aff88bda48c
+    meta:
+      single_end: false
+      strandedness: reverse
+    rustqc:
+      # Has duplicate-flagged records, so the duplicate gate runs and must pass.
+      skip_dup_check: false
+    references:
+      dir: snapshots/rna/hs_chr22_edge_cases
+    expect: {}
+    tags: [pe, reverse, ensembl, grch38, chr_prefix, synthetic, edge_cases]
+
   # ── large: main, releases and on demand only (RUSTQC_DATASET_SETS=large) ────────────────
 
   - id: hs_chrX_pe_unstr
@@ -346,8 +414,10 @@ datasets:
     references:
       # Written by the comparison from the upstream tools' outputs of the same run (not committed)
       dir: .fullsize/references/hs_hcc1395_wts_fullsize
-    # No `expect:` entries: every converted tool is crosschecked. The upstream tools without a
-    # check yet (TIN, Qualimap, ...) are skipped at this size (conf/fullsize.config).
+    # Every converted tool is crosschecked, except geneBody_coverage.py: like TIN it is too slow at
+    # this size and is skipped with the other upstream tools without a check (conf/fullsize.config).
+    expect:
+      gene_body_coverage: regression
     tags: [pe, hs, grch38, ensembl111, markdup]
 
   # Smoke test of the full-size run: the same pipeline on a 40 kb chr22 slice (nf-core test data),

@@ -1,0 +1,4 @@
+Total records:                                         1986
+sc_se_rev.in.bam (Alignments consumed by input gene list):1732
+sc_se_rev.ex.bam (Alignments not consumed by input gene list):254
+sc_se_rev.junk.bam (qcfailed, unmapped reads):         0

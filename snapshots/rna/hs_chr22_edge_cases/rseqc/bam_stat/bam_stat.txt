@@ -1,0 +1,22 @@
+
+#==================================================
+#All numbers are READ count
+#==================================================
+
+Total records:                          180
+
+QC failed:                              6
+Optical/PCR duplicate:                  12
+Non primary hits                        6
+Unmapped reads:                         11
+mapq < mapq_cut (non-unique):           8
+
+mapq >= mapq_cut (unique):              137
+Read-1:                                 68
+Read-2:                                 69
+Reads map to '+':                       70
+Reads map to '-':                       67
+Non-splice reads:                       125
+Splice reads:                           12
+Reads mapped in proper pairs:           131
+Proper-paired reads map to different chrom:0

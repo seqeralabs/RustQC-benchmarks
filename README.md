@@ -18,24 +18,29 @@ All upstream tools are run via standard [nf-core modules](https://nf-co.re/modul
 
 ### Tools compared (RNA suite)
 
-| RustQC output       | Upstream tool                                                            | Comparison                                                     |
-| ------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| dupRadar            | [dupRadar](https://bioconductor.org/packages/dupRadar/) (R/Bioconductor) | md5 (matrix); intercept/slope at 1e-7 relative                 |
-| featureCounts       | [Subread featureCounts](http://subread.sourceforge.net/)                 | Exact (per-gene table incl. exon lists, summaries, biotypes)   |
-| samtools            | [samtools](http://www.htslib.org/) stats / flagstat / idxstats           | md5 (flagstat, idxstats); stats exact except `#` comment lines |
-| bam_stat            | [RSeQC bam_stat.py](http://rseqc.sourceforge.net/)                       | md5                                                            |
-| infer_experiment    | [RSeQC infer_experiment.py](http://rseqc.sourceforge.net/)               | md5                                                            |
-| read_duplication    | [RSeQC read_duplication.py](http://rseqc.sourceforge.net/)               | md5                                                            |
-| read_distribution   | [RSeQC read_distribution.py](http://rseqc.sourceforge.net/)              | md5                                                            |
-| junction_annotation | [RSeQC junction_annotation.py](http://rseqc.sourceforge.net/)            | md5 (BED, XLS), exact text (Interact BED, log)                 |
-| junction_saturation | [RSeQC junction_saturation.py](http://rseqc.sourceforge.net/)            | Exact: x axis, 100% points, all = known + novel                |
-| inner_distance      | [RSeQC inner_distance.py](http://rseqc.sourceforge.net/)                 | md5                                                            |
-| tin                 | [RSeQC tin.py](http://rseqc.sourceforge.net/)                            | md5 (tin.xls, summary)                                         |
-| split_bam           | [RSeQC split_bam.py](http://rseqc.sourceforge.net/)                      | md5                                                            |
-| qualimap            | [Qualimap rnaseq](http://qualimap.conesalab.org/)                        | md5 (profiles), exact results (tied junction motifs as sets)   |
-| preseq              | [preseq lc_extrap](http://smithlabresearch.org/software/preseq/)         | md5 (Linux)                                                    |
+| RustQC output       | Upstream tool                                                                                                                                     | Comparison                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| dupRadar            | [dupRadar](https://bioconductor.org/packages/dupRadar/) (R/Bioconductor)                                                                          | md5 (matrix); intercept/slope at 1e-7 relative                             |
+| featureCounts       | [Subread featureCounts](http://subread.sourceforge.net/)                                                                                          | Exact (per-gene table incl. exon lists, summaries, biotypes)               |
+| samtools            | [samtools](http://www.htslib.org/) stats / flagstat / idxstats                                                                                    | md5 (flagstat, idxstats); stats exact except `#` comment lines             |
+| bam_stat            | [RSeQC bam_stat.py](http://rseqc.sourceforge.net/)                                                                                                | md5                                                                        |
+| infer_experiment    | [RSeQC infer_experiment.py](http://rseqc.sourceforge.net/)                                                                                        | md5                                                                        |
+| read_duplication    | [RSeQC read_duplication.py](http://rseqc.sourceforge.net/)                                                                                        | md5                                                                        |
+| read_distribution   | [RSeQC read_distribution.py](http://rseqc.sourceforge.net/)                                                                                       | md5                                                                        |
+| junction_annotation | [RSeQC junction_annotation.py](http://rseqc.sourceforge.net/)                                                                                     | md5 (BED, XLS), exact text (Interact BED, log)                             |
+| junction_saturation | [RSeQC junction_saturation.py](http://rseqc.sourceforge.net/)                                                                                     | Exact: x axis, 100% points, all = known + novel                            |
+| inner_distance      | [RSeQC inner_distance.py](http://rseqc.sourceforge.net/)                                                                                          | md5                                                                        |
+| tin                 | [RSeQC tin.py](http://rseqc.sourceforge.net/)                                                                                                     | md5 (tin.xls, summary)                                                     |
+| split_bam           | [RSeQC split_bam.py](http://rseqc.sourceforge.net/)                                                                                               | md5 (counts, in the pipeline on a region BED made from the GTF)            |
+| gene_body_coverage  | [RSeQC geneBody_coverage.py](http://rseqc.sourceforge.net/)                                                                                       | md5, on a BED12 of RustQC's one-transcript-per-gene set                    |
+| read_gc             | [RSeQC read_GC.py](http://rseqc.sourceforge.net/)                                                                                                 | Exact rows (sorted by GC%: read_GC.py writes dict order)                   |
+| bigwig              | [bedtools genomecov](https://bedtools.readthedocs.io/) 2.31.1 + [bedClip + bedGraphToBigWig](https://genome.ucsc.edu/goldenPath/help/bigWig.html) | Exact intervals: bigWig decoded to bedGraph, nf-core/rnaseq's three chains |
+| qualimap            | [Qualimap rnaseq](http://qualimap.conesalab.org/)                                                                                                 | md5 (profiles), exact results (tied junction motifs as sets)               |
+| preseq              | [preseq lc_extrap](http://smithlabresearch.org/software/preseq/)                                                                                  | md5 (Linux)                                                                |
 
 The exact rules and their reasons are in [tests/README.md](tests/README.md#comparison-methods--tolerances).
+
+Besides the clean STAR BAMs, the datasets include a synthetic edge-case BAM (supplementary records with SA tags, secondary, QC-fail, unmapped, reads without qualities, `=`/`X` CIGARs, ...) and the tests check CRAM 3.0, CRAM 3.1 and SAM input against the BAM run; see [tests/DATASETS.md](tests/DATASETS.md#edge-case-dataset). The pipeline takes one sample (`--bam`) or a samplesheet (`--input`, one row per sample, single-end allowed).
 
 ## How it works
 

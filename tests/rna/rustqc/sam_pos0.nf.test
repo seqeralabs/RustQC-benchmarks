@@ -1,0 +1,48 @@
+// A SAM whose first record is mapped at POS 0. htslib (so samtools) treats such a record as
+// unmapped ("mapped query cannot have zero coordinate; treated as unmapped"); RustQC does the
+// same since RustQC #262. The reference is samtools flagstat of the SAM
+// (snapshots/rna/edge_cases_pos0/pos0.flagstat, made by tests/create_edge_case_data.sh).
+nextflow_process {
+
+    name "RustQC SAM with a mapped read at POS 0"
+    script "../../../modules/local/rustqc_rna.nf"
+    process "RUSTQC_RNA"
+    config "./rustqc_extra_args.config"
+
+    tag "rustqc"
+    tag "rna"
+    tag "sam_pos0"
+    tag "small"
+
+    test("sam_pos0 - flagstat crosscheck vs samtools") {
+
+        tag "crosscheck"
+
+        when {
+            params {
+                skip_dup_check    = true
+                rustqc_extra_args = '--tools flagstat,samtools_stats,idxstats'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id: 'pos0', single_end: true, strandedness: 'unstranded' ],
+                    file("${projectDir}/test-data/rna/edge_cases/edge_cases_pos0.sam", checkIfExists: true),
+                    []
+                ])
+                input[1] = file("${projectDir}/test-data/rna/small/chr6.gtf.gz", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def flagstat = path("${process.out.results[0][1]}/samtools/pos0.flagstat")
+            assert flagstat.exists() : "pos0.flagstat not found"
+
+            def reference = path("${projectDir}/snapshots/rna/edge_cases_pos0/pos0.flagstat").readLines()
+            CompareUtils.textMatch(flagstat.readLines(), reference)
+        }
+    }
+}
