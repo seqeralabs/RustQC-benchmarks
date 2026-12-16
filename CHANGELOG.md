@@ -20,7 +20,6 @@ Initial release of seqeralabs/rustqc-benchmarks, created with the [nf-core](http
 - Make `--gtf` a required parameter (like `--bam`)
 - Refactor workflow to share a single GUNZIP_GTF process across upstream and RustQC branches
 - Refactor workflow to use unified `ch_bed` channel for all BED-dependent tools
-- Remove the unused `--suite`, `--rustqc_binary`, `--pipelines_testdata_base_path` parameters, and `--cores` / `--replicates` from `nextflow.config` and the schema (`profile_cores.nf` declares its own)
 
 ### `Fixed`
 
