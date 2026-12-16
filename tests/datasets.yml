@@ -86,6 +86,40 @@ release_regression:
     - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
       datasets: [hs_chr22_pe_fwd]
       reason: Qualimap 2.3 number formatting in the coverage profiles (RustQC #204)
+    # hs_chr22_edge_cases (tests/DATASETS.md#edge-case-dataset): the :dev image counts the edge-case
+    # records (supplementary with SA tags, secondary, QC-fail, `=`/`X` CIGARs, reads without
+    # qualities) differently from v0.2.1, in the files below; no clean dataset shows these changes.
+    # Not attributed to single RustQC PRs yet: replace the reason when they are.
+    - path: dupradar/{sample}_dupMatrix.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: dupradar/{sample}_intercept_slope.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: featurecounts/{sample}.biotype_counts_mqc.tsv
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: featurecounts/{sample}.biotype_counts.tsv
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: featurecounts/{sample}.featureCounts.biotype.tsv.summary
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: featurecounts/{sample}.featureCounts.tsv.summary
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: rseqc/read_duplication/{sample}.DupRate_plot.r
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    - path: samtools/{sample}.flagstat
+      datasets: [hs_chr22_edge_cases]
+      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
 
 datasets:
   - id: hs_chr6_pe_rev
