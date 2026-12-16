@@ -17,6 +17,7 @@ nextflow.enable.dsl = 2
 
 include { RUSTQC_BENCHMARKS } from './workflows/rustqc-benchmarks'
 include { FULLSIZE          } from './workflows/fullsize'
+include { BENCHMARK         } from './workflows/benchmark'
 include { SAMTOOLS_INDEX    } from './modules/nf-core/samtools/index/main'
 include { samplesheetToList } from 'plugin/nf-schema'
 
@@ -27,7 +28,10 @@ include { samplesheetToList } from 'plugin/nf-schema'
 */
 
 workflow {
-    if (params.fullsize) {
+    if (params.benchmark) {
+        // Timed run for the published speed numbers (README "Benchmark mode")
+        BENCHMARK()
+    } else if (params.fullsize) {
         // Full-size run (tests/DATASETS.md#full-size-tier): FASTQ -> BAM -> RustQC and the
         // upstream tools -> comparison. Run on Seqera Platform before each RustQC release.
         FULLSIZE()

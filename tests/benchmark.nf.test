@@ -1,0 +1,80 @@
+nextflow_pipeline {
+
+    name "Benchmark mode (--benchmark)"
+    script "../main.nf"
+    tag "benchmark"
+
+    // Smoke run of the benchmark mode on the small test dataset: both arms once, then the
+    // report. Only the SHAPE of the table, CSV and JSON is checked, never a timing.
+    test("--benchmark smoke: table, CSV and JSON have the docs' shape") {
+
+        when {
+            params {
+                benchmark = true
+                outdir    = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.success
+
+            def steps = [
+                'samtools index', 'samtools idxstats', 'samtools flagstat', 'samtools stats',
+                'samtools sort (for Qualimap)', 'GTF -> BED conversion', 'featureCounts',
+                'infer_experiment (RSeQC)', 'inner_distance (RSeQC)', 'bam_stat (RSeQC)',
+                'junction_annotation (RSeQC)', 'junction_saturation (RSeQC)',
+                'read_distribution (RSeQC)', 'read_duplication (RSeQC)', 'TIN (RSeQC tin.py)',
+                'Qualimap rnaseq', 'dupRadar', 'preseq lc_extrap',
+            ]
+
+            // The report, as bin/benchmark.sh runs it. nf-test redirects the trace to
+            // <test dir>/meta/trace.csv, a sibling of the output dir, so read the test dir
+            def report = new File("${params.outdir}/report")
+            def testDir = new File(params.outdir.toString()).absoluteFile.parentFile
+            def proc = ['python3', '-I', "${projectDir}/bin/benchmark_report.py",
+                        '--dir', testDir.toString(), '--out', report.toString()].execute()
+            def out = new StringBuffer(); def err = new StringBuffer()
+            proc.waitForProcessOutput(out, err)
+            assert proc.exitValue() == 0 : "benchmark_report.py failed: ${err}"
+
+            // Table: header, one row per docs step with a duration, the RustQC row, the totals
+            def md = new File(report, 'benchmark_table.md').readLines()
+            assert md.contains('| Step | Traditional workflow | RustQC |')
+            steps.each { step ->
+                def row = md.find { l -> l.startsWith("| ${step} |") }
+                assert row : "no row for '${step}'"
+                assert row.split('\\|')[2].trim() ==~ /(\d+h )?(\d+m )?\d+s/ : "no duration in: ${row}"
+                assert row.split('\\|')[3].trim() == '--'
+            }
+            assert md.find { l -> l.startsWith('| **All outputs, single pass** | -- |') }
+            assert md.find { l -> l.startsWith('| **Sequential total** |') }
+            assert md.contains('## Environment')
+            assert md.find { l -> l.startsWith('- cpu_model: ') }
+            assert md.find { l -> l.startsWith('- logical_cpus: ') }
+
+            // CSVs
+            assert new File(report, 'benchmark_runs.csv').readLines()[0] ==
+                'slot,arm,process,step,tag,status,exit,cpus,wall_s,cpu_s,cpu_pct,peak_rss_b,duration_s'
+            def summary_csv = new File(report, 'benchmark_summary.csv').readLines()
+            assert summary_csv[0] == 'arm,step,metric,n,min,median,max'
+            assert summary_csv.any { l -> l.startsWith('traditional,TOTAL,wall_s,1,') }
+            assert summary_csv.any { l -> l.startsWith('rustqc,TOTAL,wall_s,1,') }
+
+            // JSON
+            def json = new groovy.json.JsonSlurper().parse(new File(report, 'benchmark.json'))
+            assert json.keySet().containsAll(['environment', 'parameters', 'summary', 'tasks'])
+            assert json.summary.traditional.steps.size() == steps.size()
+            assert json.summary.rustqc.steps.keySet() == ['RUSTQC_RNA'] as Set
+            assert json.summary.traditional.runs.size() == 1
+            assert json.summary.rustqc.runs.size() == 1
+            assert json.summary.traditional.steps.values().every { s -> s.wall_s.n == 1 }
+
+            // Tool versions of the run, as in default.nf.test (without the Nextflow version)
+            assertAll(
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/rustqc_benchmarks_software_versions.yml")
+                ).match() }
+            )
+        }
+    }
+}

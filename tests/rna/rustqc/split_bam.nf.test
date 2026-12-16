@@ -10,8 +10,8 @@ nextflow_process {
     tag "split_bam"
     tag "small"
 
-    // split_bam only runs when a BED file is given (--split-bam-bed), and needs
-    // RustQC PR #191 (see rustqc_extra_args.config for RUSTQC_IMAGE).
+    // split_bam only runs when a BED file is given (--split-bam-bed), passed through
+    // rustqc_extra_args.config (see it for the RUSTQC_IMAGE override).
     //
     // RUSTQC_RNA has no BED input, so the BED is staged alongside the index in
     // the tuple's `bai` slot (a `path` input accepts a list of files; the module
