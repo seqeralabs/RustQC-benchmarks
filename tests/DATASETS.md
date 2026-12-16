@@ -303,8 +303,11 @@ The report also records what the run was made of, so that a PASS is evidence of 
   `python bin/trace_report.py <outdir>` on it to add the table to `report/comparison.md`
   (and `report/resources.md`).
 
-The order among TIN rows with identical coordinates is not compared (`Run.sortTieRuns`: tin.py leaves it
-unspecified); every value and the order of the coordinate groups are. Qualimap's coverage profiles are compared as
+The row order of tin.xls is not compared (`Run.sortRows`: the upstream order is a Perl hash order in
+gtf2bed); every row and value is, and summary.txt is byte-identical. The R script line `n=min(...)` of junction
+saturation is not compared (it follows from the random 5% sampling point). preseq is compared as numbers
+within the dataset's `tolerances.preseq_rel` (`tests/datasets.yml`) when it sets one, else byte for byte.
+Qualimap's coverage profiles are compared as
 doubles and `inf` equals `∞` (RustQC #207 removed the Java number formatting on purpose); everything else is exact.
 
 A single-end dataset sets `meta.single_end: true` in `tests/datasets.yml` (`--params-json` then

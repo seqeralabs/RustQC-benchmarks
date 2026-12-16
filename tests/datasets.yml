@@ -30,6 +30,9 @@
 #                 regression      no upstream equivalent; snapshot/release regression only
 #                 absent          RustQC must not write this tool's outputs (e.g. inner_distance on SE)
 #                 upstream_error  the upstream tool fails on this input; no reference to compare
+#   tolerances  relative tolerances where RustQC and upstream legitimately differ in the last
+#               digits, default none (exact). `preseq_rel`: lc_extrap.txt is compared as numbers
+#               (same rows and TOTAL_READS, other columns within the tolerance). Give the reason.
 #   tags        extra nf-test tags (axes of the matrix: layout, strand, annotation flavour, ...)
 
 sources:
@@ -348,6 +351,13 @@ datasets:
       dir: .fullsize/references/hs_hcc1395_wts_fullsize
     # No `expect:` entries: every tool is crosschecked, TIN, Qualimap, inner_distance, junction
     # saturation and preseq included (checks.Checks.FULL_SIZE_TOOLS).
+    # At 60.8M pairs preseq's lc_extrap.txt differs from upstream in the 7th significant digit at
+    # some rows (max relative difference 3.3e-7 in the first run), e.g. 3861870.0 vs 3861870.5.
+    # RustQC does not emulate upstream's floating-point path for last-digit parity (the maintainer
+    # rejects emulation code), so this dataset is compared within 1e-6. The small datasets stay
+    # byte-identical.
+    tolerances:
+      preseq_rel: 1.0e-6
     tags: [pe, hs, grch38, ensembl111, markdup]
 
   # Smoke test of the full-size run: the same pipeline on a 40 kb chr22 slice (nf-core test data),

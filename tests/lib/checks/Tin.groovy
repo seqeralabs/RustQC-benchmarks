@@ -14,14 +14,15 @@ class Tin extends ToolCheck {
         ]
     }
 
-    // As tin.nf.test (summary byte for byte; the xls too, values and row order), except that the
-    // order among transcripts with identical coordinates (chrom, tx_start, tx_end) is ignored: tin.py
-    // leaves it unspecified, and it is what differs between the tools on e.g. the 40 kb smoke genome
-    // (equal TIN 0.0, swapped rows). The order of the coordinate groups and every value are still compared.
+    // The summary is compared byte for byte, as in tin.nf.test. The xls is compared with its rows
+    // sorted: the row order of the upstream tin.xls is the iteration order of a Perl hash in the
+    // harness's gtf2bed (unstable between runs), which RustQC cannot and should not reproduce on a
+    // real annotation (adjacent transcripts with equal TIN swap). Every row, and so every value, must
+    // still be identical.
     void crosscheck(Run run) {
         run.assertIdentical(outputs[0], 'rseqc/tin/summary.txt', 'TIN summary')
-        def actual   = Run.sortTieRuns(run.lines(run.output(outputs[1])), [1, 2, 3])
-        def expected = Run.sortTieRuns(run.referenceLines('rseqc/tin/tin.xls'), [1, 2, 3])
+        def actual   = Run.sortRows(run.lines(run.output(outputs[1])))
+        def expected = Run.sortRows(run.referenceLines('rseqc/tin/tin.xls'))
         if (actual != expected) {
             CompareUtils.textMatch(actual, expected, [])
             assert false : 'TIN xls differs from upstream (whitespace or line endings only)'

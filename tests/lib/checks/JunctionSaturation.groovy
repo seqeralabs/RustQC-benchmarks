@@ -23,7 +23,11 @@ class JunctionSaturation extends ToolCheck {
     //   - x, the sampling percentages
     //   - the 100% point of y (known), z (all) and w (novel) junctions
     //   - z == y + w at every sampling point
-    //   - every other line of the R script except pdf(), which embeds a path
+    //   - every other line of the R script except pdf(), which embeds a path, and n=min(...)
+    // `n=min(a,b,c)` is the lower y limit of the plot: RSeQC 5.0.4 computes it from the FIRST (5%)
+    // sampling point of the known, all and novel counts (/1000), which are random, so it differs
+    // between the tools (e.g. n=min(102,117,14) vs n=min(102,116,14)) for the same reason as y/z/w.
+    // RustQC's own line is checked to follow from its own 5% points.
     void crosscheck(Run run) {
         def actualLines   = run.lines(run.output(outputs[0]))
         def expectedLines = run.referenceLines('rseqc/junction_saturation/junctionSaturation_plot.r')
@@ -43,7 +47,10 @@ class JunctionSaturation extends ToolCheck {
             assert actual.z[i] == actual.y[i] + actual.w[i] : \
                 "At ${actual.x[i]}%: all (${actual.z[i]}) != known (${actual.y[i]}) + novel (${actual.w[i]})"
         }
-        CompareUtils.textMatch(actualLines, expectedLines, ['pdf(', 'y=c(', 'z=c(', 'w=c('])
+        def n = actualLines.find { it.startsWith('n=min(') }
+        assert n == "n=min(${[actual.y, actual.z, actual.w].collect { it[0].intdiv(1000) }.join(',')})" : \
+            "RustQC's ${n} does not follow from its 5% sampling points y=${actual.y[0]} z=${actual.z[0]} w=${actual.w[0]}"
+        CompareUtils.textMatch(actualLines, expectedLines, ['pdf(', 'y=c(', 'z=c(', 'w=c(', 'n=min('])
     }
 
     Object regressionView(Run run) {
