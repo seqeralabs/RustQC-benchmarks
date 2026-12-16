@@ -1,6 +1,6 @@
 package checks
 
-/** Qualimap rnaseq. The crosscheck of tests/rna/rustqc/qualimap.nf.test, as a check of the full-size run. */
+/** Qualimap rnaseq. The crosscheck of tests/rna/rustqc/qualimap.nf.test, as a check of the matrix and full-size runs. */
 class Qualimap extends ToolCheck {
 
     static final List<String> TIERS = ['total', 'high', 'low']
@@ -28,6 +28,12 @@ class Qualimap extends ToolCheck {
     // `inf` against `∞` (normaliseInfinity) and the order of junction motifs with equal percentages
     // (Java HashMap order: tied runs as sets)
     void crosscheck(Run run) {
+        // Every file of raw_data_qualimapReport, not only the three known ones: RustQC and the
+        // reference must write the same set of files, and each is compared below if it is a profile
+        def rawNames = { File dir -> (dir.isDirectory() ? dir.list() as List<String> : []).sort() }
+        def actualNames = rawNames(run.output('qualimap/raw_data_qualimapReport'))
+        def expectedNames = rawNames(run.reference('qualimap/raw_data_qualimapReport'))
+        assert actualNames == expectedNames : "raw_data_qualimapReport files: RustQC ${actualNames}, upstream ${expectedNames}"
         TIERS.eachWithIndex { tier, i ->
             def rel = outputs[i + 1]
             sameValues(run.lines(run.output(rel)), run.referenceLines(rel), "coverage_profile_along_genes_(${tier}).txt")

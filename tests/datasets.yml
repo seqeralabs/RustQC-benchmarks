@@ -427,6 +427,9 @@ datasets:
     # byte-identical.
     tolerances:
       preseq_rel: 1.0e-6
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (61.80582632719888 vs ...887 in the first
+    # run): tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+      tin_rel: 1.0e-15
     # geneBody_coverage.py is too slow at this size and is skipped (conf/fullsize.config). bigWig is
     # not crosschecked: decoding RustQC's tracks needs bigWigToBedGraph, which the groovy image of
     # FULLSIZE_COMPARE does not have (the small datasets crosscheck it)

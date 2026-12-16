@@ -1,6 +1,6 @@
 package checks
 
-/** preseq lc_extrap. The crosscheck of tests/rna/rustqc/preseq.nf.test, as a check of the full-size run. */
+/** preseq lc_extrap. The crosscheck of tests/rna/rustqc/preseq.nf.test, as a check of the matrix and full-size runs. */
 class Preseq extends ToolCheck {
 
     String getName() { 'preseq' }
@@ -13,7 +13,7 @@ class Preseq extends ToolCheck {
 
     // As preseq.nf.test: RustQC draws the same std::mt19937 + std::binomial_distribution stream as
     // upstream preseq with the same seed (408, conf/modules.config), so the output is byte-identical
-    // on Linux (the full-size run is Linux only; libc++ on macOS draws a different stream).
+    // on Linux (the runs are Linux only; libc++ on macOS draws a different stream).
     // A dataset may set `tolerances.preseq_rel` in tests/datasets.yml (its reason is given there):
     // lc_extrap.txt is then compared as numbers, with the same rows and the same TOTAL_READS column
     // exactly, and the other columns within that relative tolerance.
