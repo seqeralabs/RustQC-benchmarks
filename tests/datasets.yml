@@ -306,6 +306,10 @@ datasets:
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
       # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
       inner_distance: regression
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (17.454832591077473 vs 17.45483259107747, relative 1.0e-16):
+    # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+    tolerances:
+      tin_rel: 1.0e-15
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, many_contigs]
 
   - id: hs_chr22_edge_cases
