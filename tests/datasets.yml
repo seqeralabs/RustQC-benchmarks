@@ -57,7 +57,7 @@ sources:
 # `{sample}` allowed; optional `datasets: [id, ...]` to limit an entry). They are reported
 # but do not fail. Empty this list when baseline_image is bumped.
 release_regression:
-  baseline_image: ghcr.io/seqeralabs/rustqc:v0.2.1
+  baseline_image: ghcr.io/seqeralabs/rustqc:v1.0.0
   # An entry says which change it accepts, so that the file still fails on any other:
   #   lines            regexes (whole line, `{sample}` allowed) of the lines that may differ. Matching
   #                    lines are dropped from both files before comparing; all other lines must be
@@ -68,139 +68,8 @@ release_regression:
   #   ignore_columns   columns whose values may differ
   #   value_range      [{column, min, max}]: the current values of that column must lie in the range
   # An entry with none of these accepts any change in the file; the reason says why that is needed.
-  # Entries matching one file are combined. Each restricted entry was checked by running :dev
-  # c0ad3cc (sha256:4080334a981a41ac0d418c52130650fb17e7a7db97f7afb8946e60fda1f3ee1b) against
-  # v0.2.1 on every dataset (tests/DATASETS.md#narrowed-accepted-differences).
-  accepted_differences:
-    # RustQC #194 and #195 (TIN follows RSeQC's tin.py: pileup coverage, gtf2bed row order, number formatting)
-    # The rows come in another order and their TIN values change; the transcripts (columns 1-4) must be the same.
-    - path: rseqc/tin/{sample}.tin.xls
-      sort_rows: true
-      ignore_columns: [5]
-      value_range: [{ column: 5, min: 0, max: 100 }]
-      reason: "TIN values and row order changed to match tin.py (RustQC #194, #195)"
-    - path: rseqc/tin/{sample}.summary.txt
-      lines: ['^[^\t]+\t[0-9.eE+-]+\t[0-9.eE+-]+\t[0-9.eE+-]+$']
-      reason: "TIN summary values changed to match tin.py (RustQC #194, #195)"
-    # RustQC #193 (exons of a gene are listed in Subread featureCounts' order)
-    - path: featurecounts/{sample}.featureCounts.tsv
-      sort_list_items: [2, 3, 4, 5]
-      reason: "exons are listed in Subread featureCounts' order (RustQC #193)"
-    # RustQC #198 (samtools stats follows samtools 1.22.1: coverage histogram, error rate, GC-depth
-    # percentiles and the quality-columns comment), then samtools 1.25 (COV is the exact depth on
-    # every dataset; supplementary duplicates and TLEN 0 pairs change SN where present).
-    - path: samtools/{sample}.stats
-      lines:
-        - '^COV\t.*'
-        - '^GCD\t.*'
-        - '^SN\terror rate:\t.*'
-        - "^# Columns correspond to qualities .*"
-      reason: "samtools stats lines changed to match samtools 1.22.1 (RustQC #198) and 1.25"
-    # RustQC #201 (the pdf() call names the PDF by sample name only, as RSeQC does)
-    - path: rseqc/junction_saturation/{sample}.junctionSaturation_plot.r
-      lines: ['^pdf\(.*junctionSaturation_plot\.pdf.\)$']
-      reason: "the pdf() line names the PDF by sample name only (RustQC #201)"
-    # RustQC #203 (the MultiQC files are written as the nf-core dupradar module writes them): both
-    # files are rewritten with a new header block and tab to space separators, and the curve is
-    # sampled at other points, so only the comment lines and the numeric rows may differ.
-    - path: dupradar/{sample}_dup_intercept_mqc.txt
-      lines: ["^#.*", '^Sample[\t ]dupRadar_intercept$', '^{sample}[\t ][0-9.eE+-]+$']
-      reason: "MultiQC general-stats header written as the nf-core dupradar module does (RustQC #203)"
-    - path: dupradar/{sample}_duprateExpDensCurve_mqc.txt
-      lines: ["^#.*", '^[0-9.eE+-]+[\t ][0-9.eE+-]+$']
-      reason: "MultiQC line-graph header and layout written as the nf-core dupradar module does (RustQC #203)"
-    # RustQC #204 (Qualimap number formatting, read selection and 5'-3' bias)
-    - path: qualimap/rnaseq_qc_results.txt
-      lines:
-        - '^\s+(5.-3.|[35].) bias = .*'
-        - '^\s+(intronic|intergenic|exonic|overlapping exon|no feature assigned|reads at junctions) = .*'
-        - '^\s+SSP estimation \(fwd/rev\) = .*'
-        # junction-motif percentages are printed with fewer trailing zeros
-        - '^\s+([ACGTN]{4}|<tied motif>) : [0-9.]+%$'
-      reason: "Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)"
-    - path: qualimap/qualimapReport.html
-      lines:
-        - '^<td class="column1">(Counting algorithm|Sorting performed|Paired-end sequencing|Number of bases for 5.-3. bias computation|Number of transcripts for 5.-3. bias computation|Number of mapped reads|5.-3. bias|[35]. bias|Reads at junctions|No feature assigned|Strand specificity estimation \(fwd/rev\)):</td><td class="column2">.*</td>$'
-        - '^<td class="column1">(Exonic|Intronic|Intergenic|Intronic/intergenic overlapping exon): </td><td class="column2">.*</td>$'
-        - '^<td class="column1">([ACGTN]{4}|<tied motif>)</td><td class="column2">[0-9.]+%</td>$'
-        # a summary row added or removed brings its table-row tags with it
-        - "^</tr>$"
-        - "^<tr onmouseover=.*>$"
-      reason: "Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)"
-    - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
-      datasets: [hs_chr22_pe_fwd, hs_chr22_edge_cases]
-      lines: ['^[0-9.]+\t[0-9.eE+-]+$']
-      reason: "Qualimap 2.3 number formatting in the coverage profiles (RustQC #204)"
-    # hs_chr22_edge_cases (tests/DATASETS.md#edge-case-dataset): records that no clean dataset has
-    # (supplementary with SA tags, QC-fail, `=`/`X` CIGARs). Each file below differs from v0.2.1
-    # because of the RustQC change named in its reason (checked against :dev c0ad3cc).
-    # RustQC #206 (featureCounts and dupRadar count supplementary 0x800 and QC-fail 0x200 records, as
-    # Subread does): on this BAM +10 records, the 4 supplementary and the 6 QC-fail ones.
-    - path: featurecounts/{sample}.featureCounts.tsv.summary
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^Assigned\t(49|52)$', '^Unassigned_NoFeatures\t(88|95)$']
-      reason: "Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)"
-    - path: featurecounts/{sample}.featureCounts.biotype.tsv.summary
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^Assigned\t(49|52)$', '^Unassigned_NoFeatures\t(88|95)$']
-      reason: "Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)"
-    - path: featurecounts/{sample}.featureCounts.tsv
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^ENSG00000239435\t.*\t3389\t(26|29)$']
-      reason: "ENSG00000239435 count 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
-    - path: featurecounts/{sample}.biotype_counts.tsv
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^transcribed_unprocessed_pseudogene\t(26|29)$']
-      reason: "transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
-    - path: featurecounts/{sample}.biotype_counts_mqc.tsv
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^transcribed_unprocessed_pseudogene\t(26|29)$']
-      reason: "transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
-    # The rows of the four genes with reads: the counts of ENSG00000239435 and the RPK columns of
-    # all four (they scale with the total of counted reads)
-    - path: dupradar/{sample}_dupMatrix.txt
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^(ENSG00000233995|ENSG00000239435|ENSG00000198445|ENSG00000287285)\t.*']
-      reason: "ENSG00000239435 counts +3 (13 to 16 filtered, 17 to 20 multi), as supplementary records are counted, and the other genes' RPK/RPKM shift with the larger total of counted reads (RustQC #206)"
-    - path: dupradar/{sample}_intercept_slope.txt
-      datasets: [hs_chr22_edge_cases]
-      lines: ["^{sample} - dupRadar (Int|Sl) .*"]
-      reason: "the dupRadar fit is made on the dupMatrix counts that changed with RustQC #206"
-    # RustQC #198 (flagstat fills the QC-failed column; it was always 0)
-    - path: samtools/{sample}.flagstat
-      datasets: [hs_chr22_edge_cases]
-      lines:
-        [
-          '^[0-9]+ \+ [0-9]+ (in total .*|primary|mapped .*|primary mapped .*|paired in sequencing|read[12]|properly paired .*|with itself and mate mapped|singletons .*)$',
-        ]
-      reason: "the 6 QC-fail records move to the QC-failed column, and its percentages are printed (RustQC #198)"
-    # samtools stats on the same records: the 6 QC-fail records are no longer filtered, and the
-    # reads without qualities (`*`, quality 255) widen the quality columns (FFQ/LFQ).
-    - path: samtools/{sample}.stats
-      datasets: [hs_chr22_edge_cases]
-      lines:
-        - '^SN\t(filtered sequences|sequences|reads mapped and paired|non-primary alignments|average quality):\t.*'
-        - '^[FL]FQ\t.*'
-      reason: "samtools stats lines changed to match samtools 1.22.1 (RustQC #198) and 1.25"
-    # RustQC #258 (read_duplication ignores `=`/`X` CIGAR operations in the position key, as RSeQC does)
-    - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^[0-9]+\t[0-9]+$']
-      reason: "reads with `=`/`X` CIGARs group differently (occurrence 1 110 to 112, 4 2 to 3, 5 and 7 to 6), as RSeQC (RustQC #258)"
-    - path: rseqc/read_duplication/{sample}.DupRate_plot.r
-      datasets: [hs_chr22_edge_cases]
-      lines: ['^pos_(occ|uniqRead)=c\(.*\)$']
-      reason: "the pos_occ/pos_uniqRead vectors follow pos.DupRate.xls (RustQC #258)"
-
-    # RustQC #266 (preseq rejects bootstrap draws with a zero QD denominator, as preseq 3.2.0 does).
-    # Checked on GKE against preseq 3.2.0 (-seed 408 -seg_len 100000000): byte-identical to
-    # `preseq lc_extrap -bam` on hs_chr22_pe_fwd and hs_ribo_chr20_se_fwd. On sc_se_rev it is identical
-    # to `preseq lc_extrap -H` on RustQC's histogram; `-bam` still differs because preseq's single-end
-    # loader counts the BAM's first record (a secondary alignment here) without checking its flags.
-    - path: preseq/{sample}.lc_extrap.txt
-      datasets: [hs_chr22_pe_fwd, sc_se_rev, hs_ribo_chr20_se_fwd]
-      lines: ['^[0-9.]+\t.*']   # the value rows; the header must not change
-      reason: "bootstrap draws that preseq 3.2.0 rejects are now rejected too, which moves the estimates and bounds (e.g. hs_chr22_pe_fwd UPPER_0.95CI at 1M reads 7124.7 to 7015.0) (RustQC #266)"
+  # Entries matching one file are combined (tests/DATASETS.md#narrowed-accepted-differences).
+  accepted_differences: []
 
 datasets:
   - id: hs_chr6_pe_rev
