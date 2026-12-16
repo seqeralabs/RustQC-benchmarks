@@ -1,0 +1,2 @@
+Bam_file	TIN(mean)	TIN(median)	TIN(stdev)
+edge_cases.bam	35.383851376904964	36.169007976109235	1.7806086953239277

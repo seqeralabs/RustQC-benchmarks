@@ -1,0 +1,2 @@
+Bam_file	TIN(mean)	TIN(median)	TIN(stdev)
+test.rna.paired_end.sorted.bam	11.740656948244748	11.740656948244748	10.863463965788608

@@ -1,0 +1,61 @@
+import checks.ThreadsIdentical
+import datasets.Datasets
+
+// RustQC writes the same output at any `--threads` (seqeralabs/RustQC CLAUDE.md: "merge() must
+// be order-independent ... Output must not depend on --threads"). For every `class: content`
+// dataset of the selected sets (RUSTQC_DATASET_SETS, as in matrix.nf.test), RUSTQC_RNA runs
+// with `--threads 1` and with `--threads 4` (tests/workflows/rustqc_threads.nf) and
+// checks.ThreadsIdentical asserts that every file of the two output trees is identical, except
+// for the few lines that embed the thread count or the run time (documented there).
+//
+// Nothing is snapshotted: one run is the reference for the other.
+nextflow_workflow {
+
+    name "RustQC output independent of --threads"
+    script "../../workflows/rustqc_threads.nf"
+    workflow "RUSTQC_THREADS"
+    config "./threads.config"
+
+    tag "matrix"
+    tag "threads"
+    tag "rustqc"
+    tag "rna"
+
+    // The full-size datasets have no committed references; they are not run by nf-test
+    Datasets.ofClass('content').findAll { it.set != 'fullsize' }.each { ds ->
+
+        // The split_bam region BED of the references is staged next to the index, as in matrix.nf.test
+        def indexSlot = "file('${ds.inputs.bai}', checkIfExists: true)"
+        if (ds.splitBamBed()) {
+            indexSlot = "[ ${indexSlot}, file('${ds.splitBamBed().absolutePath}', checkIfExists: true) ]"
+        }
+
+        test("${ds.id} - 1 thread vs 4 threads") {
+
+            ds.allTags().each { tag it }
+
+            when {
+                params {
+                    skip_dup_check    = ds.rustqc.skip_dup_check ?: false
+                    biotype_attribute = ds.rustqc.biotype_attribute
+                    rustqc_config     = ds.rustqc.rustqc_config
+                }
+                workflow {
+                    """
+                    input[0] = Channel.of([
+                        ${ds.metaLiteral()},
+                        file('${ds.inputs.bam}', checkIfExists: true),
+                        ${indexSlot}
+                    ])
+                    input[1] = file('${ds.inputs.gtf}', checkIfExists: true)
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+                ThreadsIdentical.compare(workflow.out.one[0][1], workflow.out.multi[0][1], 1, 4)
+            }
+        }
+    }
+}

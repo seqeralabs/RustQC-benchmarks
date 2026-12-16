@@ -1,0 +1,55 @@
+RNA-Seq QC report
+-----------------------------------
+
+>>>>>>> Input
+
+    bam file = hs_ribo_chr20_se_fwd.namesorted.bam
+    gff file = Homo_sapiens.GRCh38.111_chr20.gtf
+    counting algorithm = uniquely-mapped-reads
+    protocol = strand-specific-forward
+    5'-3' bias region size = 100
+    5'-3' bias number of top transcripts = 1000
+
+
+>>>>>>> Reads alignment
+
+    reads aligned  = 497,357
+    total alignments = 601,681
+    secondary alignments = 104,324
+    non-unique alignments = 188,069
+    aligned to genes  = 32,128
+    ambiguous alignments = 13,687
+    no feature assigned = 367,797
+    not aligned = 0
+
+
+>>>>>>> Reads genomic origin
+
+    exonic =  32,128 (8.03%)
+    intronic = 22,593 (5.65%)
+    intergenic = 345,204 (86.32%)
+    overlapping exon = 504 (0.13%)
+
+
+>>>>>>> Transcript coverage profile
+
+    5' bias = 0.42
+    3' bias = 0.32
+    5'-3' bias = 2.08
+
+
+>>>>>>> Junction analysis
+
+    reads at junctions = 12,633
+
+    CTGA : 49.9%
+    AGCT : 10.84%
+    AGCA : 2.18%
+    CGGC : 1.94%
+    AGGA : 1.86%
+    CAGT : 1.54%
+    TGGG : 1.43%
+    TAAT : 1.32%
+    AGGT : 1.11%
+    CTGT : 1.03%
+    CGAG : 1.02%

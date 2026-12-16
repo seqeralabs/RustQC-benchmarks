@@ -69,6 +69,14 @@ class Run {
         return f.readLines()
     }
 
+    /**
+     * Lines with the data rows (everything after the first `header` lines) sorted by the whole line:
+     * the header stays first and every value stays exact, only the row order is ignored.
+     */
+    static List<String> sortRows(List<String> lines, int header = 1) {
+        return lines.take(header) + lines.drop(header).sort(false)
+    }
+
     static String md5(List<String> lines) {
         def digest = MessageDigest.getInstance('MD5')
         lines.each { digest.update((it + '\n').getBytes('UTF-8')) }
