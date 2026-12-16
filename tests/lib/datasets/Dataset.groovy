@@ -44,6 +44,11 @@ class Dataset {
         this.sample      = raw.sample ?: id
         this.meta        = (raw.meta ?: [:]) as Map
         this.rustqc      = (raw.rustqc ?: [:]) as Map
+        // a repository-relative rustqc_config is made absolute (the task runs in its work dir)
+        if (this.rustqc.rustqc_config) {
+            this.rustqc = new LinkedHashMap(this.rustqc)
+            this.rustqc.rustqc_config = new File(projectDir, this.rustqc.rustqc_config as String).absolutePath
+        }
         this.references  = (raw.references ?: [:]) as Map
         this.expect      = (raw.expect ?: [:]) as Map
         this.tags        = (raw.tags ?: []).collect { it as String }
@@ -111,6 +116,17 @@ class Dataset {
     /** Basename of the BAM the upstream references were generated from. */
     String referenceBamName() {
         return references.bam_name ?: bamName()
+    }
+
+    /**
+     * The split_bam region BED of the dataset's references (the pipeline makes it from the GTF and
+     * gives it to both RustQC and split_bam.py), or null. The matrix test stages it next to the
+     * index so that RustQC runs split_bam on it (modules/local/rustqc_rna.nf).
+     */
+    File splitBamBed() {
+        def dir = referencesDir()
+        def bed = dir ? new File(dir, 'rseqc/split_bam/split_bam_regions.bed') : null
+        return bed?.isFile() ? bed : null
     }
 
     File referencesDir() {

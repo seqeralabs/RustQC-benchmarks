@@ -10,6 +10,11 @@ include { paramsSummaryMultiqc;
 // Local modules
 include { GTF2BED                } from '../modules/local/gtf2bed'
 include { RUSTQC_RNA             } from '../modules/local/rustqc_rna'
+include { BAM_CHROM_SIZES        } from '../modules/local/chrom_sizes'
+include { GTF_REPRESENTATIVE_BED } from '../modules/local/gtf_representative_bed'
+include { RSEQC_GENEBODYCOVERAGE } from '../modules/local/rseqc_genebodycoverage'
+include { RSEQC_READGC           } from '../modules/local/rseqc_readgc'
+include { SPLIT_BAM_REGIONS      } from '../modules/local/split_bam_regions'
 
 // nf-core modules
 include { MULTIQC                                  } from '../modules/nf-core/multiqc/main'
@@ -29,6 +34,16 @@ include { RSEQC_JUNCTIONANNOTATION                } from '../modules/nf-core/rse
 include { RSEQC_JUNCTIONSATURATION                } from '../modules/nf-core/rseqc/junctionsaturation/main'
 include { RSEQC_INNERDISTANCE                     } from '../modules/nf-core/rseqc/innerdistance/main'
 include { RSEQC_TIN                               } from '../modules/nf-core/rseqc/tin/main'
+include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_COMBINED } from '../modules/nf-core/bedtools/genomecov/main'
+include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_FORWARD  } from '../modules/nf-core/bedtools/genomecov/main'
+include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_REVERSE  } from '../modules/nf-core/bedtools/genomecov/main'
+include { UCSC_BEDCLIP as UCSC_BEDCLIP_COMBINED             } from '../modules/nf-core/ucsc/bedclip/main'
+include { UCSC_BEDCLIP as UCSC_BEDCLIP_FORWARD              } from '../modules/nf-core/ucsc/bedclip/main'
+include { UCSC_BEDCLIP as UCSC_BEDCLIP_REVERSE              } from '../modules/nf-core/ucsc/bedclip/main'
+include { UCSC_BEDGRAPHTOBIGWIG as UCSC_BEDGRAPHTOBIGWIG_COMBINED } from '../modules/nf-core/ucsc/bedgraphtobigwig/main'
+include { UCSC_BEDGRAPHTOBIGWIG as UCSC_BEDGRAPHTOBIGWIG_FORWARD  } from '../modules/nf-core/ucsc/bedgraphtobigwig/main'
+include { UCSC_BEDGRAPHTOBIGWIG as UCSC_BEDGRAPHTOBIGWIG_REVERSE  } from '../modules/nf-core/ucsc/bedgraphtobigwig/main'
+include { RSEQC_SPLITBAM                          } from '../modules/nf-core/rseqc/splitbam/main'
 include { SAMTOOLS_FLAGSTAT                       } from '../modules/nf-core/samtools/flagstat/main'
 include { SAMTOOLS_IDXSTATS                       } from '../modules/nf-core/samtools/idxstats/main'
 include { SAMTOOLS_SORT as SAMTOOLS_SORT_QUALIMAP } from '../modules/nf-core/samtools/sort/main'
@@ -60,12 +75,46 @@ workflow RUSTQC_BENCHMARKS {
     ch_upstream_refs  = channel.empty()
 
     //
+    // Annotation preparation shared by RustQC and the upstream tools (--run_upstream only):
+    // plain GTF, the BED12 gene model that nf-core/rnaseq derives with GTF2BED, and the
+    // split_bam region BED. RustQC gets the region BED so that split_bam runs on every dataset.
+    //
+    ch_plain_gtf = channel.empty()
+    ch_bed       = channel.empty()
+    ch_split_bed = channel.empty()
+    if (params.run_upstream) {
+        // Decompress GTF if gzipped (needed by Qualimap, GTF2BED and split_bam below)
+        ch_gtf_by_type = ch_gtf.branch { gtf ->
+            gzipped: gtf.name.endsWith('.gz')
+            plain:   true
+        }
+        GUNZIP_GTF(ch_gtf_by_type.gzipped.map{ gtf -> [ [:], gtf ] })
+        ch_plain_gtf = ch_gtf_by_type.plain.map{ gtf -> [ [:], gtf ] }
+            .mix(GUNZIP_GTF.out.gunzip)  // tuple(meta, gtf)
+            .first()
+
+        // BED is always derived from GTF via GTF2BED
+        GTF2BED(ch_plain_gtf.map{ _meta, f -> f })
+        ch_bed = GTF2BED.out.bed
+        ch_versions = ch_versions.mix(GTF2BED.out.versions)
+
+        if (params.run_split_bam) {
+            SPLIT_BAM_REGIONS(ch_plain_gtf.map{ _meta, f -> f }, ch_bed)
+            ch_split_bed = SPLIT_BAM_REGIONS.out.bed
+        }
+    }
+
+    //
     // MODULE: RustQC RNA (single-pass, all tools)
     //
     ch_rustqc_results = channel.empty()
     if (params.run_rustqc) {
+        // The split_bam region BED travels in the index slot (modules/local/rustqc_rna.nf)
+        ch_rustqc_in = params.run_upstream && params.run_split_bam
+            ? ch_bam_bai.combine(ch_split_bed).map{ meta, bam, bai, bed -> [ meta, bam, [ bai, bed ].flatten() ] }
+            : ch_bam_bai
         RUSTQC_RNA(
-            ch_bam_bai,
+            ch_rustqc_in,
             ch_gtf,
         )
         ch_rustqc_results = RUSTQC_RNA.out.results
@@ -77,18 +126,6 @@ workflow RUSTQC_BENCHMARKS {
     // MODULES: Upstream reference tools
     //
     if (params.run_upstream) {
-
-        //
-        // Decompress GTF if gzipped (needed by Qualimap and GTF2BED below)
-        //
-        ch_gtf_by_type = ch_gtf.branch { gtf ->
-            gzipped: gtf.name.endsWith('.gz')
-            plain:   true
-        }
-        GUNZIP_GTF(ch_gtf_by_type.gzipped.map{ gtf -> [ [:], gtf ] })
-        ch_plain_gtf = ch_gtf_by_type.plain.map{ gtf -> [ [:], gtf ] }
-            .mix(GUNZIP_GTF.out.gunzip)  // tuple(meta, gtf)
-            .first()
 
         // Tools that only need BAM (no GTF/BED/BAI required)
         //
@@ -139,19 +176,74 @@ workflow RUSTQC_BENCHMARKS {
         DUPRADAR(ch_dupradar_bam, ch_dupradar_bam.combine(ch_gtf).map{ meta, _bam, gtf -> [ meta, gtf ] })
         ch_versions = ch_versions.mix(DUPRADAR.out.versions)
 
-        // Tools that require BAI + BED gene model
-        // BED is always derived from GTF via GTF2BED
+        // Tools that require BAI + BED gene model (ch_bed, derived from the GTF above)
         //
-        GTF2BED(ch_plain_gtf.map{ _meta, f -> f })
-        ch_bed = GTF2BED.out.bed
-        ch_versions = ch_versions.mix(GTF2BED.out.versions)
-
         RSEQC_INFEREXPERIMENT(ch_bam_bai, ch_bed)
         RSEQC_READDISTRIBUTION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONANNOTATION(ch_bam_bai, ch_bed)
         RSEQC_JUNCTIONSATURATION(ch_bam_bai, ch_bed)
-        RSEQC_INNERDISTANCE(ch_bam_bai, ch_bed)
+        // inner distance is a paired-end measure (nf-core/rnaseq skips it for single-end samples)
+        RSEQC_INNERDISTANCE(ch_bam_bai.filter{ meta, _bam, _bai -> !meta.single_end }, ch_bed)
         RSEQC_TIN(ch_bam_bai, ch_bed)
+
+        // geneBody_coverage.py profiles every BED12 entry; give it the transcripts RustQC profiles
+        // (one representative transcript per gene), see bin/gtf_representative_bed.py
+        GTF_REPRESENTATIVE_BED(ch_plain_gtf.map{ _meta, f -> f })
+        RSEQC_GENEBODYCOVERAGE(ch_bam_bai, GTF_REPRESENTATIVE_BED.out.bed)
+        RSEQC_READGC(ch_bam_bai)
+
+        // split_bam: classify the alignments against the region BED that RustQC got
+        if (params.run_split_bam) {
+            RSEQC_SPLITBAM(ch_bam_bai, ch_split_bed.map{ bed -> [ [ id: 'split_bam_regions' ], bed ] })
+        }
+
+        // bigWig: nf-core/rnaseq's chains (bedtools genomecov -> bedClip -> bedGraphToBigWig).
+        // The strand tracks are made for every library, as RustQC's `--bigwig-tracks` can write
+        // them for unstranded ones too; modules.config swaps the strands for reverse libraries.
+        BAM_CHROM_SIZES(ch_bam_bai)
+        ch_bam_scale = ch_bam.map{ meta, bam -> [ meta, bam, 1 ] }
+        BEDTOOLS_GENOMECOV_COMBINED(ch_bam_scale, [], 'bedGraph', true)
+        BEDTOOLS_GENOMECOV_FORWARD(ch_bam_scale, [], 'bedGraph', true)
+        BEDTOOLS_GENOMECOV_REVERSE(ch_bam_scale, [], 'bedGraph', true)
+
+        // The chrom.sizes of each sample is joined on meta, so that several samples stay in step
+        ch_clip_combined = BEDTOOLS_GENOMECOV_COMBINED.out.genomecov.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDCLIP_COMBINED(ch_clip_combined.bedgraph, ch_clip_combined.sizes)
+        ch_clip_forward = BEDTOOLS_GENOMECOV_FORWARD.out.genomecov.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDCLIP_FORWARD(ch_clip_forward.bedgraph, ch_clip_forward.sizes)
+        ch_clip_reverse = BEDTOOLS_GENOMECOV_REVERSE.out.genomecov.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDCLIP_REVERSE(ch_clip_reverse.bedgraph, ch_clip_reverse.sizes)
+        // bedGraphToBigWig cannot write a track without coverage
+        ch_tobw_combined = UCSC_BEDCLIP_COMBINED.out.bedgraph.filter{ _meta, bg -> bg.size() > 0 }.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDGRAPHTOBIGWIG_COMBINED(ch_tobw_combined.bedgraph, ch_tobw_combined.sizes)
+        ch_tobw_forward = UCSC_BEDCLIP_FORWARD.out.bedgraph.filter{ _meta, bg -> bg.size() > 0 }.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDGRAPHTOBIGWIG_FORWARD(ch_tobw_forward.bedgraph, ch_tobw_forward.sizes)
+        ch_tobw_reverse = UCSC_BEDCLIP_REVERSE.out.bedgraph.filter{ _meta, bg -> bg.size() > 0 }.join(BAM_CHROM_SIZES.out.sizes)
+            .multiMap{ meta, bg, sizes ->
+                bedgraph: [ meta, bg ]
+                sizes: sizes
+            }
+        UCSC_BEDGRAPHTOBIGWIG_REVERSE(ch_tobw_reverse.bedgraph, ch_tobw_reverse.sizes)
 
         //
         // Collect upstream tool outputs for MultiQC
@@ -192,6 +284,13 @@ workflow RUSTQC_BENCHMARKS {
             .mix(SAMTOOLS_FLAGSTAT.out.flagstat)
             .mix(SAMTOOLS_IDXSTATS.out.idxstats)
             .mix(SAMTOOLS_STATS.out.stats)
+            .mix(RSEQC_GENEBODYCOVERAGE.out.txt)
+            .mix(RSEQC_READGC.out.xls)
+            .mix(UCSC_BEDCLIP_COMBINED.out.bedgraph)
+            .mix(UCSC_BEDCLIP_FORWARD.out.bedgraph)
+            .mix(UCSC_BEDCLIP_REVERSE.out.bedgraph)
+            .mix(params.run_split_bam ? RSEQC_SPLITBAM.out.txt : channel.empty())
+            .mix(params.run_split_bam ? ch_split_bed.map{ bed -> [ [:], bed ] } : channel.empty())
             .map{ _meta, f -> f }
     }
 

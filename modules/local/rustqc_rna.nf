@@ -1,3 +1,13 @@
+/*
+ * Runs `rustqc rna` on one alignment file: BAM (with its index), CRAM (with its index and the
+ * reference FASTA) or SAM (no index).
+ *
+ * Besides the index, the `bai` slot may carry auxiliary files, staged with the alignment file:
+ *   *.bed                      split_bam regions: adds `--split-bam-bed <file>`
+ *   *.fa, *.fasta, *.fna[.gz]  reference FASTA (CRAM): adds `--reference <file>`; give its .fai too
+ * so that callers keep the (meta, alignment, index) shape. A flag already in `ext.args`
+ * is not added a second time.
+ */
 process RUSTQC_RNA {
     tag "$meta.id"
     label 'process_high'
@@ -5,7 +15,7 @@ process RUSTQC_RNA {
     container "${params.rustqc_image ?: 'ghcr.io/seqeralabs/rustqc:dev'}"
 
     input:
-    tuple val(meta), path(bam), path(bai)
+    tuple val(meta), path(bam), path(bai)  // bai: the index, or [] for SAM, plus optional auxiliary files
     path gtf
 
     output:
@@ -22,6 +32,11 @@ process RUSTQC_RNA {
     def dup_flag       = params.skip_dup_check ? '--skip-dup-check' : ''
     def config_flag    = params.rustqc_config ? "--config ${params.rustqc_config}" : ''
     def biotype_flag   = params.biotype_attribute ? "--biotype-attribute ${params.biotype_attribute}" : ''
+    def aux            = bai instanceof List ? bai : (bai ? [ bai ] : [])
+    def split_bed      = aux.find { it.name.endsWith('.bed') }
+    def reference      = aux.find { it.name ==~ /.*\.(fa|fasta|fna)(\.gz)?/ }
+    def split_flag     = split_bed && !args.contains('--split-bam-bed') ? "--split-bam-bed ${split_bed.name}" : ''
+    def reference_flag = reference && !args.contains('--reference') ? "--reference ${reference.name}" : ''
     def stranded_flag  = meta.strandedness == 'forward' ? '--stranded forward' : meta.strandedness == 'reverse' ? '--stranded reverse' : '--stranded unstranded'
     """
     rustqc rna \\
@@ -35,6 +50,8 @@ process RUSTQC_RNA {
         ${dup_flag} \\
         ${config_flag} \\
         ${biotype_flag} \\
+        ${split_flag} \\
+        ${reference_flag} \\
         ${args}
 
     cat <<-END_VERSIONS > versions.yml

@@ -12,6 +12,17 @@
             "description": "Define where the pipeline should find input data and save output data.",
             "required": ["gtf", "outdir"],
             "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Samplesheet (CSV) with one row per sample: sample, bam, bai (optional), single_end, strandedness. Alternative to --bam.",
+                    "help_text": "Columns: `sample` (name used in output files), `bam` (coordinate-sorted BAM), `bai` (optional: made with samtools index if empty), `single_end` (true/false, default false) and `strandedness` (unstranded, forward or reverse; default unstranded). --gtf applies to every sample.",
+                    "fa_icon": "fas fa-file-csv"
+                },
                 "bam": {
                     "type": "string",
                     "format": "file-path",
@@ -98,6 +109,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Skip the duplication check in RustQC."
+                },
+                "run_split_bam": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "With --run_upstream, also run split_bam on both sides: RustQC and RSeQC split_bam.py classify the alignments against a region BED made from the GTF (rRNA transcripts, or all transcripts if the annotation has none)."
                 },
                 "rustqc_config": {
                     "type": "string",
