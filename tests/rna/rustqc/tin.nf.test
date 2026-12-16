@@ -101,8 +101,8 @@ nextflow_process {
             // RustQC reproduces tin.py byte for byte (values, row order and summary), for any
             // number of threads. The reference was made by tin.py (unpinned, on an FMA-capable
             // CPU: see "Reference platform" in tests/README.md) on the eautils/gtf2bed BED of chr6.gtf.gz.
-            assert path(summaryFile).md5 == path("${upstreamDir}/test.summary.txt").md5 : "TIN summary differs from tin.py"
-            assert path(xlsFile).md5     == path("${upstreamDir}/test.tin.xls").md5     : "TIN xls differs from tin.py"
+            assert path(summaryFile).md5 == path("${upstreamDir}/summary.txt").md5 : "TIN summary differs from tin.py"
+            assert path(xlsFile).md5     == path("${upstreamDir}/tin.xls").md5     : "TIN xls differs from tin.py"
         }
     }
 }

@@ -37,8 +37,8 @@ nextflow_process {
             // that nf-core/rnaseq >= 3.25 builds with eautils/gtf2bed from chr6.gtf.gz; rows follow
             // the BED order.
             def refDir = "${projectDir}/snapshots/rna/small/rseqc/tin"
-            assert path(summaryFile).md5 == path("${refDir}/test.summary.txt").md5 : "TIN summary differs from the reference"
-            assert path(xlsFile).md5     == path("${refDir}/test.tin.xls").md5     : "TIN xls differs from the reference"
+            assert path(summaryFile).md5 == path("${refDir}/summary.txt").md5 : "TIN summary differs from the reference"
+            assert path(xlsFile).md5     == path("${refDir}/tin.xls").md5     : "TIN xls differs from the reference"
         }
     }
 }

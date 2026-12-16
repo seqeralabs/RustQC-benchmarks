@@ -69,7 +69,7 @@ nextflow_process {
             def actualFile = "${rustqcDir}/preseq/test.lc_extrap.txt"
             assert path(actualFile).exists() : "preseq lc_extrap not found in: ${rustqcDir}"
 
-            def upstreamFile = "${projectDir}/snapshots/rna/small/preseq/test.lc_extrap.txt"
+            def upstreamFile = "${projectDir}/snapshots/rna/small/preseq/lc_extrap.txt"
 
             // preseq lc_extrap bootstraps its estimates. RustQC calls the same C++
             // std::mt19937 + std::binomial_distribution as upstream preseq, with the
