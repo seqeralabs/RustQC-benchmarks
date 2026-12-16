@@ -24,7 +24,7 @@ process FULLSIZE_COMPARE {
     script:
     """
     export RUSTQC_DATASET_SETS=fullsize
-    export JAVA_OPTS='-Xmx12g'   // the decoded bigWig tracks are millions of lines
+    export JAVA_OPTS='-Xmx12g'   # the decoded bigWig tracks are millions of lines
     export RUSTQC_BIGWIG_BEDGRAPH_DIR=\$PWD/bigwig_decoded
     groovy -cp tests/lib tests/lib/checks/FullsizeCompare.groovy \\
         ${dataset} ${rustqc} upstream report ${versions} '${rustqc_image}'
