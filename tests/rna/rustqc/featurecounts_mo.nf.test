@@ -11,8 +11,8 @@ nextflow_process {
     tag "featurecounts_mo"
     tag "small"
 
-    // featureCounts -M (--count-multi-mapping) and -O (--count-multi-overlapping)
-    // need RustQC PR #191 (see rustqc_extra_args.config for RUSTQC_IMAGE).
+    // featureCounts -M (--count-multi-mapping) and -O (--count-multi-overlapping),
+    // passed through rustqc_extra_args.config (see it for the RUSTQC_IMAGE override).
     //
     // The crosschecks are exact. With -M, -O or both, RustQC matches Subread
     // featureCounts (-p -B -C -t exon -s 2) on the small dataset for:
