@@ -66,6 +66,14 @@ lint:
   merge_markers:
     - snapshots/rna/small/qualimap/rnaseq_qc_results.txt
     - snapshots/rna/small/rustqc/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_chr22_edge_cases/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_chr22_pe_fwd/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_chrX_pe_unstr/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_chrXsub_pe_unstr/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_ribo_chr19_22_se_fwd/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/hs_ribo_chr20_se_fwd/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/sc_pe_rev/qualimap/rnaseq_qc_results.txt
+    - snapshots/rna/sc_se_rev/qualimap/rnaseq_qc_results.txt
 
 template:
   org: seqeralabs

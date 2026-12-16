@@ -41,6 +41,10 @@ class Checks {
         new GeneBodyCoverage(),
         new ReadGc(),
         new SplitBam(),
+        new Tin(),
+        new InnerDistance(),
+        new Qualimap(),
+        new Preseq(),
     ].asImmutable()
 
     /**

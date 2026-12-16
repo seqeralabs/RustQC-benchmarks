@@ -151,11 +151,10 @@ them.
 `Checks.crosscheck(ds, outDir)` runs every registered tool, honouring `expect:`, and reports
 all failing tools together. Converted so far: `bam_stat`, `infer_experiment`, `flagstat`,
 `idxstats`, `samtools_stats`, `featurecounts_geneid`, `read_distribution`, `read_duplication`,
-`junction_annotation` (BED and XLS), `dupradar`, `bigwig`, `gene_body_coverage`, `read_gc` and
-`split_bam`. Still only in the per-tool tests:
-`featurecounts` (biotypes), `inner_distance`, `junction_saturation`, `preseq`, `qualimap` and
-`tin`. To convert one, move its assertions into a new `ToolCheck` subclass, register it in
-`Checks.TOOLS`, take its upstream process out of the skip list in
+`junction_annotation` (BED and XLS), `dupradar`, `bigwig`, `gene_body_coverage`, `read_gc`,
+`split_bam`, `tin`, `inner_distance`, `qualimap` and `preseq`. Still only in the per-tool tests:
+`featurecounts` (biotypes) and `junction_saturation`. To convert one, move its assertions into a new
+`ToolCheck` subclass, register it in `Checks.TOOLS`, take its upstream process out of the skip list in
 `tests/rna/refgen/refgen.config`, and regenerate the references of every dataset
 ([Upstream references](#upstream-references)).
 
@@ -259,6 +258,34 @@ banners), so it cannot pass by comparing a build with itself.
 
 **After each RustQC release:** set `baseline_image` to the new tag (list tags with
 `gh api /orgs/seqeralabs/packages/container/rustqc/versions`) and empty `accepted_differences`.
+
+## Thread count and dupRadar sanity
+
+Two RustQC-only checks run on every dataset of the selected sets, with nothing snapshotted and no
+upstream reference needed.
+
+**`--threads`** (`tests/rna/matrix/threads.nf.test`, tag `threads`): RustQC promises the same output
+at any thread count. `RUSTQC_RNA` runs at `--threads 1` and `--threads 4`
+(`tests/workflows/rustqc_threads.nf`, CPUs set in `tests/rna/matrix/threads.config`) and
+`checks.ThreadsIdentical` asserts that every file of the two output trees is identical, plots and
+bigWigs included. Two things are normalised, both found by diffing runs at 1, 2, 4 and 8 threads on
+every dataset (nothing else differed, not even between two runs at the same count):
+
+- the featureCounts `# Program:` header line, which echoes the command line including `-t <threads>`
+  when more than one thread is used;
+- the Qualimap report's `Analysis date` and footer timestamps.
+
+The check also fails if the two runs did not really use different thread counts (it reads the
+`-t` flag back from the featureCounts header).
+
+**dupRadar sanity** (`tests/rna/matrix/dupradar_sanity.nf.test`, tag `dupradar_sanity`):
+`checks.DupRadarSanity` checks RustQC's `dupMatrix` and `intercept_slope` files from the output
+alone. The rules follow dupRadar's `analyzeDuprates.r` and `duprateExpFit.r`: counts are
+non-negative whole numbers; `dupsPerId = allCounts - filteredCounts`; `dupRate = dupsPerId /
+allCounts` (`NA` at zero counts); `RPK = counts * 1000 / geneLength`; `RPKM` follows from `RPK`
+with one whole-number total of fragments for the run; the intercept and slope are positive and finite (dupRadar returns exp of the
+fitted coefficients). The tolerances are justified in the class comment, from RustQC runs of all
+datasets.
 
 ## Upstream references
 
@@ -457,3 +484,16 @@ python tests/fetch_testdata.py --params-json hs_chr22_wts_smoke > params.json
 nextflow run . --fullsize -profile conda,fullsize -params-file params.json --outdir smoke-out \
     --fullsize_max_cpus 4 --fullsize_max_memory 12.GB --fullsize_max_time 4.h
 ```
+
+## Notes on the TIN, inner_distance, Qualimap and preseq checks
+
+- `tin`: summary.txt byte for byte (or, with `tolerances.tin_rel`, its numbers within that relative
+  tolerance: tin.py writes `numpy.mean`, which sums pairwise); tin.xls compared with its rows sorted (the
+  upstream row order is a Perl hash order in gtf2bed).
+- `inner_distance`: byte for byte on paired-end datasets. On single-end datasets the pipeline does not run
+  RSeQC; RustQC writes empty results, so they are `expect: regression`.
+- `qualimap`: `rnaseq_qc_results.txt` and every file of `raw_data_qualimapReport/` (the set of files must be
+  the same). Numbers are compared as doubles and `inf` equals `∞`, because RustQC #207 removed Qualimap's
+  Java number formatting on purpose; tied junction motifs are compared as sets (RustQC #204).
+- `preseq`: byte for byte (same seed and Mersenne Twister stream). Marked `regression` with an UNEXPLAINED
+  comment in `tests/datasets.yml` where RustQC and preseq 3.2.0 differ beyond the last digits.

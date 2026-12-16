@@ -28,11 +28,10 @@
 #   expect      per-tool expectation, default `match`:
 #                 match           compare against the upstream reference
 #                 regression      no upstream equivalent; snapshot/release regression only
-#                 absent          RustQC must not write this tool's outputs (e.g. inner_distance on SE)
+#                 absent          RustQC must not write this tool's outputs
 #                 upstream_error  the upstream tool fails on this input; no reference to compare
-#   tolerances  relative tolerances where RustQC and upstream legitimately differ in the last
-#               digits, default none (exact). `preseq_rel`: lc_extrap.txt is compared as numbers
-#               (same rows and TOTAL_READS, other columns within the tolerance). Give the reason.
+#   tolerances  relative tolerances where RustQC and upstream differ in the last digits, default none (exact).
+#               `preseq_rel`: lc_extrap.txt as numbers; `tin_rel`: the numbers of the TIN summary. Give the reason.
 #   tags        extra nf-test tags (axes of the matrix: layout, strand, annotation flavour, ...)
 
 sources:
@@ -246,7 +245,9 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/sc_pe_rev
-    expect: {}
+    expect:
+      # preseq lc_extrap exits with "max count before zero is less than min required count (4)" on this input (too few duplicated fragments for the extrapolation).
+      preseq: upstream_error
     tags: [pe, reverse, ensembl, yeast, transgene, no_gene_records]
 
   - id: sc_se_rev
@@ -271,7 +272,18 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/sc_se_rev
-    expect: {}
+    expect:
+      # preseq 3.2.0 (-verbose -bam -seed 408 -seg_len 100000000) differs from RustQC, which matches preseq run with -H on RustQC's own
+      # histogram (RustQC #266): preseq's single-end BAM loader takes the first record without checking its flags
+      # (load_data_for_complexity.cpp:196-204) and here that record is a secondary alignment (flag 256), which RustQC drops,
+      # so the histograms differ by one singleton (1938/1478 vs 1937/1477). Only snapshotted.
+      preseq: regression
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
+      inner_distance: regression
     tags: [se, reverse, ensembl, yeast, transgene, no_gene_records]
 
   - id: hs_ribo_chr19_22_se_fwd
@@ -297,7 +309,17 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/hs_ribo_chr19_22_se_fwd
-    expect: {}
+    expect:
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
+      inner_distance: regression
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (17.454832591077473 vs 17.45483259107747, relative 1.0e-16):
+    # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+    tolerances:
+      tin_rel: 1.0e-15
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, many_contigs]
 
   - id: hs_chr22_edge_cases
@@ -327,7 +349,9 @@ datasets:
       skip_dup_check: false
     references:
       dir: snapshots/rna/hs_chr22_edge_cases
-    expect: {}
+    expect:
+      # preseq lc_extrap exits with "max count before zero is less than min required count (4)" on this input (too few duplicated fragments for the extrapolation).
+      preseq: upstream_error
     tags: [pe, reverse, ensembl, grch38, chr_prefix, synthetic, edge_cases]
 
   # ── large: main, releases and on demand only (RUSTQC_DATASET_SETS=large) ────────────────
@@ -357,6 +381,10 @@ datasets:
     references:
       dir: snapshots/rna/hs_chrX_pe_unstr
     expect: {}
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (58.859725667955644 vs 58.85972566795564, relative 1.2e-16):
+    # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+    tolerances:
+      tin_rel: 1.0e-15
     tags: [pe, unstranded, ensembl, grch37, no_gene_records, full_chromosome]
 
   - id: hs_ribo_chr20_se_fwd
@@ -382,7 +410,13 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/hs_ribo_chr20_se_fwd
-    expect: {}
+    expect:
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
+      inner_distance: regression
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, multimappers, full_chromosome]
 
   # Full-size tier (tests/DATASETS.md#full-size-tier). Not run by nf-test: `nextflow run . --fullsize`
