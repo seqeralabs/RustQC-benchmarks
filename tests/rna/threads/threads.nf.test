@@ -1,0 +1,64 @@
+import checks.ReleaseRegression
+import datasets.Datasets
+
+// Thread-count independence: RustQC's output must not depend on --threads (chromosomes are
+// partitioned among the workers by thread count, and every accumulator's merge() must be
+// order-independent). For every `class: content` dataset, RUSTQC_RNA runs with 1 thread and with 4
+// (tests/workflows/rustqc_threads.nf, tests/rna/threads/threads.config) and the two output trees
+// must be identical: every file, every line, apart from plots, CITATIONS.md and the version /
+// command-line header lines (checks.ReleaseRegression.VOLATILE_LINES). No accepted differences.
+//
+// Without containers: RUSTQC_CURRENT_BIN=/path/to/rustqc nf-test test --profile test,conda --tag threads
+nextflow_workflow {
+
+    name "RustQC thread-count independence"
+    script "../../workflows/rustqc_threads.nf"
+    workflow "RUSTQC_THREADS"
+    config "./threads.config"
+
+    tag "threads"
+    tag "rustqc"
+    tag "rna"
+
+    // The full-size datasets have no committed references (workflows/fullsize.nf)
+    Datasets.ofClass('content').findAll { it.set != 'fullsize' }.each { ds ->
+
+        test("${ds.id} - 1 thread vs 4 threads") {
+
+            ds.allTags().each { tag it }
+
+            when {
+                params {
+                    skip_dup_check     = ds.rustqc.skip_dup_check ?: false
+                    biotype_attribute  = ds.rustqc.biotype_attribute
+                    rustqc_config      = ds.rustqc.rustqc_config
+                    rustqc_current_bin = ReleaseRegression.binDir('RUSTQC_CURRENT_BIN')
+                }
+                workflow {
+                    """
+                    input[0] = Channel.of([
+                        ${ds.metaLiteral()},
+                        file('${ds.inputs.bam}', checkIfExists: true),
+                        file('${ds.inputs.bai}', checkIfExists: true)
+                    ])
+                    input[1] = file('${ds.inputs.gtf}', checkIfExists: true)
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+
+                // The two runs really used 1 and 4 threads (the command of each task)
+                def threadsOf = { versionsYml -> new File(new File(versionsYml.toString()).parentFile, '.command.sh').text }
+                assert threadsOf(workflow.out.one_versions[0]).contains('--threads 1 ')
+                assert threadsOf(workflow.out.many_versions[0]).contains('--threads 4 ')
+
+                ReleaseRegression.assertSameTrees(
+                    "${ds.id}: --threads 1 vs --threads 4",
+                    workflow.out.one[0][1], workflow.out.many[0][1]
+                )
+            }
+        }
+    }
+}

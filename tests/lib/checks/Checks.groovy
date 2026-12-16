@@ -78,16 +78,19 @@ class Checks {
                 switch (expect) {
                     case 'match':
                         check.assertPresent(run)
+                        check.sanity(run)
                         check.validateReferences(run)
                         check.crosscheck(run)
                         break
                     case 'regression':
                         check.assertPresent(run)
+                        check.sanity(run)
                         break
                     case 'absent':
                         check.assertAbsent(run)
                         break
                     case 'upstream_error':
+                        if (check.outputs.every { run.output(it).isFile() }) check.sanity(run)
                         report[check.name] = [expect: expect, status: 'skipped']
                         return
                 }

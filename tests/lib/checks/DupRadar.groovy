@@ -88,6 +88,34 @@ class DupRadar extends ToolCheck {
 
     private static String fmt(double v) { String.format('%.1f', v) }
 
+    /**
+     * RustQC's own dupMatrix and fit, whatever dupRadar did (also on datasets where R fails):
+     *  - the dupMatrix is internally consistent (validateMatrix: counts ordering, one implied
+     *    total N = RPK * 1e6 / RPKM);
+     *  - the fit agrees with the matrix. dupRadar fits the duplication rate against expression, so
+     *    when any gene has a duplication rate above 0 the intercept (duprate at low read counts) is
+     *    positive and the slope (progression of the rate) is positive; when no gene has one, the fit
+     *    is degenerate and the intercept is a round-off residue at 0 (ExactCompare.dupradarFitMatch).
+     */
+    void sanity(Run run) {
+        def matrix = run.lines(run.output(outputs[0]))
+        def problem = validateMatrix(matrix)
+        assert !problem : "RustQC dupMatrix is internally inconsistent: ${problem}"
+        boolean anyDups = matrix.drop(1).findAll { it.trim() }.any { line ->
+            def f = line.split('\t', -1)
+            f[10] != 'NA' && (f[10] as double) > 0
+        }
+        def fit = run.lines(run.output(outputs[1])).findAll { it.trim() }.collect { it.substring(it.lastIndexOf(':') + 1).trim() as double }
+        assert fit.size() == 2 : "Expected an intercept and a slope line in the RustQC fit, got ${fit.size()}"
+        def (intercept, slope) = fit
+        if (anyDups) {
+            assert intercept > ExactCompare.DUPRADAR_FIT_ZERO : "dupMatrix has duplicates but the intercept is ${intercept} (expected > ${ExactCompare.DUPRADAR_FIT_ZERO})"
+            assert slope > 0 : "dupMatrix has duplicates but the slope is ${slope} (expected > 0)"
+        } else {
+            assert Math.abs(intercept) <= ExactCompare.DUPRADAR_FIT_ABS_TOL : "no gene has a duplication rate, so the fit is degenerate, but the intercept is ${intercept}"
+        }
+    }
+
     void crosscheck(Run run) {
         // Measured on hs_chr6_pe_rev: dupMatrix byte-identical to dupRadar (all 14 columns,
         // counts and the derived dupRate/RPK/RPKM columns in R's number formatting).
