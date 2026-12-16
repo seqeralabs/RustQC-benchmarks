@@ -4,10 +4,10 @@
     tin_shards.py split --bed model.bed --shards N [--prefix shard_] [--order order.tsv]
     tin_shards.py merge --order order.tsv --bam-name sample.bam --prefix sample  shard1.tin.xls shard2.tin.xls ...
 
-split: writes shard_0000.bed ... (balanced by transcript count) and order.tsv. Whole chromosomes go to
-a shard (longest-processing-time first); a chromosome is split in halves, in BED order, only while there
-are fewer chromosomes than shards. Every transcript is independent in tin.py (it fetches its own reads), so
-any partition gives the same values; the rows of a shard keep their BED order.
+split: writes shard_0000.bed ... (balanced by summed exon length, longest transcripts first to the
+least loaded shard) and order.tsv. Every transcript is independent in tin.py (it fetches its own reads), so
+any partition gives the same values; the rows of a shard keep their BED order, and order.tsv maps each
+original row to its (shard, position) so that merge restores the BED order whatever the partition.
 
 merge: writes <prefix>.tin.xls (one header, the rows in the original BED order) and <prefix>.summary.txt,
 which cannot be concatenated and is recomputed from the rows exactly as tin.py 5.0.4 does:
@@ -50,21 +50,21 @@ def split(args):
         elif line.strip() and not line.startswith(("#", "track", "browser")):
             print("[NOTE] skipped (not a 12-column BED line, as tin.py would): " + line, end="", file=sys.stderr)
     n = max(1, min(args.shards, len(rows)))
-    blocks = {}
-    for i, (chrom, _) in enumerate(rows):
-        blocks.setdefault(chrom, []).append(i)
-    blocks = list(blocks.values())
-    while len(blocks) < n:  # fewer chromosomes than shards: halve the largest block
-        blocks.sort(key=len, reverse=True)
-        big = blocks.pop(0)
-        half = len(big) // 2
-        blocks += [big[:half], big[half:]]
+    # Balance by work, not by count or by chromosome: tin.py's cost for a transcript grows with its exon
+    # length (the positions it samples and the reads it fetches), and equal-count contiguous blocks left
+    # chr1 and chr2 (22k and 19k transcripts) on two shards that ran 80 min longer than the other 30.
+    # Longest-processing-time first on summed exon length: each transcript, longest first, goes to the
+    # least loaded shard (ties: fewest rows, then lowest shard), which also fills every shard.
+    # Any partition gives the same merged output (see above), so no chromosome stays together.
+    def exon_length(line):
+        return sum(int(i) for i in line.split()[10].strip(",").split(","))
+
     load = [0] * n
     shard_rows = [[] for _ in range(n)]
-    for block in sorted(blocks, key=lambda b: (-len(b), b[0])):
-        k = min(range(n), key=lambda s: (load[s], s))
-        shard_rows[k] += block
-        load[k] += len(block)
+    for i in sorted(range(len(rows)), key=lambda i: (-exon_length(rows[i][1]), i)):
+        k = min(range(n), key=lambda s: (load[s], len(shard_rows[s]), s))
+        shard_rows[k].append(i)
+        load[k] += exon_length(rows[i][1])
     where = {}
     for k, idx in enumerate(shard_rows):
         idx.sort()
@@ -77,7 +77,7 @@ def split(args):
         out.write(f"#shards\t{n}\n")
         for i in range(len(rows)):
             out.write("%d\t%d\n" % where[i])
-    print(f"{len(rows)} transcripts in {n} shards: {load}", file=sys.stderr)
+    print(f"{len(rows)} transcripts in {n} shards, exon bases per shard: {load}", file=sys.stderr)
 
 
 def merge(args):
