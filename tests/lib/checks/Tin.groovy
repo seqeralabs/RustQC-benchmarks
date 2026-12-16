@@ -20,12 +20,39 @@ class Tin extends ToolCheck {
     // real annotation (adjacent transcripts with equal TIN swap). Every row, and so every value, must
     // still be identical.
     void crosscheck(Run run) {
-        run.assertIdentical(outputs[0], 'rseqc/tin/{sample}.summary.txt', 'TIN summary')
+        Double tol = run.ds.tolerance('tin_rel')
+        if (tol == null) {
+            run.assertIdentical(outputs[0], 'rseqc/tin/{sample}.summary.txt', 'TIN summary')
+        } else {
+            summaryWithin(run.lines(run.output(outputs[0])), run.referenceLines('rseqc/tin/{sample}.summary.txt'), tol)
+        }
         def actual   = Run.sortRows(run.lines(run.output(outputs[1])))
         def expected = Run.sortRows(run.referenceLines('rseqc/tin/{sample}.tin.xls'))
         if (actual != expected) {
             CompareUtils.textMatch(actual, expected, [])
             assert false : 'TIN xls differs from upstream (whitespace or line endings only)'
+        }
+    }
+
+    /**
+     * The summary row with its three numbers (mean, median, stdev) within a relative tolerance: tin.py
+     * writes numpy.mean / median / std of the transcripts' TINs (tin.py line 318), and numpy.mean sums
+     * pairwise, so the last bit of the mean can differ from RustQC's sum. The BAM name column and the
+     * header are exact.
+     */
+    static void summaryWithin(List<String> actual, List<String> expected, double tol) {
+        assert actual.size() == expected.size() : "TIN summary: ${actual.size()} lines, upstream ${expected.size()}"
+        assert actual[0] == expected[0] : "TIN summary header: '${actual[0]}' vs upstream '${expected[0]}'"
+        [actual.drop(1), expected.drop(1)].transpose().each { pair ->
+            def a = pair[0].split('\t', -1), e = pair[1].split('\t', -1)
+            assert a.length == e.length && a[0] == e[0] : "TIN summary row: '${pair[0]}' vs upstream '${pair[1]}'"
+            (1..<a.length).each { c ->
+                if (a[c] == e[c]) return
+                double x = a[c].toDouble(), y = e[c].toDouble()
+                double rel = Math.abs(x - y) / Math.max(Math.abs(x), Math.abs(y))
+                assert rel <= tol : "TIN summary column ${c + 1}: ${a[c]} vs upstream ${e[c]} (relative difference ${rel} > ${tol})"
+                println "TIN summary column ${c + 1}: ${a[c]} vs upstream ${e[c]}, relative difference ${rel} (tolerance ${tol})"
+            }
         }
     }
 

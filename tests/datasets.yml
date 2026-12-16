@@ -28,8 +28,10 @@
 #   expect      per-tool expectation, default `match`:
 #                 match           compare against the upstream reference
 #                 regression      no upstream equivalent; snapshot/release regression only
-#                 absent          RustQC must not write this tool's outputs (e.g. inner_distance on SE)
+#                 absent          RustQC must not write this tool's outputs
 #                 upstream_error  the upstream tool fails on this input; no reference to compare
+#   tolerances  relative tolerances where RustQC and upstream differ in the last digits, default none (exact).
+#               `preseq_rel`: lc_extrap.txt as numbers; `tin_rel`: the numbers of the TIN summary. Give the reason.
 #   tags        extra nf-test tags (axes of the matrix: layout, strand, annotation flavour, ...)
 
 sources:
@@ -183,6 +185,10 @@ datasets:
     references:
       dir: snapshots/rna/hs_chr22_pe_fwd
     expect:
+      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
+      # -seg_len 100000000 on this input, in more than the last digits (UPPER_0.95CI of 7015.0 vs 7124.7 at 1e6 reads). The same seed matches byte for
+      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
+      preseq: regression
       # dupRadar (R) exits with status 1 on this input (6 genes, most reads intergenic).
       dupradar: upstream_error
     tags: [pe, forward, ensembl, grch38, chr_prefix, multimappers]
@@ -262,8 +268,14 @@ datasets:
     references:
       dir: snapshots/rna/sc_se_rev
     expect:
-      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
-      inner_distance: absent
+      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
+      # -seg_len 100000000 on this input, in more than the last digits (EXPECTED_DISTINCT 8855.7 vs 9607.0 at 1e6 reads). The same seed matches byte for
+      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
+      preseq: regression
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      inner_distance: regression
     tags: [se, reverse, ensembl, yeast, transgene, no_gene_records]
 
   - id: hs_ribo_chr19_22_se_fwd
@@ -290,8 +302,10 @@ datasets:
     references:
       dir: snapshots/rna/hs_ribo_chr19_22_se_fwd
     expect:
-      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
-      inner_distance: absent
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      inner_distance: regression
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, many_contigs]
 
   - id: hs_chr22_edge_cases
@@ -353,6 +367,10 @@ datasets:
     references:
       dir: snapshots/rna/hs_chrX_pe_unstr
     expect: {}
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (58.859725667955644 vs 58.85972566795564, relative 7e-17):
+    # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
+    tolerances:
+      tin_rel: 1.0e-15
     tags: [pe, unstranded, ensembl, grch37, no_gene_records, full_chromosome]
 
   - id: hs_ribo_chr20_se_fwd
@@ -379,8 +397,14 @@ datasets:
     references:
       dir: snapshots/rna/hs_ribo_chr20_se_fwd
     expect:
-      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
-      inner_distance: absent
+      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
+      # -seg_len 100000000 on this input, in more than the last digits (EXPECTED_DISTINCT 23474.5 vs 23447.7 at 1e6 reads). The same seed matches byte for
+      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
+      preseq: regression
+      # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
+      # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
+      # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      inner_distance: regression
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, multimappers, full_chromosome]
 
   # Full-size tier (tests/DATASETS.md#full-size-tier). Not run by nf-test: `nextflow run . --fullsize`

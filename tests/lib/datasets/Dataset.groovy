@@ -19,7 +19,7 @@ class Dataset {
     static final List<String> RESERVED_TAGS = ['upstream', 'refgen'].asImmutable()
 
     /** Keys of a manifest entry's `tolerances:`. */
-    static final List<String> TOLERANCES = ['preseq_rel'].asImmutable()
+    static final List<String> TOLERANCES = ['preseq_rel', 'tin_rel'].asImmutable()
 
     String id
     String cls
