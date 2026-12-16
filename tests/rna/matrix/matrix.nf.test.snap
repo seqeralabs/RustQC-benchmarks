@@ -161,13 +161,36 @@
                         "hs_chrX_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010003868241196094",
                         "hs_chrX_pe_unstr - dupRadar Sl (progression of the duplication rate): 0.9999999999999564"
                     ]
-                }
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 98522,
+                        "md5": "7a60a6debb106d3403d43ff619e963e6"
+                    },
+                    "forward": null,
+                    "reverse": null
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_chrX_pe_unstr\t1052.0\t2884.0\t3534.0\t1708.0\t1876.0\t2001.0\t2243.0\t2410.0\t2537.0\t2702.0\t2696.0\t2801.0\t3103.0\t3080.0\t3143.0\t3175.0\t3343.0\t3446.0\t3647.0\t3529.0\t3179.0\t3020.0\t3245.0\t3358.0\t3142.0\t3271.0\t3126.0\t3050.0\t2894.0\t2879.0\t2923.0\t3001.0\t3055.0\t3087.0\t3006.0\t2887.0\t2713.0\t2636.0\t2666.0\t2722.0\t2623.0\t2682.0\t2653.0\t2561.0\t2533.0\t2544.0\t2514.0\t2574.0\t2563.0\t2549.0\t2546.0\t2438.0\t2493.0\t2581.0\t2513.0\t2450.0\t2473.0\t2581.0\t2601.0\t2676.0\t2642.0\t2683.0\t2733.0\t2874.0\t2924.0\t3072.0\t5535.0\t5893.0\t5654.0\t5717.0\t5775.0\t5874.0\t5703.0\t5943.0\t5670.0\t5482.0\t5287.0\t4864.0\t4817.0\t5209.0\t5583.0\t5941.0\t5784.0\t5665.0\t5788.0\t5377.0\t5107.0\t4940.0\t4506.0\t3746.0\t3821.0\t3799.0\t3492.0\t3282.0\t3007.0\t2782.0\t2460.0\t1699.0\t1315.0\t1018.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 59,
+                    "md5": "15b08d3ddeb1c70b042bcdbc8953044b"
+                },
+                "split_bam": [
+                    "Total records:                                         100826",
+                    "hs_chrX_pe_unstr.in.bam (Alignments consumed by input gene list):0",
+                    "hs_chrX_pe_unstr.ex.bam (Alignments not consumed by input gene list):100826",
+                    "hs_chrX_pe_unstr.junk.bam (qcfailed, unmapped reads):  0"
+                ]
             }
         ],
-        "timestamp": "2026-12-04T10:48:14.36441",
+        "timestamp": "2026-12-16T12:11:32.765008434",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
+            "nextflow": "25.10.4"
         }
     },
     "sc_pe_rev": {
@@ -464,8 +487,8 @@
                 ],
                 "read_duplication": {
                     "pos": {
-                        "md5": "ba590cba25a7bb92a4b44338726dc94e",
-                        "rows": 7
+                        "md5": "be3b84d55a2d60507d74cf3121873b52",
+                        "rows": 6
                     },
                     "seq": {
                         "md5": "aedeb6b91059dea92c17f1ea6eaf2ad3",
@@ -521,7 +544,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-16T11:48:15.587630624",
+        "timestamp": "2026-12-16T12:11:19.507533963",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1506,13 +1529,42 @@
                         "hs_ribo_chr20_se_fwd - dupRadar Int (duprate at low read counts): 0.000000000100038682411962",
                         "hs_ribo_chr20_se_fwd - dupRadar Sl (progression of the duplication rate): 0.9999999999999326"
                     ]
-                }
+                },
+                "bigwig": {
+                    "combined": {
+                        "intervals": 31766,
+                        "md5": "168c5540f5cf311f067df03b7bd489f0"
+                    },
+                    "forward": {
+                        "intervals": 15929,
+                        "md5": "629753ade87c9508f70a3d5bfd5abb6e"
+                    },
+                    "reverse": {
+                        "intervals": 15806,
+                        "md5": "d4527001f40d9cb4622e2a929df9afca"
+                    }
+                },
+                "gene_body_coverage": [
+                    "Percentile\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100",
+                    "hs_ribo_chr20_se_fwd\t374.0\t561.0\t643.0\t592.0\t465.0\t502.0\t497.0\t510.0\t459.0\t676.0\t574.0\t606.0\t621.0\t532.0\t530.0\t662.0\t816.0\t743.0\t781.0\t829.0\t843.0\t1138.0\t2039.0\t583.0\t663.0\t634.0\t702.0\t1251.0\t1318.0\t1171.0\t1144.0\t1138.0\t1099.0\t1448.0\t1391.0\t1317.0\t1447.0\t1921.0\t2180.0\t2196.0\t2164.0\t2246.0\t2322.0\t2009.0\t2123.0\t2160.0\t2931.0\t2904.0\t2597.0\t2490.0\t2092.0\t10027.0\t2103.0\t2046.0\t2727.0\t2940.0\t2639.0\t1515.0\t1481.0\t1052.0\t1005.0\t684.0\t705.0\t713.0\t734.0\t681.0\t1109.0\t1104.0\t1220.0\t1067.0\t2005.0\t2669.0\t3049.0\t3056.0\t3260.0\t3004.0\t2879.0\t2621.0\t1293.0\t1093.0\t887.0\t806.0\t762.0\t704.0\t734.0\t782.0\t693.0\t686.0\t660.0\t600.0\t379.0\t289.0\t339.0\t385.0\t347.0\t244.0\t243.0\t209.0\t171.0\t177.0"
+                ],
+                "read_gc": {
+                    "header": "GC%\tread_count",
+                    "rows": 310,
+                    "md5": "ec068d8af5ee999336f0127ce2451e5e"
+                },
+                "split_bam": [
+                    "Total records:                                         601681",
+                    "hs_ribo_chr20_se_fwd.in.bam (Alignments consumed by input gene list):1492",
+                    "hs_ribo_chr20_se_fwd.ex.bam (Alignments not consumed by input gene list):600189",
+                    "hs_ribo_chr20_se_fwd.junk.bam (qcfailed, unmapped reads):0"
+                ]
             }
         ],
-        "timestamp": "2026-12-04T10:48:24.514694",
+        "timestamp": "2026-12-16T12:11:47.750834044",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.11.0"
+            "nextflow": "25.10.4"
         }
     },
     "sc_se_rev": {
