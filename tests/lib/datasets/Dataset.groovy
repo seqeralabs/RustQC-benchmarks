@@ -18,6 +18,9 @@ class Dataset {
     /** nf-test tags a manifest entry may not use: CI selects jobs by them. */
     static final List<String> RESERVED_TAGS = ['upstream', 'refgen'].asImmutable()
 
+    /** Keys of a manifest entry's `tolerances:`. */
+    static final List<String> TOLERANCES = ['preseq_rel'].asImmutable()
+
     String id
     String cls
     String set
@@ -30,6 +33,7 @@ class Dataset {
     Map rustqc
     Map references
     Map expect
+    Map tolerances
     List<String> tags
     File projectDir
 
@@ -51,6 +55,9 @@ class Dataset {
         }
         this.references  = (raw.references ?: [:]) as Map
         this.expect      = (raw.expect ?: [:]) as Map
+        this.tolerances  = (raw.tolerances ?: [:]) as Map
+        assert TOLERANCES.containsAll(tolerances.keySet()) : \
+            "Dataset '${id}': unknown tolerance ${tolerances.keySet() - TOLERANCES} (one of ${TOLERANCES})"
         this.tags        = (raw.tags ?: []).collect { it as String }
         // Conda CI jobs run only `--tag upstream`, which never runs RustQC; a dataset tag must
         // not pull RustQC tests into them.
@@ -139,6 +146,12 @@ class Dataset {
         assert e in ['match', 'regression', 'absent', 'upstream_error'] : \
             "Dataset '${id}': unknown expectation '${e}' for ${tool}"
         return e
+    }
+
+    /** The relative tolerance `name` of this dataset, or null (exact comparison) when it sets none. */
+    Double tolerance(String name) {
+        def v = tolerances[name]
+        return v == null ? null : (v as Double)
     }
 
     /** nf-test tags for this dataset: ds_<id>, its set (small/large) and the manifest tags. */

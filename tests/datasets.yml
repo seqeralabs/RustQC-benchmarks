@@ -259,7 +259,9 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/sc_se_rev
-    expect: {}
+    expect:
+      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
+      inner_distance: absent
     tags: [se, reverse, ensembl, yeast, transgene, no_gene_records]
 
   - id: hs_ribo_chr19_22_se_fwd
@@ -285,7 +287,9 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/hs_ribo_chr19_22_se_fwd
-    expect: {}
+    expect:
+      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
+      inner_distance: absent
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, many_contigs]
 
   - id: hs_chr22_edge_cases
@@ -370,7 +374,9 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/hs_ribo_chr20_se_fwd
-    expect: {}
+    expect:
+      # RSeQC inner_distance.py needs read pairs; RustQC writes no inner_distance output for single-end reads.
+      inner_distance: absent
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, multimappers, full_chromosome]
 
   # Full-size tier (tests/DATASETS.md#full-size-tier). Not run by nf-test: `nextflow run . --fullsize`
