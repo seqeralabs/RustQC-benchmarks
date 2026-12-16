@@ -367,7 +367,7 @@ datasets:
     references:
       dir: snapshots/rna/hs_chrX_pe_unstr
     expect: {}
-    # TIN(mean) of summary.txt differs from tin.py in the last bit (58.859725667955644 vs 58.85972566795564, relative 7e-17):
+    # TIN(mean) of summary.txt differs from tin.py in the last bit (58.859725667955644 vs 58.85972566795564, relative 1.2e-16):
     # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
     tolerances:
       tin_rel: 1.0e-15
