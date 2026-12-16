@@ -283,10 +283,9 @@ The check also fails if the two runs did not really use different thread counts 
 alone. The rules follow dupRadar's `analyzeDuprates.r` and `duprateExpFit.r`: counts are
 non-negative whole numbers; `dupsPerId = allCounts - filteredCounts`; `dupRate = dupsPerId /
 allCounts` (`NA` at zero counts); `RPK = counts * 1000 / geneLength`; `RPKM` follows from `RPK`
-with one whole-number total of fragments for the run; the intercept is positive, the slope is at least
-1 (the duplication rate does not fall with expression), and a matrix with no duplicates gives the
-degenerate fit (intercept about 0, slope 1). The slope rule and every tolerance are justified in
-the class comment, from the R dupRadar references and RustQC runs of all datasets.
+with one whole-number total of fragments for the run; the intercept and slope are positive and finite (dupRadar returns exp of the
+fitted coefficients). The tolerances are justified in the class comment, from RustQC runs of all
+datasets.
 
 ## Upstream references
 

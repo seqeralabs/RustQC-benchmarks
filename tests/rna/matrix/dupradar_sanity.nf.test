@@ -5,8 +5,8 @@ import datasets.Datasets
 // selected sets (RUSTQC_DATASET_SETS), whether or not the upstream R dupRadar has a reference
 // for it (it fails on hs_chr22_pe_fwd). checks.DupRadarSanity states each rule, its source in
 // dupRadar and the data behind it:
-//   - intercept_slope.txt parses; the slope is >= 1 (the duplication rate does not fall with
-//     expression), the intercept positive, and a matrix without duplicates gives the degenerate fit
+//   - intercept_slope.txt parses; the intercept and slope are positive and finite
+//     (dupRadar returns exp of the fitted coefficients)
 //   - dupMatrix.txt is internally consistent: counts are non-negative whole numbers,
 //     dupsPerId = allCounts - filteredCounts, dupRate = dupsPerId / allCounts, RPK = counts *
 //     1000 / geneLength, and RPKM follows from RPK with one total N for the whole run

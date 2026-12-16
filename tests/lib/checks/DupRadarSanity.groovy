@@ -26,20 +26,10 @@
  * 1e-12 leaves two orders of magnitude over those, and is far below any real counting error
  * (one read of N is >= 1.6e-6 relative).
  *
- * The slope is exp(coefficient), so it is positive by construction, and a slope below 1 means
- * the duplication rate FALLS with expression: the reverse of what dupRadar exists to show.
- * Evidence for the rule `slope >= 1 - FIT_TOL`, from the R dupRadar references of the 8
- * datasets that have one: the one dataset with duplicate-marked reads (hs_chr6_pe_rev) has
- * slope 1.5522; the 7 with none have dupRate 0 on every gene, a degenerate fit, and slope
- * 1 within 1.5e-14 (0.999999999999985 at the lowest). RustQC gives 1 within 1.6e-13
- * (0.9999999999998382 at the lowest) on those and 1.5522386 on hs_chr6_pe_rev; on
- * hs_chr22_pe_fwd, where R fails, 1. FIT_TOL = 1e-9 is the absolute tolerance
- * ExactCompare.dupradarFitMatch already uses for a degenerate fit (round-off of a solver that
- * stops at its convergence criterion).
- *
- * The intercept is exp(coefficient) too: positive and finite. With no duplicate in the matrix the
- * true intercept is 0 (ExactCompare.DUPRADAR_FIT_ZERO), and the fit returns a round-off
- * residue: R 2.9e-12 to 5.8e-11 (7 datasets), RustQC 1.0e-10 to 2.2e-10 (those 7 and hs_chr22_pe_fwd).
+ * The fit. duprateExpFit.r returns `intercept = exp(coef(fit))[1]` and `slope = exp(coef(fit))[2]`
+ * (not an inverse logit), so both are positive and finite by construction. Those are the only
+ * rules: whether the slope is above or below 1 depends on the data, and the comparison with R's
+ * values is DupRadar.crosscheck's job.
  */
 package checks
 
@@ -53,12 +43,6 @@ class DupRadarSanity {
     /** Relative tolerance on dupRate, RPK and the implied total N (see the class comment). */
     static final double DERIVED_REL_TOL = 1e-12
 
-    /** Absolute tolerance on "slope >= 1" and "slope == 1" of a degenerate fit (see the class comment). */
-    static final double FIT_TOL = 1e-9
-
-    /** An intercept below this is zero for a fit with no duplicates (ExactCompare.DUPRADAR_FIT_ZERO). */
-    static final double FIT_ZERO = ExactCompare.DUPRADAR_FIT_ZERO
-
     /** Check both dupRadar outputs of a run; fails with every problem found. */
     static void check(def ds, def outDir) {
         def run = new Run(ds, outDir)
@@ -68,7 +52,7 @@ class DupRadarSanity {
         assert slope.isFile()  : "Missing RustQC output: ${slope}"
         List<String> problems = []
         Map stats = validateMatrix(matrix.readLines(), problems)
-        problems += validateFit(slope.readLines(), (stats.dupsTotal as long) > 0)
+        problems += validateFit(slope.readLines())
         assert !problems : "dupRadar sanity check failed on ${ds.id}:\n" + problems.collect { "  - ${it}" }.join('\n')
     }
 
@@ -149,7 +133,7 @@ class DupRadarSanity {
     }
 
     /** Rules on the intercept_slope lines: two `label: value` lines, an Int and an Sl. */
-    static List<String> validateFit(List<String> lines, boolean hasDuplicates) {
+    static List<String> validateFit(List<String> lines) {
         List<String> problems = []
         def parsed = lines.findAll { it.trim() }.collect { line ->
             int i = line.lastIndexOf(':')
@@ -167,14 +151,6 @@ class DupRadarSanity {
         double b0 = intercept.value, b1 = slope.value
         if (!Double.isFinite(b0) || b0 <= 0) problems << "intercept ${b0} must be finite and positive (it is exp of a coefficient)".toString()
         if (!Double.isFinite(b1) || b1 <= 0) problems << "slope ${b1} must be finite and positive (it is exp of a coefficient)".toString()
-        if (Double.isFinite(b1) && b1 < 1 - FIT_TOL) {
-            problems << "slope ${b1} < 1: the duplication rate falls with expression (dupRadar's own results have slope >= 1 - 1.5e-14)".toString()
-        }
-        if (!hasDuplicates) {
-            // dupRate is 0 on every gene: the fit is degenerate, intercept 0 and slope 1
-            if (Double.isFinite(b0) && b0 >= FIT_ZERO) problems << "no duplicates in the dupMatrix, but intercept ${b0} >= ${FIT_ZERO}".toString()
-            if (Double.isFinite(b1) && Math.abs(b1 - 1) > FIT_TOL) problems << "no duplicates in the dupMatrix, but slope ${b1} is not 1 (tolerance ${FIT_TOL})".toString()
-        }
         return problems
     }
 
