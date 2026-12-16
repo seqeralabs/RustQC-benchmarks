@@ -467,6 +467,51 @@
                         "Unassigned_Ambiguity\t2"
                     ]
                 },
+                "samtools_stats": {
+                    "summary": [
+                        "SN\traw total sequences:\t170\t# excluding supplementary and secondary reads",
+                        "SN\tfiltered sequences:\t0",
+                        "SN\tsequences:\t170",
+                        "SN\tis sorted:\t1\t# sorted by coordinate",
+                        "SN\t1st fragments:\t85",
+                        "SN\tlast fragments:\t85",
+                        "SN\treads mapped:\t159",
+                        "SN\treads mapped and paired:\t156\t# paired-end technology bit set + both mates mapped",
+                        "SN\treads unmapped:\t11",
+                        "SN\treads properly paired:\t154\t# proper-pair bit set",
+                        "SN\treads paired:\t170\t# paired-end technology bit set",
+                        "SN\treads duplicated:\t12\t# PCR or optical duplicate bit set",
+                        "SN\treads MQ0:\t4\t# mapped and MQ=0",
+                        "SN\treads QC failed:\t6",
+                        "SN\tnon-primary alignments:\t6",
+                        "SN\tsupplementary alignments:\t4",
+                        "SN\ttotal length:\t8500\t# ignores clipping",
+                        "SN\ttotal first fragment length:\t4250\t# ignores clipping",
+                        "SN\ttotal last fragment length:\t4250\t# ignores clipping",
+                        "SN\tbases mapped:\t7950\t# ignores clipping",
+                        "SN\tbases mapped (cigar):\t7940\t# more accurate",
+                        "SN\tbases trimmed:\t0",
+                        "SN\tbases duplicated:\t600",
+                        "SN\tmismatches:\t4\t# from NM fields",
+                        "SN\terror rate:\t5.037783e-04\t# mismatches / bases mapped (cigar)",
+                        "SN\taverage length:\t50",
+                        "SN\taverage first fragment length:\t50",
+                        "SN\taverage last fragment length:\t50",
+                        "SN\tmaximum length:\t50",
+                        "SN\tmaximum first fragment length:\t50",
+                        "SN\tmaximum last fragment length:\t50",
+                        "SN\taverage quality:\t49.1",
+                        "SN\tinsert size average:\t314.1",
+                        "SN\tinsert size standard deviation:\t327.4",
+                        "SN\tinward oriented pairs:\t54",
+                        "SN\toutward oriented pairs:\t23",
+                        "SN\tpairs with other orientation:\t1",
+                        "SN\tpairs on different chromosomes:\t0",
+                        "SN\tpercentage of properly paired reads (%):\t90.6"
+                    ],
+                    "data_md5": "51f6db66b2d494d5dda99864dd0dab9c",
+                    "rows": 1742
+                },
                 "read_distribution": [
                     "Total Reads                   145",
                     "Total Tags                    148",
@@ -544,7 +589,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-16T12:11:19.507533963",
+        "timestamp": "2026-12-16T12:53:40.479121337",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
