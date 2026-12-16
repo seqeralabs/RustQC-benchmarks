@@ -34,13 +34,6 @@ abstract class ToolCheck {
      */
     void validateReferences(Run run) {}
 
-    /**
-     * Properties RustQC's own output must have whatever the upstream tool does (so they are also
-     * asserted where the upstream tool failed or does not exist). Throws on a violation. Does
-     * nothing by default.
-     */
-    void sanity(Run run) {}
-
     abstract void crosscheck(Run run)
 
     abstract Object regressionView(Run run)

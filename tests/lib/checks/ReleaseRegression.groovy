@@ -177,28 +177,6 @@ class ReleaseRegression {
             failures.join('\n\n')
     }
 
-    /**
-     * Two output trees that must be identical: the same files (plots and CITATIONS.md aside) with
-     * the same lines (VOLATILE_LINES aside). No accepted differences. `what` names the comparison
-     * in the failure message. Used where RustQC's output must not depend on a setting, e.g. the
-     * thread count (tests/rna/threads/threads.nf.test).
-     */
-    static void assertSameTrees(String what, def firstDir, def secondDir) {
-        File first  = new File(firstDir.toString())
-        File second = new File(secondDir.toString())
-        def firstFiles  = relativeFiles(first).findAll { !isExcluded(it) }
-        def secondFiles = relativeFiles(second).findAll { !isExcluded(it) }
-        List<String> failures = []
-        (firstFiles - secondFiles).sort().each { failures << "only in the first run: ${it}" }
-        (secondFiles - firstFiles).sort().each { failures << "only in the second run: ${it}" }
-        firstFiles.intersect(secondFiles).sort().each { rel ->
-            def diff = diffLines(rel, new File(first, rel), new File(second, rel))
-            if (diff != null) failures << "differs: ${rel}\n${diff}"
-        }
-        println "${what}: ${firstFiles.intersect(secondFiles).size()} files compared, ${failures.size()} difference(s)"
-        assert !failures : "${what}: the outputs differ (${failures.size()}):\n" + failures.join('\n\n')
-    }
-
     // ── Helpers ───────────────────────────────────────────────────────
 
     /** Files under `root`, as '/'-separated paths relative to it. */
