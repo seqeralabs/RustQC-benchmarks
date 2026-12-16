@@ -50,7 +50,8 @@ class FullsizeCompare {
 
         Map<String, Map> tools = Checks.crosscheckReport(ds, rustqcDir)
         missing.each { tool ->
-            if (tools[tool]?.status == 'pass') tools[tool] = [expect: tools[tool].expect, status: 'fail', message: "no upstream output to compare with"]
+            // a `regression` tool has no upstream comparison (e.g. a skipped upstream tool): only `match` needs it
+            if (tools[tool]?.status == 'pass' && ds.expectFor(tool) == 'match') tools[tool] = [expect: tools[tool].expect, status: 'fail', message: "no upstream output to compare with"]
         }
         // FAIL: RustQC differs from a valid reference. UPSTREAM_INVALID: a reference is internally
         // inconsistent (the upstream run is broken, RustQC was not compared with it); not a RustQC failure.
