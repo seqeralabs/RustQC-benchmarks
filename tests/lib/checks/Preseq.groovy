@@ -1,6 +1,6 @@
 package checks
 
-/** preseq lc_extrap. The crosscheck of tests/rna/rustqc/preseq.nf.test, as a matrix check. */
+/** preseq lc_extrap. The crosscheck of tests/rna/rustqc/preseq.nf.test, as a check of the matrix and full-size runs. */
 class Preseq extends ToolCheck {
 
     String getName() { 'preseq' }
@@ -8,23 +8,23 @@ class Preseq extends ToolCheck {
     List<String> getOutputs() { ['preseq/{sample}.lc_extrap.txt'] }
 
     Map<String, String> getReferences() {
-        ['preseq/{sample}.lc_extrap.txt': 'preseq/{sample}.lc_extrap.txt']
+        ['preseq/lc_extrap.txt': 'preseq/{sample}.lc_extrap.txt']
     }
 
     // As preseq.nf.test: RustQC draws the same std::mt19937 + std::binomial_distribution stream as
     // upstream preseq with the same seed (408, conf/modules.config), so the output is byte-identical
-    // on Linux (the full-size run is Linux only; libc++ on macOS draws a different stream).
+    // on Linux (the runs are Linux only; libc++ on macOS draws a different stream).
     // A dataset may set `tolerances.preseq_rel` in tests/datasets.yml (its reason is given there):
     // lc_extrap.txt is then compared as numbers, with the same rows and the same TOTAL_READS column
     // exactly, and the other columns within that relative tolerance.
     void crosscheck(Run run) {
         Double tol = run.ds.tolerance('preseq_rel')
         if (tol == null) {
-            run.assertIdentical(outputs[0], 'preseq/{sample}.lc_extrap.txt', 'lc_extrap.txt')
+            run.assertIdentical(outputs[0], 'preseq/lc_extrap.txt', 'lc_extrap.txt')
             return
         }
         def actual   = run.lines(run.output(outputs[0]))
-        def expected = run.referenceLines('preseq/{sample}.lc_extrap.txt')
+        def expected = run.referenceLines('preseq/lc_extrap.txt')
         assert actual.size() == expected.size() : "lc_extrap.txt: ${actual.size()} lines, upstream ${expected.size()}"
         assert actual[0] == expected[0] : "lc_extrap.txt header: '${actual[0]}' vs upstream '${expected[0]}'"
         double maxRel = 0

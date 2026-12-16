@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC inner_distance.py. The crosscheck of tests/rna/rustqc/inner_distance.nf.test, as a matrix check (single-end datasets: `expect: absent`). */
+/** RSeQC inner_distance.py. The crosscheck of tests/rna/rustqc/inner_distance.nf.test, as a check of the matrix and full-size runs. */
 class InnerDistance extends ToolCheck {
 
     String getName() { 'inner_distance' }

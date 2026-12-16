@@ -275,6 +275,8 @@ datasets:
       # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
       # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
       inner_distance: regression
     tags: [se, reverse, ensembl, yeast, transgene, no_gene_records]
 
@@ -305,6 +307,8 @@ datasets:
       # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
       # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
       inner_distance: regression
     # TIN(mean) of summary.txt differs from tin.py in the last bit (17.454832591077473 vs 17.45483259107747, relative 1.0e-16):
     # tin.py line 318 writes numpy.mean (pairwise summation) of the TINs, RustQC sums them in order.
@@ -408,6 +412,8 @@ datasets:
       # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
       # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
+      # RSeQC 5.0.4 would also give empty results: SAM.py mRNA_inner_distance skips unpaired reads
+      # (`if not aligned_read.is_paired: continue`, line 3605), so RustQC's empty output agrees with it.
       inner_distance: regression
     tags: [se, forward, ensembl, grch38, riboseq, short_reads, multimappers, full_chromosome]
 

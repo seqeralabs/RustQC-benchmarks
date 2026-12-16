@@ -1,6 +1,6 @@
 package checks
 
-/** Qualimap rnaseq. The crosscheck of tests/rna/rustqc/qualimap.nf.test, as a matrix check. */
+/** Qualimap rnaseq. The crosscheck of tests/rna/rustqc/qualimap.nf.test, as a check of the matrix and full-size runs. */
 class Qualimap extends ToolCheck {
 
     static final List<String> TIERS = ['total', 'high', 'low']

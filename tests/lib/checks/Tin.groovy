@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC tin.py. The crosscheck of tests/rna/rustqc/tin.nf.test, as a matrix check (the reference file names carry the sample name, as in snapshots/rna/small). */
+/** RSeQC tin.py. The crosscheck of tests/rna/rustqc/tin.nf.test, as a check of the matrix and full-size runs. */
 class Tin extends ToolCheck {
 
     String getName() { 'tin' }
@@ -9,8 +9,8 @@ class Tin extends ToolCheck {
 
     Map<String, String> getReferences() {
         [
-            'rseqc/tin/{sample}.summary.txt': 'rseqc/tin/{sample}.summary.txt',
-            'rseqc/tin/{sample}.tin.xls'    : 'rseqc/tin/{sample}.tin.xls',
+            'rseqc/tin/summary.txt': 'rseqc/tin/{sample}.summary.txt',
+            'rseqc/tin/tin.xls'    : 'rseqc/tin/{sample}.tin.xls',
         ]
     }
 
@@ -22,12 +22,12 @@ class Tin extends ToolCheck {
     void crosscheck(Run run) {
         Double tol = run.ds.tolerance('tin_rel')
         if (tol == null) {
-            run.assertIdentical(outputs[0], 'rseqc/tin/{sample}.summary.txt', 'TIN summary')
+            run.assertIdentical(outputs[0], 'rseqc/tin/summary.txt', 'TIN summary')
         } else {
-            summaryWithin(run.lines(run.output(outputs[0])), run.referenceLines('rseqc/tin/{sample}.summary.txt'), tol)
+            summaryWithin(run.lines(run.output(outputs[0])), run.referenceLines('rseqc/tin/summary.txt'), tol)
         }
         def actual   = Run.sortRows(run.lines(run.output(outputs[1])))
-        def expected = Run.sortRows(run.referenceLines('rseqc/tin/{sample}.tin.xls'))
+        def expected = Run.sortRows(run.referenceLines('rseqc/tin/tin.xls'))
         if (actual != expected) {
             CompareUtils.textMatch(actual, expected, [])
             assert false : 'TIN xls differs from upstream (whitespace or line endings only)'
