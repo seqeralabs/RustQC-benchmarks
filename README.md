@@ -96,12 +96,77 @@ bin/gtf2bed                  GTF2BED conversion script
 modules/nf-core/              23 nf-core modules (upstream tools: dupradar, qualimap, rseqc/*, subread,
                               samtools/*, preseq, picard, STAR, gunzip, multiqc)
 workflows/rustqc-benchmarks.nf  Main pipeline workflow
+workflows/benchmark.nf       Benchmark mode (--benchmark): timed traditional vs RustQC run
+bin/benchmark.sh, bin/benchmark_report.py  A/B/B/A driver and the table/CSV/JSON report
+conf/benchmark.config        The `benchmark` profile: pinned GM12878 inputs, one task at a time
 conf/
   rna_test.config             Small dataset parameters
   rna_test_full.config        GM12878 BAM from the nf-core/rnaseq megatests (S3) with an iGenomes GRCh37 GTF;
                               not run in CI (the nf-test large set is described in tests/DATASETS.md)
   modules.config              Per-module publishDir and ext.args settings
 ```
+
+## Benchmark mode (the RustQC speed numbers)
+
+`--benchmark` (`workflows/benchmark.nf`) produces the speed table of RustQC's
+[benchmark details](https://github.com/seqeralabs/RustQC/blob/main/docs/src/content/docs/rna/benchmark-details.mdx)
+page (RustQC issue #227). It runs the traditional tools and RustQC on the **same** pinned BAM and
+GTF, and takes wall time, CPU time and peak RSS of every task from Nextflow's trace.
+
+```bash
+# 3 repeats of each arm in the order A B | B A | A B (A = traditional, B = RustQC), then the report
+bin/benchmark.sh --outdir results/bench --repeats 3 -P benchmark,docker
+# parallel machines rotate the order: one with --start A, another with --start B
+bin/benchmark.sh --outdir results/bench --repeats 4 --start B -P benchmark,conda
+# one run of one arm (what bin/benchmark.sh calls for each slot)
+nextflow run . --benchmark --benchmark_arm rustqc -profile benchmark,docker --outdir results/one
+```
+
+Outputs, in `--outdir`: `benchmark_table.md` (the docs' table, median (min - max) over runs, plus
+CPU time, peak RSS, per-step resources, the runs in execution order and the environment),
+`benchmark_runs.csv` (one row per task), `benchmark_summary.csv` (min/median/max per step and arm)
+and `benchmark.json` (the same plus environment and parameters). `bin/benchmark_report.py --dir <outdir>`
+rebuilds them from the `slot_NN_<arm>/pipeline_info/execution_trace_*.txt` files.
+
+**What is timed** (`workflows/benchmark.nf`), as in the docs table: samtools index, idxstats,
+flagstat, stats, samtools sort -n (for Qualimap), GTF to BED, featureCounts, RSeQC (infer_experiment,
+inner_distance, bam_stat, junction_annotation, junction_saturation, read_distribution,
+read_duplication, TIN), Qualimap rnaseq, dupRadar, preseq lc_extrap, against one `rustqc rna` run
+with every output on. The modules, containers/conda environments and `ext.args` are this repository's
+(`conf/modules.config`, the arguments of nf-core/rnaseq); versions are in the table at the top of the docs page.
+
+**Differences from the AWS run behind the docs (2026-03-09)**, stated so the numbers are read correctly:
+
+- Those numbers came from a full nf-core/rnaseq run. Here the same tools run through this
+  repository's modules (same versions, arguments and labels), but not the pipeline itself.
+- The `benchmark` profile runs **one task at a time** (`executor.queueSize = 1`), so every wall time
+  is undisturbed, and the "sequential total" is the sum of the steps, as in the docs. Real pipelines
+  overlap tools; TIN alone still bounds their wall time.
+- The index RustQC reads is setup, not counted for RustQC, as the docs table shows no RustQC index
+  time. The traditional arm times its own `samtools index`.
+- MultiQC and the second (`-g gene_id`) featureCounts of the comparison workflow are not run.
+- Wall = trace `realtime` (the script only, no staging); CPU time = `realtime * %cpu`; peak RSS = trace
+  `peak_rss`. Threads: each upstream tool gets the CPUs of its nf-core label (`conf/base.config`:
+  process_single 1, process_low 2, process_medium 6, process_high 12), RustQC gets
+  `--benchmark_rustqc_threads` (12). The `cpus` column of the per-step table and the environment
+  section record them, with the CPU model and memory of the machine.
+- The docs do not say which thread counts the AWS run used.
+
+**Inputs.** GM12878 REP1, paired-end, reverse-stranded, ~186M reads: the nf-core/rnaseq megatests
+`GM12878_REP1.markdup.sorted.bam` (12,154,327,040 bytes), downloaded once and md5-verified into
+`<outdir>/inputs` (md5 pinned in `conf/benchmark.config`, also written to `benchmark_params.json`). **The BAM is aligned to GRCh37** (Ensembl
+names, chr1 = 249,250,621 bp, STAR 2.6.1d), not GRCh38, and goes with the iGenomes Ensembl GRCh37
+`genes.gtf` (63,677 genes, which is the gene count the docs quote). The `results-<hash>` folder of the megatests bucket is not a permanent location: keep a
+mirror of the BAM and point `--bam-url` at it if it disappears.
+
+**Smoke test.** `nf-test test --tag benchmark` runs both arms once on the small chr6 dataset and checks
+the shape (rows, columns, keys) of the table, CSV and JSON, not any timing. It needs Docker, like the
+other RustQC tests.
+
+**Running without containers** (e.g. in a Kubernetes pod): `-P benchmark,conda` uses the conda
+environments of the modules; put a `rustqc` built from the commit to measure on `PATH`
+(`cargo install --locked --git https://github.com/seqeralabs/RustQC --rev <sha>`). Conda builds of
+the tools can differ in speed from the biocontainers; the table's environment says which was used.
 
 ## Prerequisites
 

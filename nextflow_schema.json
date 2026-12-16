@@ -57,6 +57,53 @@
             "fa_icon": "fas fa-cogs",
             "description": "Options controlling which benchmark suite and tools to run.",
             "properties": {
+                "benchmark": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Benchmark mode: timed run of the traditional workflow and/or RustQC (README, 'Benchmark mode')."
+                },
+                "benchmark_arm": {
+                    "type": "string",
+                    "default": "both",
+                    "description": "Benchmark mode: which arm to run.",
+                    "enum": ["both", "traditional", "rustqc"]
+                },
+                "benchmark_bam_url": {
+                    "type": "string",
+                    "description": "Benchmark mode: URL of the BAM, downloaded once and md5-verified (otherwise --bam)."
+                },
+                "benchmark_bam_md5": {
+                    "type": "string",
+                    "description": "Benchmark mode: expected md5 of the BAM."
+                },
+                "benchmark_gtf_url": {
+                    "type": "string",
+                    "description": "Benchmark mode: URL of the GTF, downloaded once and md5-verified (otherwise --gtf)."
+                },
+                "benchmark_gtf_md5": {
+                    "type": "string",
+                    "description": "Benchmark mode: expected md5 of the GTF."
+                },
+                "benchmark_max_cpus": {
+                    "type": "integer",
+                    "default": 14,
+                    "description": "Benchmark profile: largest CPU request of a task."
+                },
+                "benchmark_max_memory": {
+                    "type": "string",
+                    "default": "54.GB",
+                    "description": "Benchmark profile: largest memory request of a task."
+                },
+                "benchmark_max_time": {
+                    "type": "string",
+                    "default": "48.h",
+                    "description": "Benchmark profile: largest time request of a task."
+                },
+                "benchmark_rustqc_threads": {
+                    "type": "integer",
+                    "default": 12,
+                    "description": "Benchmark profile: --threads of RustQC."
+                },
                 "sample_id": {
                     "type": "string",
                     "description": "Sample identifier used in output filenames. Defaults to the base name of the input BAM file."
