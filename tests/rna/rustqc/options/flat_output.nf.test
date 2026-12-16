@@ -44,7 +44,7 @@ nextflow_process {
             assert nested.size() > 40
 
             // nested layout: every file is in a tool directory (only CITATIONS.md is at the top)
-            assert nested.keySet().findAll { !it.contains('/') } == [ 'CITATIONS.md' ]
+            assert nested.keySet().findAll { !it.contains('/') }.toList() == [ 'CITATIONS.md' ]
 
             // a name that two tools would both flatten to would overwrite one of them
             def flatNames = nested.keySet().collect { OptionCoverage.flatName(it) }

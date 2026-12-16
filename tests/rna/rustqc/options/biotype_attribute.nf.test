@@ -26,7 +26,7 @@ nextflow_process {
     def args = "--paired --stranded reverse --threads 2 ${OptionCoverage.SEEDS}"
     def defaults = [ samples: [ s ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], args: args ]
     def biotypeFiles = [ "featurecounts/${s}.biotype_counts.tsv", "featurecounts/${s}.biotype_counts_mqc.tsv",
-                         "featurecounts/${s}.biotype_counts_rrna_mqc.tsv", "featurecounts/${s}.featureCounts.biotype.tsv.summary" ]
+                         "featurecounts/${s}.biotype_counts_rrna_mqc.tsv", "featurecounts/${s}.featureCounts.biotype.tsv.summary" ]*.toString()
 
     test("--biotype-attribute - the biotype output follows the chosen attribute") {
 

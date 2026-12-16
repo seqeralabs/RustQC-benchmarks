@@ -4,7 +4,8 @@
  * compares the runs with each other, so nothing here needs an upstream reference or a snapshot.
  *
  * Output trees are compared file by file, exactly, except
- *   - plots (*.png, *.svg, *.pdf): only their names are compared, as in ReleaseRegression
+ *   - plots (*.png, *.svg, *.pdf) and CITATIONS.md (it lists the tools that ran): only their names
+ *     are compared
  *   - lines that depend on how RustQC was called, not on what it computed: the featureCounts
  *     `# Program:...Command:"rustqc rna ..."` header, the Qualimap report's date and time, and
  *     the `pdf(...)` / `out_file =` lines of the R plot scripts (they hold the output directory)
@@ -79,15 +80,16 @@ class OptionCoverage {
     /** Files under `dir`: relative '/'-path -> file. */
     static Map<String, File> files(File dir) {
         assert dir.isDirectory() : "Not a directory: ${dir}"
-        Map<String, File> out = new TreeMap<String, File>()
+        Map<String, File> out = new FileTree()
         dir.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
             out[dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')] = f
         }
         return out
     }
 
+    /** Files whose content is not compared: plots, and CITATIONS.md (it lists the tools that ran). */
     static boolean isPlot(String rel) {
-        return rel ==~ /(?i).*\.(png|svg|pdf)/
+        return rel ==~ /(?i).*\.(png|svg|pdf)/ || rel == 'CITATIONS.md'
     }
 
     /**
@@ -147,4 +149,10 @@ class OptionCoverage {
     static List<List<String>> biotypeRows(File f) {
         return f.readLines().drop(1).findAll { it }.collect { it.split('\t', -1) as List<String> }
     }
+}
+
+/** The files of an output directory by relative path; a GString key finds its String entry. */
+class FileTree extends TreeMap<String, File> {
+    @Override File get(Object key) { return super.get(key?.toString()) }
+    @Override boolean containsKey(Object key) { return super.containsKey(key?.toString()) }
 }

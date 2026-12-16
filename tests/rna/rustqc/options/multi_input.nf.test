@@ -50,7 +50,7 @@ nextflow_process {
 
             // With several samples, each Qualimap report is in its own <sample>.qualimap/ directory
             def inMulti = { String sample, String rel ->
-                rel.startsWith('qualimap/') ? "qualimap/${sample}.qualimap/${rel.substring('qualimap/'.length())}" : rel
+                rel.startsWith('qualimap/') ? "qualimap/${sample}.qualimap/${rel.substring('qualimap/'.length())}".toString() : rel
             }
 
             [ [ 'single_a', a ], [ 'single_b', b ] ].each { id, ds ->
