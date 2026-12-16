@@ -427,9 +427,12 @@ datasets:
     # byte-identical.
     tolerances:
       preseq_rel: 1.0e-6
-    # geneBody_coverage.py is too slow at this size and is skipped (conf/fullsize.config)
+    # geneBody_coverage.py is too slow at this size and is skipped (conf/fullsize.config). bigWig is
+    # not crosschecked: decoding RustQC's tracks needs bigWigToBedGraph, which the groovy image of
+    # FULLSIZE_COMPARE does not have (the small datasets crosscheck it)
     expect:
       gene_body_coverage: regression
+      bigwig: regression
     tags: [pe, hs, grch38, ensembl111, markdup]
 
   # Smoke test of the full-size run: the same pipeline on a 40 kb chr22 slice (nf-core test data),
@@ -467,6 +470,10 @@ datasets:
       dir: .fullsize/references/hs_chr22_wts_smoke
     # A degenerate dupRadar fit on a 40 kb genome: the slope differs from R's, as documented for
     # the small datasets (tests/DATASETS.md)
+    # geneBody_coverage.py is skipped in the full-size profile (conf/fullsize.config) and bigWig cannot
+    # be decoded in FULLSIZE_COMPARE's image (no bigWigToBedGraph): both are only checked to exist
     expect:
       dupradar: regression
+      gene_body_coverage: regression
+      bigwig: regression
     tags: [pe, hs, grch38, smoke]
