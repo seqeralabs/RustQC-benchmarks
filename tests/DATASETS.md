@@ -12,6 +12,9 @@ Two test files are generated from the manifest, one test per dataset each:
 - **Release regression** (`tests/rna/regression/release.nf.test`, tag `release_regression`):
   the current RustQC and its last release run on the same input and their outputs are
   compared file by file. This covers RustQC where there is no upstream reference.
+- **Option coverage** (`tests/rna/rustqc/options/*.nf.test`, tags `options` and `option_*`):
+  RustQC runs several times with different command-line options and the runs are compared with
+  each other ([below](#option-coverage)).
 
 The per-tool tests stay until every tool has moved to the shared checks library
 ([below](#shared-checks-library)).
@@ -29,8 +32,10 @@ tests/
 ├── rna/
 │   ├── matrix/matrix.nf.test       # one test per dataset: crosschecks + small snapshot
 │   ├── regression/release.nf.test  # one test per dataset: current vs last released RustQC
+│   ├── rustqc/options/             # option coverage: --tools, --flat-output, -c, several BAMs, biotype
 │   └── refgen/references.nf.test   # upstream references per dataset (only with RUSTQC_REFGEN)
 └── workflows/rustqc_release_regression.nf   # test-only workflow: RUSTQC_RNA twice
+    workflows/rustqc_options.nf              # test-only process: one `rustqc rna` run per option set
 snapshots/rna/<dataset id>/         # upstream references of each dataset (small: the original one)
 ```
 
@@ -321,6 +326,31 @@ that file must fail. The TIN values (`ignore_columns: [5]`) are covered separate
 `tin.py` 5.0.4 (the `rseqc` 5.0.4 conda package of the TIN module) on every transcript of
 hs_chr22_edge_cases, hs_chr22_pe_fwd, hs_chrXsub_pe_unstr, sc_pe_rev and sc_se_rev, while v0.2.1
 differs on 1, 1, 219, 8 and 0 of them.
+
+## Option coverage
+
+`tests/rna/rustqc/options/` tests the options of `rustqc rna` that the dataset-driven tests never
+vary (docs: `usage/cli-reference`, `usage/configuration`). Each test runs `RUSTQC_OPTION_RUN`
+(`tests/workflows/rustqc_options.nf`: one `rustqc rna` call with exactly the flags the test gives,
+and its exit code and log as outputs) several times in one nf-test and compares the runs with each
+other, so there is no snapshot and no upstream reference. Files are compared exactly (bigWig by
+bytes); plots and `CITATIONS.md` only by name, and three kinds of lines that depend on how RustQC
+was called, not on what it computed, are ignored (the featureCounts `# Program:...Command:` header,
+the Qualimap report's date and the `pdf(...)` / `out_file =` lines of the R scripts, which hold the
+output directory). The checks are in `tests/lib/checks/OptionCoverage.groovy`. Every expectation
+was taken from a real run of `ghcr.io/seqeralabs/rustqc:dev` (c0ad3cc), not from the docs.
+
+| Test (tag)                                     | Dataset                                                           | Asserts                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tools.nf.test` (`option_tools`)               | `hs_chr6_pe_rev`                                                  | `--tools featurecounts,flagstat,bam_stat`, `--tools samtools_stats,flagstat,idxstats` (no `--gtf`) and `--tools flagstat --tools idxstats` write exactly the selected tools' files, each identical to the full run's; `--tools nope` fails listing the valid names; `--tools featurecounts` without `--gtf` fails with `--gtf is required by: featurecounts`                               |
+| `flat_output.nf.test` (`option_flat_output`)   | `hs_chr6_pe_rev`                                                  | `--flat-output` and `flat_output: true` in a config write the nested run's files under their bare names (no tool directory, Qualimap keeps its two image directories), with identical content                                                                                                                                                                                              |
+| `config_file.nf.test` (`option_config`)        | `hs_chr6_pe_rev` with a `chr`-prefixed GTF                        | The prefixed GTF does not match the BAM: without a config RustQC stops with `Chromosome name mismatch`; with `-c` (`chromosome_mapping: {chr6: "6"}` and tin, qualimap, bigwig and preseq disabled) it succeeds, writes no output of the disabled tools and every other tool's output, and counts as the run on the original GTF (all files identical, except the chromosome-name columns) |
+| `multi_input.nf.test` (`option_multi_input`)   | `hs_chr22_pe_fwd`, `hs_chr22_edge_cases`                          | Two BAMs in one run: each sample's files equal those of a single-BAM run (threads are split, results do not change), nothing extra; Qualimap is in `qualimap/<sample>.qualimap/`, also with `--flat-output`; `--sample-name` with two inputs fails with the documented message                                                                                                             |
+| `biotype_attribute.nf.test` (`option_biotype`) | `hs_chr6_pe_rev` with a `custom_class` attribute added to the GTF | `--biotype-attribute custom_class` gives the same biotype counts under the `cls_` names (counts, MultiQC file, summary), the gene-level output is unchanged; an attribute not in the GTF gives a warning and no biotype files; `featurecounts.biotype_attribute` in a config acts like the flag, and the flag wins over the config                                                         |
+
+The tests need a RustQC with `--tools`, `--flat-output` and `--config` (`:dev` today). Like the
+release regression they run on a local binary when no container engine is available
+(`RUSTQC_CURRENT_BIN=/path/to/rustqc nf-test test --profile test --tag options`).
 
 ## Upstream references
 
