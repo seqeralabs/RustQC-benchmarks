@@ -105,7 +105,7 @@ release_regression:
       reason: "transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)"
     - path: dupradar/{sample}_dupMatrix.txt
       datasets: [hs_chr22_edge_cases]
-      reason: "ENSG00000239435 counts +3 (13 to 16 filtered, 17 to 20 multi), as supplementary records are counted (RustQC #206)"
+      reason: "ENSG00000239435 counts +3 (13 to 16 filtered, 17 to 20 multi), as supplementary records are counted, and the other genes' RPK/RPKM shift with the larger total of counted reads (RustQC #206)"
     - path: dupradar/{sample}_intercept_slope.txt
       datasets: [hs_chr22_edge_cases]
       reason: "the dupRadar fit is made on the dupMatrix counts that changed with RustQC #206"
