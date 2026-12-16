@@ -89,10 +89,13 @@ class ThreadsIdentical {
     /** Regular files under `root`: path relative to root (with `/`) -> file. */
     private static Map<String, Path> files(Path root) {
         Map<String, Path> out = new TreeMap<>()
-        Files.walk(root).withCloseable { stream ->
-            stream.filter { Files.isRegularFile(it) }.each { Path p ->
-                out[root.relativize(p).toString().replace(File.separator, '/')] = p
+        def stream = Files.walk(root)
+        try {
+            stream.iterator().each { Path p ->
+                if (Files.isRegularFile(p)) out[root.relativize(p).toString().replace(File.separator, '/')] = p
             }
+        } finally {
+            stream.close()
         }
         return out
     }
