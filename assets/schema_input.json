@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://raw.githubusercontent.com/seqeralabs/rustqc-benchmarks/main/assets/schema_input.json",
     "title": "seqeralabs/rustqc-benchmarks pipeline - params.input schema",
-    "description": "Schema for the file provided with params.input",
+    "description": "Schema for the file provided with params.input: one coordinate-sorted BAM per row",
     "type": "array",
     "items": {
         "type": "object",
@@ -13,21 +13,35 @@
                 "errorMessage": "Sample name must be provided and cannot contain spaces",
                 "meta": ["id"]
             },
-            "fastq_1": {
+            "bam": {
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+\\.bam$",
+                "errorMessage": "A coordinate-sorted BAM file must be provided, cannot contain spaces and must have extension '.bam'"
             },
-            "fastq_2": {
+            "bai": {
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+\\.bai$",
+                "errorMessage": "The BAM index cannot contain spaces and must have extension '.bai' (leave empty to index the BAM)"
+            },
+            "single_end": {
+                "type": "boolean",
+                "default": false,
+                "errorMessage": "single_end must be true or false",
+                "meta": ["single_end"]
+            },
+            "strandedness": {
+                "type": "string",
+                "enum": ["unstranded", "forward", "reverse"],
+                "default": "unstranded",
+                "errorMessage": "strandedness must be 'unstranded', 'forward' or 'reverse'",
+                "meta": ["strandedness"]
             }
         },
-        "required": ["sample", "fastq_1"]
+        "required": ["sample", "bam"],
+        "uniqueItems": true
     }
 }
