@@ -39,16 +39,17 @@ All inputs come from [nf-core/test-datasets](https://github.com/nf-core/test-dat
 at a pinned commit SHA (the `sources:` block of the manifest), so their bytes cannot change
 under a test. Each input also records its md5.
 
-| Dataset                   | Set   | Source (nf-core/test-datasets)                                                                          | Data                                                                    | Layout / strand      | BAM / GTF       |
-| ------------------------- | ----- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------- | --------------- |
-| `hs_chr6_pe_rev`          | small | `modules`: `homo_sapiens/illumina/bam/test.rna.paired_end.sorted.chr6.bam`; GTF in-repo (`chr6.gtf.gz`) | Human GRCh37 chr6, Picard duplicate-marked (the original small dataset) | PE / reverse         | 3.8 MB / 1.9 MB |
-| `hs_chr22_pe_fwd`         | small | `modules`: `homo_sapiens/illumina/bam/test.rna.paired_end.sorted.bam`, `homo_sapiens/genome/genome.gtf` | Human GRCh38 chr22 40 kb slice (`chr22`), 6 genes, many multi-mappers   | PE 2x150 / forward   | 0.4 MB / 15 KB  |
-| `hs_chrXsub_pe_unstr`     | small | `rnasplice`: `chrX_subset/testdata/ERR188383.Aligned.out.bam`, `chrX_subset/reference/genes_chrX.gtf`   | Human GRCh37 chrX slice (GEUVADIS), GTF without gene records            | PE 2x75 / unstranded | 0.5 MB / 1.0 MB |
-| `sc_pe_rev`               | small | `modules`: `saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam`, `genome_gfp.gtf`         | Yeast chr I + GFP transgene (nf-core/rnaseq test data)                  | PE / reverse         | 85 KB / 0.2 MB  |
-| `sc_se_rev`               | small | `modules`: `saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam`, `genome_gfp.gtf`         | Yeast chr I + GFP transgene (nf-core/rnaseq test data)                  | SE / reverse         | 88 KB / 0.2 MB  |
-| `hs_ribo_chr19_22_se_fwd` | small | `modules`: `homo_sapiens/riboseq_expression/price/` (`SRX11780885.chr19_22.ds50.bam`, chr19+22 pc GTF)  | Human GRCh38 Ribo-seq, 20-42 nt reads, 194 contigs in the header        | SE / forward         | 1.5 MB / 1.7 MB |
-| `hs_chrX_pe_unstr`        | large | `rnasplice`: `testdata/ERR188383.Aligned.out.bam`, `reference/genes_chrX.gtf`                           | Human GRCh37 full chrX (GEUVADIS), 100k records                         | PE 2x75 / unstranded | 6.4 MB / 26 MB  |
-| `hs_ribo_chr20_se_fwd`    | large | `modules`: `homo_sapiens/riboseq_expression/aligned_reads/SRX11780887_chr20.bam`, Ensembl 111 chr20 GTF | Human GRCh38 Ribo-seq, full chr20, 600k records (104k secondary)        | SE / forward         | 5.8 MB / 34 MB  |
+| Dataset                   | Set   | Source (nf-core/test-datasets)                                                                                 | Data                                                                    | Layout / strand      | BAM / GTF       |
+| ------------------------- | ----- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------- | --------------- |
+| `hs_chr6_pe_rev`          | small | `modules`: `homo_sapiens/illumina/bam/test.rna.paired_end.sorted.chr6.bam`; GTF in-repo (`chr6.gtf.gz`)        | Human GRCh37 chr6, Picard duplicate-marked (the original small dataset) | PE / reverse         | 3.8 MB / 1.9 MB |
+| `hs_chr22_pe_fwd`         | small | `modules`: `homo_sapiens/illumina/bam/test.rna.paired_end.sorted.bam`, `homo_sapiens/genome/genome.gtf`        | Human GRCh38 chr22 40 kb slice (`chr22`), 6 genes, many multi-mappers   | PE 2x150 / forward   | 0.4 MB / 15 KB  |
+| `hs_chrXsub_pe_unstr`     | small | `rnasplice`: `chrX_subset/testdata/ERR188383.Aligned.out.bam`, `chrX_subset/reference/genes_chrX.gtf`          | Human GRCh37 chrX slice (GEUVADIS), GTF without gene records            | PE 2x75 / unstranded | 0.5 MB / 1.0 MB |
+| `sc_pe_rev`               | small | `modules`: `saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam`, `genome_gfp.gtf`                | Yeast chr I + GFP transgene (nf-core/rnaseq test data)                  | PE / reverse         | 85 KB / 0.2 MB  |
+| `sc_se_rev`               | small | `modules`: `saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam`, `genome_gfp.gtf`                | Yeast chr I + GFP transgene (nf-core/rnaseq test data)                  | SE / reverse         | 88 KB / 0.2 MB  |
+| `hs_ribo_chr19_22_se_fwd` | small | `modules`: `homo_sapiens/riboseq_expression/price/` (`SRX11780885.chr19_22.ds50.bam`, chr19+22 pc GTF)         | Human GRCh38 Ribo-seq, 20-42 nt reads, 194 contigs in the header        | SE / forward         | 1.5 MB / 1.7 MB |
+| `hs_chr22_edge_cases`     | small | Synthetic (`tests/create_edge_case_data.py`) on the nf-core chr22 `genome.fasta` and `genome.gtf`; BAM in-repo | 184 records of edge cases: [below](#edge-case-dataset)                  | PE 50 bp / reverse   | 6 KB / 15 KB    |
+| `hs_chrX_pe_unstr`        | large | `rnasplice`: `testdata/ERR188383.Aligned.out.bam`, `reference/genes_chrX.gtf`                                  | Human GRCh37 full chrX (GEUVADIS), 100k records                         | PE 2x75 / unstranded | 6.4 MB / 26 MB  |
+| `hs_ribo_chr20_se_fwd`    | large | `modules`: `homo_sapiens/riboseq_expression/aligned_reads/SRX11780887_chr20.bam`, Ensembl 111 chr20 GTF        | Human GRCh38 Ribo-seq, full chr20, 600k records (104k secondary)        | SE / forward         | 5.8 MB / 34 MB  |
 
 Only `hs_chr6_pe_rev` is duplicate-marked, so the other datasets run with `--skip-dup-check`.
 Strandedness was checked with RSeQC `infer_experiment.py` (the references hold its output).
@@ -149,12 +150,82 @@ them.
 `Checks.crosscheck(ds, outDir)` runs every registered tool, honouring `expect:`, and reports
 all failing tools together. Converted so far: `bam_stat`, `infer_experiment`, `flagstat`,
 `idxstats`, `samtools_stats`, `featurecounts_geneid`, `read_distribution`, `read_duplication`,
-`junction_annotation` (BED and XLS) and `dupradar`. Still only in the per-tool tests:
+`junction_annotation` (BED and XLS), `dupradar`, `bigwig`, `gene_body_coverage`, `read_gc` and
+`split_bam`. Still only in the per-tool tests:
 `featurecounts` (biotypes), `inner_distance`, `junction_saturation`, `preseq`, `qualimap` and
 `tin`. To convert one, move its assertions into a new `ToolCheck` subclass, register it in
 `Checks.TOOLS`, take its upstream process out of the skip list in
 `tests/rna/refgen/refgen.config`, and regenerate the references of every dataset
 ([Upstream references](#upstream-references)).
+
+## bigWig, geneBody_coverage, read_GC and split_bam
+
+The pipeline (`--run_upstream`) runs the upstream side of four more comparisons, and the checks
+library compares RustQC with them on every dataset:
+
+| Check                | Upstream, as the pipeline runs it                                                                                                                                                                                         | Comparison                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bigwig`             | nf-core `bedtools/genomecov` 2.31.1, `ucsc/bedclip`, `ucsc/bedgraphtobigwig`: nf-core/rnaseq's three chains (combined `-split -bg`; forward and reverse `-split -du -strand +/-`, swapped for a reverse-stranded library) | RustQC's bigWig files are decoded to bedGraph (`bigWigToBedGraph`) and compared with the clipped bedGraph, exactly. A strand track RustQC does not write must have an empty reference                                                                                                                                     |
+| `gene_body_coverage` | RSeQC 5.0.4 `geneBody_coverage.py` (local module `RSEQC_GENEBODYCOVERAGE`, no nf-core module), defaults                                                                                                                   | Identical table. RustQC profiles one transcript per gene (most exonic bases), so the BED12 is made from the GTF by `bin/gtf_representative_bed.py` with the same choice                                                                                                                                                   |
+| `read_gc`            | RSeQC 5.0.4 `read_GC.py` (local module `RSEQC_READGC`), default MAPQ 30                                                                                                                                                   | Identical rows after sorting both by GC%: `read_GC.py` writes Python dictionary order, RustQC ascending order                                                                                                                                                                                                             |
+| `split_bam`          | nf-core `rseqc/splitbam` (patched to keep stdout)                                                                                                                                                                         | Identical counts file, on the region BED the pipeline makes (`SPLIT_BAM_REGIONS`): the transcripts of rRNA genes of the GTF, or every transcript if it has none. RustQC and `split_bam.py` get the same BED; it is also a reference file (`rseqc/split_bam/split_bam_regions.bed`) that the matrix test stages for RustQC |
+
+bigWig runs unscaled (`-scale` 1), as RustQC's default; nf-core/rnaseq scales by the library size.
+The strand tracks are made for unstranded libraries too (genome strands). The full-size run skips
+geneBody_coverage.py (hours at that size), so that dataset has `expect: {gene_body_coverage: regression}`.
+
+## Edge-case dataset
+
+`hs_chr22_edge_cases` is a synthetic BAM, written by `tests/create_edge_case_data.py` (standard
+library only, fixed seed) from the nf-core 40 kb chr22 `genome.fasta` and the 6-gene `genome.gtf`
+that `hs_chr22_pe_fwd` uses, and sorted/indexed by `tests/create_edge_case_data.sh` (needs
+samtools; the committed BAM is `test-data/rna/edge_cases/edge_cases.bam`). It exists because the
+other datasets are clean STAR output without the records where tools disagree. It has 184 records:
+
+| Case                       | Records                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| supplementary + SA         | 3 proper pairs whose read 2 has an SA tag and a supplementary record; 1 improper read 1 with SA  |
+| secondary                  | 3 pairs with a secondary alignment each (0x100, MAPQ 3)                                          |
+| QC-fail, duplicate         | 3 pairs with 0x200; 6 pairs flagged 0x400, 3 unmarked copies of another pair                     |
+| unmapped                   | 3 pairs with one mate unmapped and placed at the other; 4 pairs unmapped and unplaced (`*`)      |
+| no qualities               | 4 mapped proper pairs with `QUAL` = `*`                                                          |
+| `=` / `X` CIGAR            | 5 pairs (one spliced with `=` and `N`)                                                           |
+| spliced, indels, soft clip | known junctions (exons 1-2 and 3-4 of gene 1), 2 novel junctions, insertion, deletion, soft clip |
+| MAPQ, base quality         | low-MAPQ pairs (0 and 3), a read with a run of Q8 bases                                          |
+
+`edge_cases_pos0.sam` (same generator, `--pos0`) holds a mapped record at POS 0, which only
+exists in SAM text; it is checked by `tests/rna/rustqc/sam_pos0.nf.test` against samtools
+flagstat of the SAM (`snapshots/rna/edge_cases_pos0/pos0.flagstat`).
+
+The matrix test crosschecks every converted tool on the BAM against the upstream tools. Where
+RustQC differs until a pending RustQC pull request is merged and the `:dev` image rebuilt, the
+tool is marked `expect: {<tool>: regression}` in `tests/datasets.yml` with the PR number in a
+comment; the sam_pos0 test has a `pending` flag in the same way. Deleting the line (or setting
+`pending = false`) compares with upstream again. Pending today:
+
+| Check                                | Dataset / test        | Pending RustQC change                                                                                  | Mechanism                                                     |
+| ------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `samtools_stats`                     | `hs_chr22_edge_cases` | [#259](https://github.com/seqeralabs/RustQC/pull/259): panics on a mapped read without qualities (`*`) | `rustqc_config` disables it, `expect: samtools_stats: absent` |
+| `read_duplication` (pos)             | `hs_chr22_edge_cases` | [#258](https://github.com/seqeralabs/RustQC/pull/258): `=`/`X` CIGARs (probable cause, not isolated)   | `expect: read_duplication: regression`                        |
+| flagstat with a mapped read at POS 0 | `sam_pos0.nf.test`    | [#262](https://github.com/seqeralabs/RustQC/pull/262): POS 0                                           | `def pending = true` in the test                              |
+
+Qualimap with supplementary reads (RustQC [#249](https://github.com/seqeralabs/RustQC/pull/249)) is not
+compared yet: the harness has no Qualimap check.
+
+## Input formats and samplesheet
+
+- `tests/rna/rustqc/input_formats.nf.test` (tag `input_formats`) turns the `hs_chr22_pe_fwd` BAM
+  into a CRAM 3.0, a CRAM 3.1 and a SAM with samtools (`tests/workflows/rustqc_input_formats.nf`;
+  the BAM first goes through `samtools calmd`, so that it has the NM/MD tags RustQC regenerates for
+  CRAM) and runs `RUSTQC_RNA` on all four with the same sample name. `checks.InputFormats` then
+  requires every output file to be identical to the BAM run's, except plots, `CITATIONS.md`,
+  version/command lines and the input file name. `RUSTQC_RNA` takes a CRAM with its index and the
+  reference FASTA (+ `.fai`) in the index slot: it adds `--reference` for a `*.fa`/`.fasta`/`.fna`
+  file and `--split-bam-bed` for a `*.bed`.
+- `tests/rna/multisample.nf.test` runs the pipeline with `--input` (a samplesheet with `sample`,
+  `bam`, `bai`, `single_end`, `strandedness`; an empty `bai` is indexed by the pipeline) on two
+  datasets, one single-end and without an index, and checks both samples' outputs against their
+  references. `--bam` still runs one sample.
 
 ## Release regression
 
