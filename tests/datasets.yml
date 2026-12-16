@@ -417,8 +417,9 @@ datasets:
     references:
       # Written by the comparison from the upstream tools' outputs of the same run (not committed)
       dir: .fullsize/references/hs_hcc1395_wts_fullsize
-    # No `expect:` entries: every tool is crosschecked, TIN, Qualimap, inner_distance, junction
-    # saturation and preseq included (checks.Checks.FULL_SIZE_TOOLS).
+    # Every tool is crosschecked, TIN, Qualimap, inner_distance, junction
+    # saturation and preseq included (checks.Checks.FULL_SIZE_TOOLS), except geneBody_coverage below.
+    # inner_distance tolerates two pairs (checks.InnerDistance: RSeQC's first-BED-transcript drop).
     # At 60.8M pairs preseq's lc_extrap.txt differs from upstream in the 7th significant digit at
     # some rows (max relative difference 3.3e-7 in the first run), e.g. 3861870.0 vs 3861870.5.
     # RustQC does not emulate upstream's floating-point path for last-digit parity (the maintainer

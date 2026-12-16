@@ -357,7 +357,8 @@ when the comparison fails; the workflow's job summary links to the run and the r
 Every upstream tool runs and is compared, the slow ones too (TIN, Qualimap, inner distance,
 junction saturation, preseq: `Checks.FULL_SIZE_TOOLS`, the same comparisons as their
 `tests/rna/rustqc/*.nf.test` crosschecks; MultiQC runs but is not compared). infer_experiment samples
-200,000 reads in both RustQC (`--infer-experiment-sample-size 200000`; its own default is all reads) and RSeQC.
+all reads in both RustQC (its default) and RSeQC (`-s 2000000000`): capped at 200,000 on one side only,
+the fractions differ in the third digit.
 
 The report also records what the run was made of, so that a PASS is evidence of the release:
 
