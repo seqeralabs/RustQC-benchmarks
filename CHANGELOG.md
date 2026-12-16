@@ -16,10 +16,6 @@ Initial release of seqeralabs/rustqc-benchmarks, created with the [nf-core](http
 
 ### `Changed`
 
-- Full-size run: enable every upstream tool (TIN, junction saturation, inner distance, Qualimap, preseq, MultiQC) and compare the first five with RustQC (`Checks.FULL_SIZE_TOOLS`); record every tool's version (`pipeline_info/tool_versions.txt`) and fail on a version the RustQC docs do not claim (`tests/expected_tool_versions.yml`); trace the runtime, CPU and memory of every process (`bin/trace_report.py`); pin the RustQC image by digest (`rustqc_image` input of the Seqera workflow); key the cached results on the image and the tools' configuration, and the cached BAM on `conf/fullsize_align.config` only; sample 200,000 reads in RustQC's infer_experiment like RSeQC; support a single-end dataset (`--single_end`); add a full-size smoke job to the nf-test workflow
-
-- Upstream RSeQC TIN runs in parallel: the BED is split by chromosome into `--tin_shards` shards (`subworkflows/local/tin_sharded`, `bin/tin_shards.py`; the full-size profile uses 8), the nf-core `RSEQC_TIN` module runs on each, and the shards are merged into the `tin.xls` and `summary.txt` of an unsharded run (byte-identical, `tests/rna/upstream/tin_sharded.nf.test`); the upstream TIN test runs through the same subworkflow
-
 - Remove `bed` parameter — BED is always auto-derived from GTF via GTF2BED (no user-provided BED input)
 - Make `--gtf` a required parameter (like `--bam`)
 - Refactor workflow to share a single GUNZIP_GTF process across upstream and RustQC branches
