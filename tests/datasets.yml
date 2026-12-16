@@ -115,6 +115,10 @@ release_regression:
     - path: samtools/{sample}.flagstat
       datasets: [hs_chr22_edge_cases]
       reason: "the 6 QC-fail records move to the QC-failed column, and its percentages are printed (RustQC #198)"
+    # RustQC #266 (preseq QD zero-denominator fix; :dev 0bde136 vs v0.2.1)
+    - path: preseq/{sample}.lc_extrap.txt
+      datasets: [hs_chr22_pe_fwd, sc_se_rev, hs_ribo_chr20_se_fwd]
+      reason: "lc_extrap.txt values change with the preseq QD zero-denominator fix, e.g. hs_chr22_pe_fwd UPPER_0.95CI 7124.7 to 7015.0 at 1e6 reads (RustQC #266)"
     # RustQC #258 (read_duplication ignores `=`/`X` CIGAR operations in the position key, as RSeQC does)
     - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
       datasets: [hs_chr22_edge_cases]
@@ -185,10 +189,6 @@ datasets:
     references:
       dir: snapshots/rna/hs_chr22_pe_fwd
     expect:
-      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
-      # -seg_len 100000000 on this input, in more than the last digits (UPPER_0.95CI of 7015.0 vs 7124.7 at 1e6 reads). The same seed matches byte for
-      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
-      preseq: regression
       # dupRadar (R) exits with status 1 on this input (6 genes, most reads intergenic).
       dupradar: upstream_error
     tags: [pe, forward, ensembl, grch38, chr_prefix, multimappers]
@@ -268,9 +268,10 @@ datasets:
     references:
       dir: snapshots/rna/sc_se_rev
     expect:
-      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
-      # -seg_len 100000000 on this input, in more than the last digits (EXPECTED_DISTINCT 8855.7 vs 9607.0 at 1e6 reads). The same seed matches byte for
-      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
+      # preseq 3.2.0 (-verbose -bam -seed 408 -seg_len 100000000) differs from RustQC, which matches preseq run with -H on RustQC's own
+      # histogram (RustQC #266): preseq's single-end BAM loader takes the first record without checking its flags
+      # (load_data_for_complexity.cpp:196-204) and here that record is a secondary alignment (flag 256), which RustQC drops,
+      # so the histograms differ by one singleton (1938/1478 vs 1937/1477). Only snapshotted.
       preseq: regression
       # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
@@ -405,10 +406,6 @@ datasets:
     references:
       dir: snapshots/rna/hs_ribo_chr20_se_fwd
     expect:
-      # UNEXPLAINED (possible RustQC preseq regression, reported): lc_extrap.txt differs from preseq 3.2.0 -verbose -bam -seed 408
-      # -seg_len 100000000 on this input, in more than the last digits (EXPECTED_DISTINCT 23474.5 vs 23447.7 at 1e6 reads). The same seed matches byte for
-      # byte on hs_chr6_pe_rev, hs_chrXsub_pe_unstr and hs_chrX_pe_unstr. Only snapshotted until explained.
-      preseq: regression
       # The pipeline does not run RSeQC inner_distance.py on single-end reads. RustQC does run it and writes
       # empty results (`Total read pairs: 0`, a 0-byte inner_distance.txt, an all-zero frequency table), so
       # there is no reference and the outputs are only snapshotted (measured with RustQC :dev c0ad3cc).
