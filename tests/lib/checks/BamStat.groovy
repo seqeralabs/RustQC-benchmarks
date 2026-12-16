@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC bam_stat.py. Moved from tests/rna/rustqc/bam_stat.nf.test (crosscheck as tightened in PR #52). */
+/** RSeQC bam_stat.py. Moved from tests/rna/rustqc/bam_stat.nf.test. */
 class BamStat extends ToolCheck {
 
     String getName() { 'bam_stat' }

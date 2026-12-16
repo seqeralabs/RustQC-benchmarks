@@ -1,6 +1,6 @@
 package checks
 
-/** samtools flagstat. Moved from tests/rna/rustqc/flagstat.nf.test (crosscheck as tightened in PR #52). */
+/** samtools flagstat. Moved from tests/rna/rustqc/flagstat.nf.test. */
 class Flagstat extends ToolCheck {
 
     String getName() { 'flagstat' }

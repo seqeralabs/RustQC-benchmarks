@@ -1,6 +1,6 @@
 package checks
 
-/** dupRadar. Moved from tests/rna/rustqc/dupradar.nf.test (crosscheck as tightened in PR #52). */
+/** dupRadar. Moved from tests/rna/rustqc/dupradar.nf.test. */
 class DupRadar extends ToolCheck {
 
     String getName() { 'dupradar' }

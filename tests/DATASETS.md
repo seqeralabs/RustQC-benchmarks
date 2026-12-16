@@ -22,6 +22,7 @@ tests/
 ├── fetch_testdata.py               # download the manifest inputs (CI cache, offline runs)
 ├── lib/
 │   ├── CompareUtils.groovy         # unqualified alias of checks.CompareUtils
+│   ├── ExactCompare.groovy         # exact-comparison helpers (alias of checks.ExactCompare)
 │   ├── datasets/                   # package `datasets`: Datasets (manifest loader), Dataset
 │   └── checks/                     # package `checks`: one ToolCheck per tool, Checks, Run,
 │                                   #   CompareUtils, ReleaseRegression, Refgen

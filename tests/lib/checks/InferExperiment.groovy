@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC infer_experiment.py. Moved from tests/rna/rustqc/infer_experiment.nf.test (crosscheck as tightened in PR #52). */
+/** RSeQC infer_experiment.py. Moved from tests/rna/rustqc/infer_experiment.nf.test. */
 class InferExperiment extends ToolCheck {
 
     String getName() { 'infer_experiment' }
