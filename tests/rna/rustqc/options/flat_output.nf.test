@@ -53,7 +53,7 @@ nextflow_process {
             [ 'flat_flag', 'flat_config' ].each { id ->
                 def flat = OptionCoverage.files(out[id])
                 // the same files, renamed: nothing missing, nothing extra
-                assert flat.keySet().sort() == flatNames.sort() : \
+                assert flat.keySet().toList().sort() == flatNames.sort() : \
                     "${id}: missing ${flatNames - flat.keySet()}, unexpected ${flat.keySet() - flatNames}"
                 // no tool directory: only Qualimap's report images stay in directories
                 assert flat.keySet().findAll { it.contains('/') }.every { it.startsWith('images_qualimapReport/') || it.startsWith('raw_data_qualimapReport/') }

@@ -76,7 +76,7 @@ nextflow_process {
             }
             // ... and every other tool did
             def enabled = plain.keySet().findAll { rel -> !['rseqc/tin/', 'qualimap/', 'bigwig/', 'preseq/'].any { rel.startsWith(it) } }
-            assert mapped.keySet().sort() == enabled.sort()
+            assert mapped.keySet().toList().sort() == enabled.toList().sort()
 
             // The counts follow the mapped chromosome. Files that print chromosome names show the
             // GTF's names, so they are compared by their counts only (featureCounts), or not at all

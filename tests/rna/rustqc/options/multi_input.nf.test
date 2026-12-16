@@ -73,7 +73,7 @@ nextflow_process {
 
             // --flat-output: flat files per sample, Qualimap still one directory per sample
             def flat = OptionCoverage.files(out.multi_flat)
-            assert flat.keySet().sort() == multi.keySet().collect { OptionCoverage.flatName(it) }.sort()
+            assert flat.keySet().toList().sort() == multi.keySet().collect { OptionCoverage.flatName(it) }.sort()
             samples.each { sample ->
                 assert flat.keySet().any { it.startsWith("${sample}.qualimap/") }
             }

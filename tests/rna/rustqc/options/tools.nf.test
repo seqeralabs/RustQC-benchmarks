@@ -64,7 +64,7 @@ nextflow_process {
 
             expected.each { id, names ->
                 def run = OptionCoverage.files(out[id])
-                assert run.keySet().sort() == names*.toString().sort() : "--tools run '${id}' wrote ${run.keySet()}"
+                assert run.keySet().toList().sort() == names*.toString().sort() : "--tools run '${id}' wrote ${run.keySet()}"
                 def problems = OptionCoverage.differences(run, full)
                 assert !problems : "--tools run '${id}' differs from the full run:\n${problems.join('\n')}"
             }
