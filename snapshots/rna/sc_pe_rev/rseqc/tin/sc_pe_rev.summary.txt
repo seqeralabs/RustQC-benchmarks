@@ -1,0 +1,2 @@
+Bam_file	TIN(mean)	TIN(median)	TIN(stdev)
+test.paired_end.sorted.bam	83.8613091948387	89.97424544918795	18.695850438585893

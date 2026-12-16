@@ -1,0 +1,49 @@
+RNA-Seq QC report
+-----------------------------------
+
+>>>>>>> Input
+
+    bam file = sc_pe_rev.namesorted.bam
+    gff file = genome_gfp.gtf
+    counting algorithm = uniquely-mapped-reads
+    protocol = strand-specific-reverse
+    5'-3' bias region size = 100
+    5'-3' bias number of top transcripts = 1000
+
+
+>>>>>>> Reads alignment
+
+    reads aligned (left/right) = 902 / 902
+    read pairs aligned  = 902
+    total alignments = 1,872
+    secondary alignments = 68
+    non-unique alignments = 108
+    aligned to genes  = 1,450
+    ambiguous alignments = 0
+    no feature assigned = 314
+    not aligned = 0
+
+
+>>>>>>> Reads genomic origin
+
+    exonic =  1,450 (82.2%)
+    intronic = 0 (0%)
+    intergenic = 314 (17.8%)
+    overlapping exon = 105 (5.95%)
+
+
+>>>>>>> Transcript coverage profile
+
+    5' bias = 0.59
+    3' bias = 0.46
+    5'-3' bias = 1.4
+
+
+>>>>>>> Junction analysis
+
+    reads at junctions = 8
+
+    GGTA : 37.5%
+    AGGT : 12.5%
+    ATCG : 12.5%
+    TTCA : 12.5%

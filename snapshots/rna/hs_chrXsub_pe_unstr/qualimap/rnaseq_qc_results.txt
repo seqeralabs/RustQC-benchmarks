@@ -1,0 +1,57 @@
+RNA-Seq QC report
+-----------------------------------
+
+>>>>>>> Input
+
+    bam file = hs_chrXsub_pe_unstr.namesorted.bam
+    gff file = genes_chrX.gtf
+    counting algorithm = uniquely-mapped-reads
+    protocol = non-strand-specific
+    5'-3' bias region size = 100
+    5'-3' bias number of top transcripts = 1000
+
+
+>>>>>>> Reads alignment
+
+    reads aligned (left/right) = 4,000 / 4,000
+    read pairs aligned  = 4,000
+    total alignments = 8,120
+    secondary alignments = 120
+    non-unique alignments = 220
+    aligned to genes  = 7,636
+    ambiguous alignments = 134
+    no feature assigned = 130
+    not aligned = 0
+    SSP estimation (fwd/rev) = 0.5 / 0.5
+
+
+>>>>>>> Reads genomic origin
+
+    exonic =  7,636 (98.33%)
+    intronic = 130 (1.67%)
+    intergenic = 0 (0%)
+    overlapping exon = 58 (0.75%)
+
+
+>>>>>>> Transcript coverage profile
+
+    5' bias = 0.8
+    3' bias = 0.63
+    5'-3' bias = 1.51
+
+
+>>>>>>> Junction analysis
+
+    reads at junctions = 5,139
+
+    AACG : 18.08%
+    CGCT : 15.14%
+    AGGT : 6.85%
+    AGGC : 4.01%
+    AGAT : 3.99%
+    AGCT : 2.57%
+    CCCT : 2.41%
+    TACT : 2.37%
+    ACCA : 2.34%
+    ATCC : 2.14%
+    ACCT : 2.08%

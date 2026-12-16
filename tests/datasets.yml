@@ -234,7 +234,9 @@ datasets:
       skip_dup_check: true
     references:
       dir: snapshots/rna/sc_pe_rev
-    expect: {}
+    expect:
+      # preseq lc_extrap exits with "max count before zero is less than min required count (4)" on this input (too few duplicated fragments for the extrapolation).
+      preseq: upstream_error
     tags: [pe, reverse, ensembl, yeast, transgene, no_gene_records]
 
   - id: sc_se_rev
@@ -319,7 +321,9 @@ datasets:
       skip_dup_check: false
     references:
       dir: snapshots/rna/hs_chr22_edge_cases
-    expect: {}
+    expect:
+      # preseq lc_extrap exits with "max count before zero is less than min required count (4)" on this input (too few duplicated fragments for the extrapolation).
+      preseq: upstream_error
     tags: [pe, reverse, ensembl, grch38, chr_prefix, synthetic, edge_cases]
 
   # ── large: main, releases and on demand only (RUSTQC_DATASET_SETS=large) ────────────────
