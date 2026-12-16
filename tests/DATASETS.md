@@ -258,6 +258,34 @@ banners), so it cannot pass by comparing a build with itself.
 **After each RustQC release:** set `baseline_image` to the new tag (list tags with
 `gh api /orgs/seqeralabs/packages/container/rustqc/versions`) and empty `accepted_differences`.
 
+## Thread count and dupRadar sanity
+
+Two RustQC-only checks run on every dataset of the selected sets, with nothing snapshotted and no
+upstream reference needed.
+
+**`--threads`** (`tests/rna/matrix/threads.nf.test`, tag `threads`): RustQC promises the same output
+at any thread count. `RUSTQC_RNA` runs at `--threads 1` and `--threads 4`
+(`tests/workflows/rustqc_threads.nf`, CPUs set in `tests/rna/matrix/threads.config`) and
+`checks.ThreadsIdentical` asserts that every file of the two output trees is identical, plots and
+bigWigs included. Two things are normalised, both found by diffing runs at 1, 2, 4 and 8 threads on
+every dataset (nothing else differed, not even between two runs at the same count):
+
+- the featureCounts `# Program:` header line, which echoes the command line including `-t <threads>`
+  when more than one thread is used;
+- the Qualimap report's `Analysis date` and footer timestamps.
+
+The check also fails if the two runs did not really use different thread counts (it reads the
+`-t` flag back from the featureCounts header).
+
+**dupRadar sanity** (`tests/rna/matrix/dupradar_sanity.nf.test`, tag `dupradar_sanity`):
+`checks.DupRadarSanity` checks RustQC's `dupMatrix` and `intercept_slope` files from the output
+alone. The rules follow dupRadar's `analyzeDuprates.r` and `duprateExpFit.r`: counts are
+non-negative whole numbers; `dupsPerId = allCounts - filteredCounts`; `dupRate = dupsPerId /
+allCounts` (`NA` at zero counts); `RPK = counts * 1000 / geneLength`; `RPKM` follows from `RPK`
+with one whole-number total of fragments for the run; the intercept and slope are positive and finite (dupRadar returns exp of the
+fitted coefficients). The tolerances are justified in the class comment, from RustQC runs of all
+datasets.
+
 ## Upstream references
 
 A dataset's references are the upstream tools' outputs on it, in `references.dir`, under the
