@@ -1,0 +1,4 @@
+Total records:                                         82655
+hs_ribo_chr19_22_se_fwd.in.bam (Alignments consumed by input gene list):40484
+hs_ribo_chr19_22_se_fwd.ex.bam (Alignments not consumed by input gene list):42171
+hs_ribo_chr19_22_se_fwd.junk.bam (qcfailed, unmapped reads):0

@@ -1,0 +1,4 @@
+Total records:                                         100826
+hs_chrX_pe_unstr.in.bam (Alignments consumed by input gene list):0
+hs_chrX_pe_unstr.ex.bam (Alignments not consumed by input gene list):100826
+hs_chrX_pe_unstr.junk.bam (qcfailed, unmapped reads):  0
