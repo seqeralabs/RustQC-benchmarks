@@ -1,0 +1,9 @@
+# RustQC config for the hs_chr22_edge_cases dataset: PENDING seqeralabs/RustQC#259.
+#
+# At RustQC 52c01d1 `samtools_stats` panics (src/rna/rseqc/accumulators.rs:870, `quals[i]`) on a
+# mapped read without qualities ("*" in the QUAL column), which kills the whole run.
+# Disabled here until #259 is merged; then delete this file, the dataset's
+# `rustqc.rustqc_config` and its `expect: samtools_stats: absent` (tests/datasets.yml).
+rna:
+  samtools_stats:
+    enabled: false
