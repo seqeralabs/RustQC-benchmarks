@@ -1,6 +1,6 @@
 package checks
 
-/** samtools idxstats. Moved from tests/rna/rustqc/idxstats.nf.test (crosscheck as tightened in PR #52). */
+/** samtools idxstats. Moved from tests/rna/rustqc/idxstats.nf.test. */
 class Idxstats extends ToolCheck {
 
     String getName() { 'idxstats' }

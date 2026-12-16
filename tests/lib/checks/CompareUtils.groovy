@@ -165,7 +165,58 @@ class CompareUtils {
         return (from < end) ? lines.subList(from, end) : []
     }
 
+    // ── bigWig / bedGraph helpers ─────────────────────────────────────
+
+    /** Decodes bigWig files when no host `bigWigToBedGraph` is on the PATH. */
+    static final String BIGWIGTOBEDGRAPH_IMAGE =
+        'quay.io/biocontainers/ucsc-bigwigtobedgraph:469--h664eb37_1'
+
+    /**
+     * Decode a bigWig file to bedGraph lines (chrom, start, end, value).
+     *
+     * bigWig bytes differ between writers, so tests compare the decoded intervals.
+     * Uses the host `bigWigToBedGraph` if present, else runs it in BIGWIGTOBEDGRAPH_IMAGE
+     * from the nf-test `then` block (not inside a Nextflow process).
+     */
+    static List<String> bedGraphFromBigWig(java.nio.file.Path bigWig) {
+        def bw = bigWig.toAbsolutePath()
+        assert java.nio.file.Files.exists(bw) : "bigWig not found: ${bw}"
+
+        // Write to stdout so the Docker fallback only needs the input directory mounted
+        List<String> cmd = hasCommand('bigWigToBedGraph')
+            ? ['bigWigToBedGraph', bw, 'stdout']
+            : ['docker', 'run', '--rm', '-v', "${bw.parent}:${bw.parent}:ro",
+               BIGWIGTOBEDGRAPH_IMAGE, 'bigWigToBedGraph', bw, 'stdout']
+
+        def proc = new ProcessBuilder(cmd.collect { it.toString() }).start()
+        def stderr = new StringBuilder()
+        proc.consumeProcessErrorStream(stderr)
+        def lines = proc.inputStream.readLines()
+        proc.waitFor()
+        assert proc.exitValue() == 0 :
+            "Command failed (exit ${proc.exitValue()}): ${cmd.join(' ')}\n${stderr}"
+        return lines
+    }
+
+    /** Exact comparison of two bedGraph interval lists (chrom, start, end, value). */
+    static void bedGraphMatch(List<String> actual, List<String> expected) {
+        tsvMatch(actual, expected, [tolerance: 0.0])
+    }
+
+    /** MD5 of `lines` joined with newlines plus a trailing one, i.e. `md5sum` of the file. */
+    static String md5BedGraphLines(List<String> lines) {
+        def digest = java.security.MessageDigest.getInstance('MD5')
+        byte[] hash = digest.digest((lines.join('\n') + '\n').getBytes('UTF-8'))
+        return hash.collect { String.format('%02x', it) }.join('')
+    }
+
     // ── Internal helpers ──────────────────────────────────────────────
+
+    private static boolean hasCommand(String cmd) {
+        System.getenv('PATH').split(java.io.File.pathSeparator).any { dir ->
+            java.nio.file.Files.isExecutable(java.nio.file.Paths.get(dir, cmd))
+        }
+    }
 
     /**
      * Filter and clean lines: remove blank lines, trim whitespace,

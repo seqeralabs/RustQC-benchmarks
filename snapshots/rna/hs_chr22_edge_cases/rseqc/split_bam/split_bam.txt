@@ -1,0 +1,4 @@
+Total records:                                         180
+hs_chr22_edge_cases.in.bam (Alignments consumed by input gene list):103
+hs_chr22_edge_cases.ex.bam (Alignments not consumed by input gene list):60
+hs_chr22_edge_cases.junk.bam (qcfailed, unmapped reads):17

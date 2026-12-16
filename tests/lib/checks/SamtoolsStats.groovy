@@ -1,6 +1,6 @@
 package checks
 
-/** samtools stats. Moved from tests/rna/rustqc/stats.nf.test (crosscheck as tightened in PR #52). */
+/** samtools stats. Moved from tests/rna/rustqc/stats.nf.test. */
 class SamtoolsStats extends ToolCheck {
 
     String getName() { 'samtools_stats' }

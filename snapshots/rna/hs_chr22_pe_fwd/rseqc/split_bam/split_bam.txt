@@ -1,0 +1,4 @@
+Total records:                                         8828
+hs_chr22_pe_fwd.in.bam (Alignments consumed by input gene list):170
+hs_chr22_pe_fwd.ex.bam (Alignments not consumed by input gene list):8658
+hs_chr22_pe_fwd.junk.bam (qcfailed, unmapped reads):   0

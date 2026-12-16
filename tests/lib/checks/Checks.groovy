@@ -37,6 +37,10 @@ class Checks {
         new ReadDuplication(),
         new JunctionAnnotation(),
         new DupRadar(),
+        new BigWig(),
+        new GeneBodyCoverage(),
+        new ReadGc(),
+        new SplitBam(),
     ].asImmutable()
 
     /**

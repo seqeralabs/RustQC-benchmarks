@@ -1,0 +1,9 @@
+# Program:featureCounts v2.1.1; Command:"featureCounts" "-B" "-C" "-g" "gene_id" "-t" "exon" "-s" "2" "--tmpDir" "/tmp" "-p" "-T" "6" "-a" "genome.gtf" "-s" "2" "-o" "hs_chr22_edge_cases.featureCounts.tsv" "edge_cases.bam" 
+Geneid	Chr	Start	End	Strand	Length	edge_cases.bam
+ENSG00000233995	chr22;chr22;chr22;chr22;chr22	1;682;1018;1396;2440	124;727;1186;1501;2611	+;+;+;+;+	617	8
+ENSG00000239435	chr22;chr22;chr22;chr22;chr22	3337;8785;9051;10481;10481	6047;9261;9261;10576;10681	-;-;-;-;-	3389	29
+ENSG00000198445	chr22	18725	20784	-	2060	14
+ENSG00000287285	chr22;chr22	20869;27394	20949;28084	+;+	772	1
+ENSG00000240122	chr22	23063	23459	-	397	0
+ENSG00000100181	chr22;chr22;chr22	29861;29885;30018	30189;30189;30189	+;+;+	329	0
+ENSG00000283633	chr22;chr22;chr22	29885;29922;30024	30189;30189;30189	+;+;+	305	0

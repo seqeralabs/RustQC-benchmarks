@@ -25,6 +25,8 @@ test-data/dna/
 !test-data/rna/small/test.bam
 !test-data/rna/small/test.bam.bai
 !test-data/rna/small/test.name_sorted.bam
+!test-data/rna/edge_cases/edge_cases.bam
+!test-data/rna/edge_cases/edge_cases.bam.bai
 
 # OS / IDE
 .DS_Store

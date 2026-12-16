@@ -124,8 +124,10 @@ class Datasets {
         return all().findAll { it.cls == cls }
     }
 
+    /** A dataset by id, whatever RUSTQC_DATASET_SETS / RUSTQC_DATASETS select (for fixed-input tests). */
     static Dataset get(String id) {
-        def ds = all().find { it.id == id }
+        all()   // loads the manifest
+        def ds = loaded.find { it.id == id }
         assert ds : "Dataset '${id}' not found in ${MANIFEST}"
         return ds
     }

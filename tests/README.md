@@ -49,8 +49,13 @@ RUSTQC_IMAGE=docker.io/library/rustqc:my-branch nf-test test --tag crosscheck
 tests/
 ├── README.md                  # This file
 ├── nextflow.config            # Shared Nextflow config for tests
+├── DATASETS.md                # Dataset manifest, release regression, CI test sets
+├── datasets.yml               # The dataset manifest
 ├── lib/
-│   └── CompareUtils.groovy    # Shared comparison utilities
+│   ├── CompareUtils.groovy    # Shared comparison utilities (alias of checks.CompareUtils)
+│   ├── ExactCompare.groovy    # Exact comparison helpers
+│   ├── datasets/              # Manifest loader
+│   └── checks/                # One ToolCheck per tool (see DATASETS.md)
 ├── rna/
 │   ├── pipeline.nf.test       # Pipeline smoke tests
 │   ├── rustqc/                # RustQC process tests (regression + crosscheck)
@@ -58,11 +63,14 @@ tests/
 │   │   ├── bam_stat.nf.test.snap
 │   │   ├── dupradar.nf.test
 │   │   ├── ...
-│   │   └── read_distribution.nf.test
-│   └── upstream/              # Upstream tool tests (regression only)
-│       ├── bam_stat.nf.test
-│       ├── bam_stat.nf.test.snap
-│       └── ...
+│   │   └── tin.nf.test
+│   ├── upstream/              # Upstream tool tests (regression only)
+│   │   ├── bam_stat.nf.test
+│   │   ├── bam_stat.nf.test.snap
+│   │   └── ...
+│   ├── matrix/                # Dataset matrix (one test per dataset)
+│   ├── regression/            # Release regression (current vs last release)
+│   └── refgen/                # Upstream reference generation
 ├── default.nf.test            # Full pipeline snapshot test
 snapshots/
 ├── rna/small/
@@ -119,16 +127,18 @@ check that `grep -o -w -e fma -e avx2 /proc/cpuinfo` lists both flags.
 
 Tests are tagged for selective execution:
 
-| Tag                          | Description                                | Tests matched                    |
-| ---------------------------- | ------------------------------------------ | -------------------------------- |
-| `regression`                 | RustQC self-regression tests               | 15 tests                         |
-| `crosscheck`                 | RustQC vs. upstream comparison             | 16 tests                         |
-| `upstream`                   | Upstream tool regression tests             | 17 tests (16 + 1 pipeline smoke) |
-| `rustqc`                     | All RustQC tests (regression + crosscheck) | 31 tests                         |
-| `rna`                        | All RNA-related tests                      | All except `default.nf.test`     |
-| `small`                      | Tests using the small dataset              | All except `default.nf.test`     |
-| `bam_stat`, `dupradar`, etc. | Tests for a specific tool                  | 3 tests (`featurecounts`: 5)     |
-| `pipeline`                   | Pipeline smoke and snapshot tests          | 4 tests                          |
+| Tag                                          | Description                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| `regression`                                 | RustQC snapshot tests (`tests/rna/rustqc/`)                               |
+| `crosscheck`                                 | RustQC vs. upstream comparison (`tests/rna/rustqc/`)                      |
+| `upstream`                                   | Upstream tool regression tests, plus one pipeline smoke test              |
+| `rustqc`                                     | All RustQC tests (regression, crosscheck, matrix, release regression)     |
+| `matrix`, `release_regression`, `refgen`     | Dataset-driven tests, see [DATASETS.md](DATASETS.md)                      |
+| `ds_<id>`, `small`, `large`, `pe`, `se`, ... | Dataset id, set and axis tags of the dataset-driven tests                 |
+| `rna`                                        | All RNA-related tests                                                     |
+| `bam_stat`, `dupradar`, etc.                 | Tests for a specific tool                                                 |
+| `split_bam`, `featurecounts_mo`              | The extra-flag tests ([below](#split_bam-and-featurecounts--m---o-tests)) |
+| `pipeline`                                   | Pipeline smoke and snapshot tests                                         |
 
 Tags can be combined: `nf-test test --tag regression --tag bam_stat` runs only the bam_stat regression test.
 
@@ -301,9 +311,7 @@ test's `params` block) to the `RUSTQC_RNA` `ext.args` from `conf/modules.config`
 BED is staged next to the index in the input tuple's `bai` slot, so `--split-bam-bed` can name it
 by file name.
 
-split_bam and featureCounts `-M` / `-O` come from RustQC PR #191. Until it is merged and
-`ghcr.io/seqeralabs/rustqc:dev` is rebuilt, the RustQC tests for them fail on the default image.
-Run them against an image built from the PR with:
+To run them against another RustQC image, set `RUSTQC_IMAGE` (see [Quick Start](#quick-start)):
 
 ```bash
 RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag split_bam
@@ -312,6 +320,32 @@ RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag featurecounts_mo
 
 The upstream references and how they were made are described in
 `snapshots/rna/small/rseqc/split_bam/README.md` and `snapshots/rna/small/featurecounts_mo/README.md`.
+
+## bigWig coverage-track tests
+
+`tests/rna/rustqc/bigwig.nf.test` (tag `bigwig`, 2 tests) checks the three bigWig tracks that
+`rustqc rna` writes for a stranded library: `bigwig/{sample}.bigWig`, `{sample}.forward.bigWig` and
+`{sample}.reverse.bigWig`, the files nf-core/rnaseq makes with `bedtools genomecov`, `bedClip` and
+`bedGraphToBigWig`.
+
+| Tool       | Regression method                  | Crosscheck method                   | Crosscheck tolerance / notes                                                   |
+| ---------- | ---------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| **bigwig** | `snapshot({lines, md5})` per track | `bedGraphMatch` (decoded intervals) | Exact: decoded intervals equal `bedtools genomecov` v2.31.1 + `bedClip` output |
+
+bigWig bytes differ between writers, so the tests decode each track to bedGraph with
+`bigWigToBedGraph` (the host binary if it is on the `PATH`, else the
+`quay.io/biocontainers/ucsc-bigwigtobedgraph` image through `docker run`) and compare the intervals.
+The decode runs in the nf-test `then` block, not in a Nextflow process. The references are in
+`snapshots/rna/small/bigwig/`.
+
+To run them against another RustQC build, point them at its image:
+
+```bash
+RUSTQC_IMAGE=<registry>/rustqc:<tag> nf-test test --tag bigwig
+```
+
+For a local image, give the full name (for example `docker.io/library/rustqc:local`), because
+`nextflow.config` sets `docker.registry = 'quay.io'` for image names that have no registry.
 
 ## CI / GitHub Actions
 
@@ -325,12 +359,13 @@ All tests run across a matrix of profiles (docker, conda, singularity) and Nextf
 
 From the GitHub Actions tab, you can trigger a manual run with a specific test mode:
 
-| Mode              | What runs               | Use case                                    |
-| ----------------- | ----------------------- | ------------------------------------------- |
-| **all** (default) | Every test              | Full validation                             |
-| **regression**    | Only `--tag regression` | Quick check that RustQC hasn't regressed    |
-| **crosscheck**    | Only `--tag crosscheck` | Validate RustQC matches upstream tools      |
-| **upstream**      | Only `--tag upstream`   | Re-run upstream tools to check their output |
+| Mode                                                      | What runs                         | Use case                                    |
+| --------------------------------------------------------- | --------------------------------- | ------------------------------------------- |
+| **all** (default)                                         | Every test                        | Full validation                             |
+| **regression**                                            | Only `--tag regression`           | Quick check that RustQC hasn't regressed    |
+| **crosscheck**                                            | Only `--tag crosscheck`           | Validate RustQC matches upstream tools      |
+| **upstream**                                              | Only `--tag upstream`             | Re-run upstream tools to check their output |
+| **matrix**, **release_regression**, **large**, **refgen** | See [DATASETS.md](DATASETS.md#ci) | Dataset-driven tests                        |
 
 ### Understanding CI failures
 
@@ -350,7 +385,7 @@ From the GitHub Actions tab, you can trigger a manual run with a specific test m
 
 ## Shared Utilities
 
-### CompareUtils (`tests/lib/CompareUtils.groovy`)
+### CompareUtils (`tests/lib/CompareUtils.groovy`, implemented in `tests/lib/checks/CompareUtils.groovy`)
 
 Automatically loaded by nf-test via the `libDir` config. Provides:
 
@@ -376,6 +411,15 @@ Automatically loaded by nf-test via the `libDir` config. Provides:
 - **`CompareUtils.extractLines(file, from, to)`**
   Extract a range of lines from a file.
 
+- **`CompareUtils.bedGraphFromBigWig(file)`**
+  Decode a bigWig file to bedGraph lines with `bigWigToBedGraph` (host binary, else Docker).
+
+- **`CompareUtils.bedGraphMatch(actualLines, expectedLines)`**
+  Exact `tsvMatch` of two bedGraph interval lists.
+
+- **`CompareUtils.md5BedGraphLines(lines)`**
+  MD5 of the lines as a newline-terminated file (equals `md5sum` of that file).
+
 ### ExactCompare (`tests/lib/ExactCompare.groovy`)
 
 - **`ExactCompare.exactMatch(actualLines, expectedLines, skipPrefixes=[])`**
@@ -390,7 +434,7 @@ Automatically loaded by nf-test via the `libDir` config. Provides:
 
 Configured in `nf-test.config`:
 
-- **[nft-utils](https://nf-co.re/nft-utils)** (`0.0.9`) — nf-core test utilities for sanitizing output, listing files, etc.
+- **[nft-utils](https://nf-co.re/nft-utils)** (`1.2.1`) — nf-core test utilities for sanitizing output, listing files, etc.
 - **[nft-csv](https://github.com/lukfor/nft-csv)** (`0.1.0`) — CSV/TSV parsing and comparison with `assertTableEquals(actual, expected, precision)`. Available for future use where column-aware comparison is needed.
 
 ## Adding Tests for New Tools

@@ -1,0 +1,25 @@
+{
+    "--benchmark smoke: table, CSV and JSON have the docs' shape": {
+        "content": [
+            {
+                "DUPRADAR": {
+                    "bioconductor-dupradar": "1.38.0"
+                },
+                "GTF2BED": {
+                    "perl": "5.26.2"
+                },
+                "RUSTQC_RNA": {
+                    "rustqc": "0.2.1"
+                },
+                "Workflow": {
+                    "seqeralabs/rustqc-benchmarks": "v1.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-15T15:05:25.579951365",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}

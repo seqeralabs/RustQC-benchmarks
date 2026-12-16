@@ -1,0 +1,2 @@
+hs_chr22_edge_cases - dupRadar Int (duprate at low read counts): 5.82621463930817e-11 
+hs_chr22_edge_cases - dupRadar Sl (progression of the duplication rate): 0.999999999999985

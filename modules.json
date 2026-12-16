@@ -5,6 +5,11 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
+                    "bedtools/genomecov": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": ["modules"]
+                    },
                     "dupradar": {
                         "branch": "master",
                         "git_sha": "422155b5978d8ad62b04784aed60846bcc018251",
@@ -120,6 +125,16 @@
                     "subread/featurecounts": {
                         "branch": "master",
                         "git_sha": "f72135da1c6152ac6826c8048259eda4bde5b538",
+                        "installed_by": ["modules"]
+                    },
+                    "ucsc/bedclip": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": ["modules"]
+                    },
+                    "ucsc/bedgraphtobigwig": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     }
                 }
