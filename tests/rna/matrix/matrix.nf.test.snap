@@ -184,10 +184,52 @@
                     "hs_chrX_pe_unstr.in.bam (Alignments consumed by input gene list):0",
                     "hs_chrX_pe_unstr.ex.bam (Alignments not consumed by input gene list):100826",
                     "hs_chrX_pe_unstr.junk.bam (qcfailed, unmapped reads):  0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "271db873087e079d2d8b71c7a8685ec6",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "0ae8701e1f014f04adeacd3518f6de80",
+                        "rows": 6002
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "1ab6de213e41b7a5114543b9b83bf9cf",
+                        "rows": 48588
+                    },
+                    "freq": {
+                        "md5": "690c959dc74e5be9e6eed087dac99569",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "30feef08c21fc2ce4705d835688455eb",
+                        "rows": 57
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "e4f515df146c7a0b7bb4983405897783",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "4edeeb62896f34a0035fbbe873ffa64f",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "12cc4de49f832e2c8ecf10d2cbc15e0f",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "ea0a9c0a512bca4d8629163b5877f8a1",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T12:11:32.765008434",
+        "timestamp": "2026-12-16T13:40:49.532407058",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -385,10 +427,52 @@
                     "sc_pe_rev.in.bam (Alignments consumed by input gene list):1634",
                     "sc_pe_rev.ex.bam (Alignments not consumed by input gene list):238",
                     "sc_pe_rev.junk.bam (qcfailed, unmapped reads):         0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "2fd0da24fde07fc20cd98aaced58722d",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "2fbbc5126df3f5c99b7ce3fb783a2403",
+                        "rows": 126
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "83382495fd21a22e781f7d7c711fc531",
+                        "rows": 882
+                    },
+                    "freq": {
+                        "md5": "bf7b817165c5d390b54aa0397dad0f44",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "835f001d348ff4dccdfdd1149ba98e94",
+                        "rows": 49
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "ef1e57886167ca425494ffbf5b28e129",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "2ed436c79f1a6366f871741ea63a088a",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "ef1e57886167ca425494ffbf5b28e129",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "deefbb79ddd19e5d05f4f757ed2f2f13",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:47:45.213369509",
+        "timestamp": "2026-12-16T13:40:19.651489888",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -586,10 +670,52 @@
                     "hs_chr22_edge_cases.in.bam (Alignments consumed by input gene list):103",
                     "hs_chr22_edge_cases.ex.bam (Alignments not consumed by input gene list):60",
                     "hs_chr22_edge_cases.junk.bam (qcfailed, unmapped reads):17"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "b97853b8bedb3ded09f81fe548812b9c",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "ec59a7e13a91c354bbbb6f673a33ff5c",
+                        "rows": 13
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "7a61af543a16992e1b226ee0b2fcfd27",
+                        "rows": 69
+                    },
+                    "freq": {
+                        "md5": "4692762aaab1ba9a4afb3d6190ca0d33",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "f7f8e932631a4d0339ffebfa17b154bc",
+                        "rows": 47
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "cc6a44a7994e9718f5d326f216139920",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "f79745f05d510d2ad0be4a6cb3d4faf1",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "cc6a44a7994e9718f5d326f216139920",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "331322d4f8c3fe7d524a864f879a0732",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T12:53:40.479121337",
+        "timestamp": "2026-12-16T13:40:41.890232922",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -810,10 +936,52 @@
                     "test.in.bam (Alignments consumed by input gene list):  0",
                     "test.ex.bam (Alignments not consumed by input gene list):52839",
                     "test.junk.bam (qcfailed, unmapped reads):              0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "20e9dd58635b1104c8b1dcb1c643a752",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "cce2a6a067bbe65305f04717b0b5d546",
+                        "rows": 8444
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "6c47f8aee62aeb850d945b873117226c",
+                        "rows": 20861
+                    },
+                    "freq": {
+                        "md5": "704607843132a794cdb24920935b3d76",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "a00fdd54c7aaf57e46f61b4f04c67851",
+                        "rows": 56
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "f0aff7ff83fae89245ad3add6a08f52c",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "46ad3e674b2a911743481242d4b01527",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "9759e1a5fdcb5b16ef7ee3566bc8cf93",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "4cdc837f45f25dd914c7b3930147b5c6",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:47:17.823333334",
+        "timestamp": "2026-12-16T13:39:59.567765806",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1010,10 +1178,52 @@
                     "hs_chr22_pe_fwd.in.bam (Alignments consumed by input gene list):170",
                     "hs_chr22_pe_fwd.ex.bam (Alignments not consumed by input gene list):8658",
                     "hs_chr22_pe_fwd.junk.bam (qcfailed, unmapped reads):   0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "b476db151d41dd68285994c193367e76",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "f8aea8c16ea7ba71aa6a90b1899d3b82",
+                        "rows": 13
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "bec286068d28a6087519b45c7c4abe3c",
+                        "rows": 2884
+                    },
+                    "freq": {
+                        "md5": "0616c9f150dfefd15e02c4ddfe5bbf08",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "c293d35ef04d09dbb94f4389d5cb0fb0",
+                        "rows": 56
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "c1934c5735945cc79081935f3dae2d22",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "a340e95e9aa3ed09fc7adbf658e6ba7c",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "c1934c5735945cc79081935f3dae2d22",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "9d52ca2b2256d81f536a617fa479c0b7",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:47:27.172405516",
+        "timestamp": "2026-12-16T13:40:06.442057062",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1403,10 +1613,52 @@
                     "hs_ribo_chr19_22_se_fwd.in.bam (Alignments consumed by input gene list):40484",
                     "hs_ribo_chr19_22_se_fwd.ex.bam (Alignments not consumed by input gene list):42171",
                     "hs_ribo_chr19_22_se_fwd.junk.bam (qcfailed, unmapped reads):0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "59991dc8125c3af89fc5d4997837bf89",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "f1f33b989de823bf3107db3510fbfdcf",
+                        "rows": 15094
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "d41d8cd98f00b204e9800998ecf8427e",
+                        "rows": 0
+                    },
+                    "freq": {
+                        "md5": "34177c345d7ac7dc207bb6262bf9aaa2",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "a52775d7bfb83ecc115291cad4ef5941",
+                        "rows": 55
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "145d348cdbf56d450eb12afdfc082673",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "e4cf75bf4e7634209b6b29ef4a520887",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "044540ae387813f81d3b2987fc1f83b0",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "832240ee55a58009db18711a464043b8",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:48:06.626657359",
+        "timestamp": "2026-12-16T13:40:35.258770172",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1603,10 +1855,52 @@
                     "hs_ribo_chr20_se_fwd.in.bam (Alignments consumed by input gene list):1492",
                     "hs_ribo_chr20_se_fwd.ex.bam (Alignments not consumed by input gene list):600189",
                     "hs_ribo_chr20_se_fwd.junk.bam (qcfailed, unmapped reads):0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "c37587a3064fb5f2613b25d469c9c7c3",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "3f1924ad65fe58c51b38539f6556dedb",
+                        "rows": 6049
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "d41d8cd98f00b204e9800998ecf8427e",
+                        "rows": 0
+                    },
+                    "freq": {
+                        "md5": "34177c345d7ac7dc207bb6262bf9aaa2",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "9de7d5cf89102eeb3d0934d397346ff1",
+                        "rows": 55
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "ed40ab3956205a8ca42cfbf232af69a6",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "1281118796ddd7e4605a2bd7779fb485",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "d25f8b12eae9134b281a210f1618b797",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "b47f9eb872c9cb7648fd18738085ccc4",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T12:11:47.750834044",
+        "timestamp": "2026-12-16T13:40:58.084657094",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1804,10 +2098,52 @@
                     "sc_se_rev.in.bam (Alignments consumed by input gene list):1732",
                     "sc_se_rev.ex.bam (Alignments not consumed by input gene list):254",
                     "sc_se_rev.junk.bam (qcfailed, unmapped reads):         0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "03ad7c46c73859aa1c37daabc6f3352e",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "b1f08a00725259ba8be15c19a5be1ce1",
+                        "rows": 126
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "d41d8cd98f00b204e9800998ecf8427e",
+                        "rows": 0
+                    },
+                    "freq": {
+                        "md5": "34177c345d7ac7dc207bb6262bf9aaa2",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "6f8936064ee9113f0adab98d98ed0741",
+                        "rows": 49
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "6d8bd0e5a0514a2f09eff788e773389a",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "d2cb6a18d5fe6b842f0e5f93208e1818",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "6d8bd0e5a0514a2f09eff788e773389a",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "9d5a00672ab8d4a71e471666e3550fd1",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:47:54.486767303",
+        "timestamp": "2026-12-16T13:40:26.429707718",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1998,10 +2334,52 @@
                     "hs_chrXsub_pe_unstr.in.bam (Alignments consumed by input gene list):8110",
                     "hs_chrXsub_pe_unstr.ex.bam (Alignments not consumed by input gene list):10",
                     "hs_chrXsub_pe_unstr.junk.bam (qcfailed, unmapped reads):0"
-                ]
+                ],
+                "tin": {
+                    "txt": {
+                        "md5": "8d3692ef39421496b5d69a0b06bc6e2f",
+                        "rows": 2
+                    },
+                    "xls": {
+                        "md5": "01b261331a2c996d2ff09ec7c655374d",
+                        "rows": 410
+                    }
+                },
+                "inner_distance": {
+                    "distance": {
+                        "md5": "e5de1884e232846d81d72a0bba05e181",
+                        "rows": 3950
+                    },
+                    "freq": {
+                        "md5": "2c7f273f0f51deaf80826fe131a093d1",
+                        "rows": 100
+                    }
+                },
+                "qualimap": {
+                    "rnaseq_qc_results.txt": {
+                        "md5": "f6be0ee4cc758bbcdd1b9e1e0a02cb82",
+                        "rows": 57
+                    },
+                    "coverage_profile_along_genes_(total).txt": {
+                        "md5": "fcec66741cc6b521e6c393948901d5f1",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(high).txt": {
+                        "md5": "5e6d56688058e2d6d24cd04cf02a6717",
+                        "rows": 100
+                    },
+                    "coverage_profile_along_genes_(low).txt": {
+                        "md5": "fcec66741cc6b521e6c393948901d5f1",
+                        "rows": 100
+                    }
+                },
+                "preseq": {
+                    "md5": "9b69961c912c175a89fe4dfc609d3ea8",
+                    "rows": 10001
+                }
             }
         ],
-        "timestamp": "2026-12-16T11:47:35.993143527",
+        "timestamp": "2026-12-16T13:40:12.860669197",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
