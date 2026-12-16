@@ -48,18 +48,13 @@ class Checks {
     ].asImmutable()
 
     /**
-     * The slow tools, checked only on the `fullsize` dataset set: the small and large datasets
-     * check them in tests/rna/rustqc/<tool>.nf.test against committed snapshots (so no
-     * `references.dir` of theirs has these upstream outputs), while the full-size run runs every
-     * upstream tool on its own BAM and compares all of them. Same comparisons, same tolerances as
-     * those tests.
+     * Checked only on the `fullsize` dataset set: the small and large datasets check
+     * junction_saturation in tests/rna/rustqc/junction_saturation.nf.test against committed
+     * snapshots, while the full-size run runs every upstream tool on its own BAM. The other tools
+     * the full-size run compares are in TOOLS.
      */
     static final List<ToolCheck> FULL_SIZE_TOOLS = [
-        new Tin(),
-        new InnerDistance(),
         new JunctionSaturation(),
-        new Qualimap(),
-        new Preseq(),
     ].asImmutable()
 
     /** The checks that apply to a dataset: TOOLS, plus FULL_SIZE_TOOLS for the `fullsize` set. */
