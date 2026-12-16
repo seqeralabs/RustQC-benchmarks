@@ -129,6 +129,12 @@
                     "default": false,
                     "description": "Run the upstream reference tools (dupRadar, featureCounts, preseq, RSeQC, samtools)."
                 },
+                "genebody_shards": {
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "description": "Run the upstream RSeQC geneBody_coverage.py on this many shards of the BED, in parallel, and merge them into the output of one unsharded run (subworkflows/local/genebody_sharded). The full-size profile uses 8."
+                },
                 "tin_shards": {
                     "type": "integer",
                     "default": 1,

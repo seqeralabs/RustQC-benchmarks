@@ -8,6 +8,7 @@ process FULLSIZE_COMPARE {
     input:
     tuple val(meta), path(rustqc)
     path upstream, stageAs: 'upstream/*'
+    path decoded, stageAs: 'bigwig_decoded'   // RustQC's bigWig tracks as bedGraph (BIGWIG_TO_BEDGRAPH): this image has no UCSC tools
     path tests
     val dataset
     path versions      // pipeline_info/tool_versions.txt: process, tool, version of every task
@@ -23,6 +24,8 @@ process FULLSIZE_COMPARE {
     script:
     """
     export RUSTQC_DATASET_SETS=fullsize
+    export JAVA_OPTS='-Xmx12g'   // the decoded bigWig tracks are millions of lines
+    export RUSTQC_BIGWIG_BEDGRAPH_DIR=\$PWD/bigwig_decoded
     groovy -cp tests/lib tests/lib/checks/FullsizeCompare.groovy \\
         ${dataset} ${rustqc} upstream report ${versions} '${rustqc_image}'
     """

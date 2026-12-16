@@ -12,7 +12,6 @@ include { GTF2BED                } from '../modules/local/gtf2bed'
 include { RUSTQC_RNA             } from '../modules/local/rustqc_rna'
 include { BAM_CHROM_SIZES        } from '../modules/local/chrom_sizes'
 include { GTF_REPRESENTATIVE_BED } from '../modules/local/gtf_representative_bed'
-include { RSEQC_GENEBODYCOVERAGE } from '../modules/local/rseqc_genebodycoverage'
 include { RSEQC_READGC           } from '../modules/local/rseqc_readgc'
 include { SPLIT_BAM_REGIONS      } from '../modules/local/split_bam_regions'
 
@@ -21,6 +20,7 @@ include { MULTIQC                                  } from '../modules/nf-core/mu
 
 // Local subworkflows
 include { TIN_SHARDED            } from '../subworkflows/local/tin_sharded/main'
+include { GENEBODY_SHARDED       } from '../subworkflows/local/genebody_sharded/main'
 
 // nf-core modules: upstream reference tools
 include { GUNZIP as GUNZIP_GTF                    } from '../modules/nf-core/gunzip/main'
@@ -217,7 +217,8 @@ workflow RUSTQC_BENCHMARKS {
         // geneBody_coverage.py profiles every BED12 entry; give it the transcripts RustQC profiles
         // (one representative transcript per gene), see bin/gtf_representative_bed.py
         GTF_REPRESENTATIVE_BED(ch_plain_gtf.map{ _meta, f -> f })
-        RSEQC_GENEBODYCOVERAGE(ch_bam_bai, GTF_REPRESENTATIVE_BED.out.bed)
+        // single-threaded and slow at full size: run on --genebody_shards shards of the BED (as TIN)
+        GENEBODY_SHARDED(ch_bam_bai, GTF_REPRESENTATIVE_BED.out.bed, params.genebody_shards)
         RSEQC_READGC(ch_bam_bai)
 
         // split_bam: classify the alignments against the region BED that RustQC got
@@ -227,7 +228,7 @@ workflow RUSTQC_BENCHMARKS {
 
         // the versions of the RSeQC scripts above, as for the other tools
         ch_version_tuples = ch_version_tuples
-            .mix(RSEQC_GENEBODYCOVERAGE.out.versions_rseqc)
+            .mix(GENEBODY_SHARDED.out.versions)
             .mix(RSEQC_READGC.out.versions_rseqc)
         if (params.run_split_bam) {
             ch_version_tuples = ch_version_tuples.mix(RSEQC_SPLITBAM.out.versions_rseqc)
@@ -327,7 +328,7 @@ workflow RUSTQC_BENCHMARKS {
             .mix(RSEQC_JUNCTIONSATURATION.out.rscript)
             .mix(PRESEQ_LCEXTRAP.out.lc_extrap)
             .mix(QUALIMAP_RNASEQ.out.results)   // a directory, named after the sample
-            .mix(RSEQC_GENEBODYCOVERAGE.out.txt)
+            .mix(GENEBODY_SHARDED.out.txt)
             .mix(RSEQC_READGC.out.xls)
             .mix(UCSC_BEDCLIP_COMBINED.out.bedgraph)
             .mix(UCSC_BEDCLIP_FORWARD.out.bedgraph)

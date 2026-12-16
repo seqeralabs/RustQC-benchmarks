@@ -171,8 +171,12 @@ library compares RustQC with them on every dataset:
 | `split_bam`          | nf-core `rseqc/splitbam` (patched to keep stdout)                                                                                                                                                                         | Identical counts file, on the region BED the pipeline makes (`SPLIT_BAM_REGIONS`): the transcripts of rRNA genes of the GTF, or every transcript if it has none. RustQC and `split_bam.py` get the same BED; it is also a reference file (`rseqc/split_bam/split_bam_regions.bed`) that the matrix test stages for RustQC |
 
 bigWig runs unscaled (`-scale` 1), as RustQC's default; nf-core/rnaseq scales by the library size.
-The strand tracks are made for unstranded libraries too (genome strands). The full-size run skips
-geneBody_coverage.py (hours at that size), so that dataset has `expect: {gene_body_coverage: regression}`.
+The strand tracks are made for unstranded libraries too (genome strands). geneBody_coverage.py is single-threaded
+and walks the BED one transcript at a time, so the pipeline runs it on `--genebody_shards` shards of the BED
+(8 at full size) and merges them (`subworkflows/local/genebody_sharded`, `bin/genebody_shards.py`): the
+coverage per percentile is a sum over transcripts, so the shards' rows add up exactly, and the merge
+reproduces the type of each sum (`123` or `123.0`) and the `.r` script; `tests/rna/upstream/genebody_sharded.nf.test`
+checks the sharded files byte for byte against an unsharded run.
 
 ## Edge-case dataset
 
@@ -372,6 +376,9 @@ FASTQ + Ensembl 111 GRCh38 + GTF
   -> PICARD_MARKDUPLICATES -> SAMTOOLS_INDEX; RSEQC_INFEREXPERIMENT -> strandedness
      (subworkflows/local/align_markdup; the nf-core/rnaseq 3.28.0 arguments, conf/fullsize.config)
 BAM -> RUSTQC_RNA and the upstream tools (workflows/rustqc-benchmarks.nf, --run_upstream)
+    -> BIGWIG_TO_BEDGRAPH: RustQC's bigWig tracks decoded to bedGraph (UCSC bigWigToBedGraph, the
+       groovy image of FULLSIZE_COMPARE has no UCSC tools; checks.CompareUtils reads them from
+       RUSTQC_BIGWIG_BEDGRAPH_DIR instead of decoding)
     -> FULLSIZE_COMPARE: the checks library of the nf-test suites (tests/lib/checks) on RustQC's
        output against the upstream outputs of the same run, as a report
     -> FULLSIZE_VERDICT: fails the run if the report is not PASS
@@ -383,7 +390,7 @@ Results, under `--outdir`: `report/comparison.md` and `comparison.json` (PASS/FA
 when the comparison fails; the workflow's job summary links to the run and the report.
 Every upstream tool runs and is compared, the slow ones too (TIN, Qualimap, inner distance,
 junction saturation, preseq: `Checks.FULL_SIZE_TOOLS`, the same comparisons as their
-`tests/rna/rustqc/*.nf.test` crosschecks; MultiQC runs but is not compared). infer_experiment samples
+`tests/rna/rustqc/*.nf.test` crosschecks; MultiQC runs but is not compared). geneBody_coverage runs on 8 shards like TIN, and bigWig is compared too. infer_experiment samples
 all reads in both RustQC (its default) and RSeQC (`-s 2000000000`): capped at 200,000 on one side only,
 the fractions differ in the third digit.
 

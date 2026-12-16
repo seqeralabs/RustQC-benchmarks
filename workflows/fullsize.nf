@@ -27,6 +27,7 @@
 include { ALIGN_MARKDUP; inferStrandedness } from '../subworkflows/local/align_markdup/main'
 include { RUSTQC_BENCHMARKS                } from './rustqc-benchmarks'
 include { FULLSIZE_COMPARE; FULLSIZE_VERDICT } from '../modules/local/fullsize_compare/main'
+include { BIGWIG_TO_BEDGRAPH               } from '../modules/local/bigwig_to_bedgraph/main'
 
 workflow FULLSIZE {
 
@@ -98,9 +99,13 @@ workflow FULLSIZE {
     //
     // RustQC against the upstream tools
     //
+    // RustQC's bigWig tracks decoded to bedGraph: FULLSIZE_COMPARE's image has no UCSC tools
+    BIGWIG_TO_BEDGRAPH(RUSTQC_BENCHMARKS.out.rustqc_results)
+
     FULLSIZE_COMPARE(
         RUSTQC_BENCHMARKS.out.rustqc_results,
         RUSTQC_BENCHMARKS.out.upstream_refs.collect(),
+        BIGWIG_TO_BEDGRAPH.out.decoded.map { _meta, dir -> dir },
         file("${projectDir}/tests", type: 'dir'),
         params.dataset,
         RUSTQC_BENCHMARKS.out.tool_versions,
