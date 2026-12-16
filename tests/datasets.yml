@@ -115,10 +115,6 @@ release_regression:
     - path: samtools/{sample}.flagstat
       datasets: [hs_chr22_edge_cases]
       reason: "the 6 QC-fail records move to the QC-failed column, and its percentages are printed (RustQC #198)"
-    # RustQC #266 (preseq QD zero-denominator fix; :dev 0bde136 vs v0.2.1)
-    - path: preseq/{sample}.lc_extrap.txt
-      datasets: [hs_chr22_pe_fwd, sc_se_rev, hs_ribo_chr20_se_fwd]
-      reason: "lc_extrap.txt values change with the preseq QD zero-denominator fix, e.g. hs_chr22_pe_fwd UPPER_0.95CI 7124.7 to 7015.0 at 1e6 reads (RustQC #266)"
     # RustQC #258 (read_duplication ignores `=`/`X` CIGAR operations in the position key, as RSeQC does)
     - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
       datasets: [hs_chr22_edge_cases]
