@@ -200,14 +200,11 @@ flagstat of the SAM (`snapshots/rna/edge_cases_pos0/pos0.flagstat`).
 The matrix test crosschecks every converted tool on the BAM against the upstream tools. Where
 RustQC differs until a pending RustQC pull request is merged and the `:dev` image rebuilt, the
 tool is marked `expect: {<tool>: regression}` in `tests/datasets.yml` with the PR number in a
-comment; the sam_pos0 test has a `pending` flag in the same way. Deleting the line (or setting
-`pending = false`) compares with upstream again. Pending today:
-
-| Check                                | Dataset / test        | Pending RustQC change                                                                                  | Mechanism                                                     |
-| ------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `samtools_stats`                     | `hs_chr22_edge_cases` | [#259](https://github.com/seqeralabs/RustQC/pull/259): panics on a mapped read without qualities (`*`) | `rustqc_config` disables it, `expect: samtools_stats: absent` |
-| `read_duplication` (pos)             | `hs_chr22_edge_cases` | [#258](https://github.com/seqeralabs/RustQC/pull/258): `=`/`X` CIGARs (probable cause, not isolated)   | `expect: read_duplication: regression`                        |
-| flagstat with a mapped read at POS 0 | `sam_pos0.nf.test`    | [#262](https://github.com/seqeralabs/RustQC/pull/262): POS 0                                           | `def pending = true` in the test                              |
+comment; the sam_pos0 test has a `pending` flag in the same way. Nothing is pending today:
+RustQC [#259](https://github.com/seqeralabs/RustQC/pull/259) (samtools stats on reads without
+qualities), [#258](https://github.com/seqeralabs/RustQC/pull/258) (read_duplication with `=`/`X`
+CIGARs) and [#262](https://github.com/seqeralabs/RustQC/pull/262) (a mapped SAM read at POS 0)
+are in `:dev`.
 
 Qualimap with supplementary reads (RustQC [#249](https://github.com/seqeralabs/RustQC/pull/249)) is not
 compared yet: the harness has no Qualimap check.

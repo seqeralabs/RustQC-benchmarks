@@ -84,42 +84,42 @@ release_regression:
     - path: qualimap/qualimapReport.html
       reason: Qualimap 2.3 number formatting, read selection and 5'-3' bias (RustQC #204)
     - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
-      datasets: [hs_chr22_pe_fwd]
+      datasets: [hs_chr22_pe_fwd, hs_chr22_edge_cases]
       reason: Qualimap 2.3 number formatting in the coverage profiles (RustQC #204)
-    # hs_chr22_edge_cases (tests/DATASETS.md#edge-case-dataset): the :dev image counts the edge-case
-    # records (supplementary with SA tags, secondary, QC-fail, `=`/`X` CIGARs, reads without
-    # qualities) differently from v0.2.1, in the files below; no clean dataset shows these changes.
-    # Not attributed to single RustQC PRs yet: replace the reason when they are.
-    - path: dupradar/{sample}_dupMatrix.txt
-      datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: dupradar/{sample}_intercept_slope.txt
-      datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: featurecounts/{sample}.biotype_counts_mqc.tsv
-      datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: featurecounts/{sample}.biotype_counts.tsv
-      datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: featurecounts/{sample}.featureCounts.biotype.tsv.summary
-      datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+    # hs_chr22_edge_cases (tests/DATASETS.md#edge-case-dataset): records that no clean dataset has
+    # (supplementary with SA tags, QC-fail, `=`/`X` CIGARs). Each file below differs from v0.2.1
+    # because of the RustQC change named in its reason (checked against :dev c0ad3cc).
+    # RustQC #206 (featureCounts and dupRadar count supplementary 0x800 and QC-fail 0x200 records, as
+    # Subread does): on this BAM +10 records, the 4 supplementary and the 6 QC-fail ones.
     - path: featurecounts/{sample}.featureCounts.tsv.summary
       datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: qualimap/raw_data_qualimapReport/coverage_profile_along_genes_*.txt
+      reason: Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)
+    - path: featurecounts/{sample}.featureCounts.biotype.tsv.summary
       datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: rseqc/read_duplication/{sample}.DupRate_plot.r
+      reason: Assigned 49 to 52 and Unassigned_NoFeatures 88 to 95, as supplementary and QC-fail records are counted (RustQC #206)
+    - path: featurecounts/{sample}.biotype_counts.tsv
       datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
-    - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
+      reason: transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)
+    - path: featurecounts/{sample}.biotype_counts_mqc.tsv
       datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+      reason: transcribed_unprocessed_pseudogene 26 to 29, the 3 supplementary records of proper pairs are counted (RustQC #206)
+    - path: dupradar/{sample}_dupMatrix.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: ENSG00000239435 counts +3 (13 to 16 filtered, 17 to 20 multi), as supplementary records are counted (RustQC #206)
+    - path: dupradar/{sample}_intercept_slope.txt
+      datasets: [hs_chr22_edge_cases]
+      reason: the dupRadar fit is made on the dupMatrix counts that changed with RustQC #206
+    # RustQC #198 (flagstat fills the QC-failed column; it was always 0)
     - path: samtools/{sample}.flagstat
       datasets: [hs_chr22_edge_cases]
-      reason: edge-case records are counted differently since v0.2.1 (supplementary/SA, `=`/`X`, no-quality reads; not yet attributed to a RustQC PR)
+      reason: the 6 QC-fail records move to the QC-failed column, and its percentages are printed (RustQC #198)
+    # RustQC #258 (read_duplication ignores `=`/`X` CIGAR operations in the position key, as RSeQC does)
+    - path: rseqc/read_duplication/{sample}.pos.DupRate.xls
+      datasets: [hs_chr22_edge_cases]
+      reason: reads with `=`/`X` CIGARs group differently (occurrence 1 110 to 112, 4 2 to 3, 5 and 7 to 6), as RSeQC (RustQC #258)
+    - path: rseqc/read_duplication/{sample}.DupRate_plot.r
+      datasets: [hs_chr22_edge_cases]
+      reason: the pos_occ/pos_uniqRead vectors follow pos.DupRate.xls (RustQC #258)
 
 datasets:
   - id: hs_chr6_pe_rev
@@ -313,19 +313,9 @@ datasets:
     rustqc:
       # Has duplicate-flagged records, so the duplicate gate runs and must pass.
       skip_dup_check: false
-      # PENDING RustQC#259: samtools_stats panics on the reads without qualities; the config
-      # disables it (see the file), with `expect: samtools_stats: absent` below.
-      rustqc_config: tests/rna/edge_cases/pending_rustqc_259.yaml
     references:
       dir: snapshots/rna/hs_chr22_edge_cases
-    # Checks that differ from the upstream tools until a pending RustQC change is merged and the
-    # :dev image is rebuilt are marked here as `regression`, with the PR (delete the line to
-    # compare with upstream again):
-    expect:
-      samtools_stats: absent # PENDING RustQC#259 (disabled in rustqc_config above)
-      # PENDING RustQC#258: pos.DupRate.xls differs (seq.DupRate.xls matches). Likely cause: RSeQC's
-      # position key ignores `=`/`X` CIGAR operations, as in the upstream rows of this BAM.
-      read_duplication: regression
+    expect: {}
     tags: [pe, reverse, ensembl, grch38, chr_prefix, synthetic, edge_cases]
 
   # ── large: main, releases and on demand only (RUSTQC_DATASET_SETS=large) ────────────────

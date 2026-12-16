@@ -41,16 +41,8 @@ nextflow_process {
             def flagstat = path("${process.out.results[0][1]}/samtools/pos0.flagstat")
             assert flagstat.exists() : "pos0.flagstat not found"
 
-            // PENDING RustQC #262 (a mapped SAM record at POS 0 counts as unmapped, like htslib):
-            // until it is merged and the :dev image is rebuilt RustQC counts that record as
-            // mapped. Set `pending = false` to compare with samtools again.
-            def pending = true
             def reference = path("${projectDir}/snapshots/rna/edge_cases_pos0/pos0.flagstat").readLines()
-            if (pending) {
-                println "sam_pos0: comparison with samtools skipped, pending RustQC #262"
-            } else {
-                CompareUtils.textMatch(flagstat.readLines(), reference)
-            }
+            CompareUtils.textMatch(flagstat.readLines(), reference)
         }
     }
 }
