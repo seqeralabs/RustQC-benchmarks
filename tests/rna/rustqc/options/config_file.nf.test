@@ -1,0 +1,96 @@
+import checks.OptionCoverage
+import datasets.Datasets
+
+// A configuration file (`-c`): tool toggles and a chromosome_mapping, each with a visible effect
+// (docs: usage/configuration).
+//
+// The GTF of hs_chr6_pe_rev is rewritten with `chr` in front of every chromosome name, so it no
+// longer matches the BAM (`6`). Without a config RustQC stops with a chromosome-name error; with
+// `chromosome_mapping: {chr6: "6"}` it counts exactly what it counts with the original GTF.
+nextflow_process {
+
+    name "RustQC --config"
+    script "../../../workflows/rustqc_options.nf"
+    process "RUSTQC_OPTION_RUN"
+    config "./options.config"
+
+    tag "options"
+    tag "rustqc"
+    tag "rna"
+    tag "small"
+    tag "option_config"
+
+    def ds = Datasets.get('hs_chr6_pe_rev')
+    def s  = ds.sample
+    def args = "--paired --stranded reverse --threads 2 ${OptionCoverage.SEEDS}"
+    def defaults = [ samples: [ s ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], args: args ]
+
+    test("config file - tool toggles and chromosome_mapping take effect") {
+
+        when {
+            process {
+                def prefixedGtf = OptionCoverage.deriveGtf(ds.inputs.gtf, 'chr6_prefixed') { line -> "chr${line}" }
+                def cfg = OptionCoverage.tempFile('config', '.yaml', '''\
+                    rna:
+                      chromosome_mapping:
+                        chr6: "6"
+                      tin:
+                        enabled: false
+                      qualimap:
+                        enabled: false
+                      bigwig:
+                        enabled: false
+                      preseq:
+                        enabled: false
+                    '''.stripIndent())
+                def runs = [
+                    [ id: 'plain', gtf: ds.inputs.gtf ],
+                    [ id: 'prefixed_no_config', gtf: prefixedGtf.absolutePath ],
+                    [ id: 'prefixed_config', gtf: prefixedGtf.absolutePath, config: cfg.absolutePath ],
+                ]
+                "input[0] = ${OptionCoverage.channel(defaults, runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st  = OptionCoverage.statuses(process.out.status)
+            def out = OptionCoverage.outputs(process.out.results)
+
+            assert st.plain.exit == 0 : st.plain.log
+
+            // without the mapping the two naming conventions cannot be matched, and RustQC says so
+            assert st.prefixed_no_config.exit != 0
+            assert st.prefixed_no_config.log.contains('Chromosome name mismatch')
+            assert st.prefixed_no_config.log.contains('chromosome_mapping')
+
+            // with it the run succeeds ...
+            assert st.prefixed_config.exit == 0 : st.prefixed_config.log
+            def plain  = OptionCoverage.files(out.plain)
+            def mapped = OptionCoverage.files(out.prefixed_config)
+
+            // ... the disabled tools wrote nothing ...
+            ['rseqc/tin/', 'qualimap/', 'bigwig/', 'preseq/'].each { dir ->
+                assert plain.keySet().any { it.startsWith(dir) } : "the plain run has no ${dir} output"
+                assert !mapped.keySet().any { it.startsWith(dir) } : "${dir} written although disabled: ${mapped.keySet().findAll { it.startsWith(dir) }}"
+            }
+            // ... and every other tool did
+            def enabled = plain.keySet().findAll { rel -> !['rseqc/tin/', 'qualimap/', 'bigwig/', 'preseq/'].any { rel.startsWith(it) } }
+            assert mapped.keySet().sort() == enabled.sort()
+
+            // The counts follow the mapped chromosome. Files that print chromosome names show the
+            // GTF's names, so they are compared by their counts only (featureCounts), or not at all
+            // (the junction files); every other file is identical.
+            def byChromosome = { String rel -> rel.endsWith('.featureCounts.tsv') || rel.startsWith('rseqc/junction_annotation/') }
+            def problems = OptionCoverage.differences(mapped, plain, { it }, { !byChromosome(it) })
+            assert !problems : "the mapped run differs from the run on the original GTF:\n${problems.join('\n')}"
+
+            // featureCounts: Geneid, Length and the count of every gene, without the Chr column
+            def counts = { File f -> f.readLines().findAll { !it.startsWith('#') }.collect { line -> def c = line.split('\t', -1); [ c[0], c[5], c[6] ] } }
+            def mappedCounts = counts(mapped["featurecounts/${s}.featureCounts.tsv"])
+            assert mappedCounts == counts(plain["featurecounts/${s}.featureCounts.tsv"])
+            // and the counting really happened: reads were assigned to genes
+            assert mappedCounts.drop(1).any { it[2] as int > 0 }
+        }
+    }
+}

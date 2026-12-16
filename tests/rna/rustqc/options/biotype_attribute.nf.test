@@ -1,0 +1,89 @@
+import checks.OptionCoverage
+import datasets.Datasets
+
+// `--biotype-attribute` (and `featurecounts.biotype_attribute` in the config file): the
+// featureCounts biotype output is grouped by the chosen GTF attribute (docs: usage/cli-reference,
+// usage/configuration).
+//
+// The GTF of hs_chr6_pe_rev gets a second attribute on every line, `custom_class "cls_<gene_biotype>"`,
+// so that the outcome tells which attribute was used: the biotype names are the gene_biotype values,
+// or the same values with the `cls_` prefix.
+nextflow_process {
+
+    name "RustQC --biotype-attribute"
+    script "../../../workflows/rustqc_options.nf"
+    process "RUSTQC_OPTION_RUN"
+    config "./options.config"
+
+    tag "options"
+    tag "rustqc"
+    tag "rna"
+    tag "small"
+    tag "option_biotype"
+
+    def ds = Datasets.get('hs_chr6_pe_rev')
+    def s  = ds.sample
+    def args = "--paired --stranded reverse --threads 2 ${OptionCoverage.SEEDS}"
+    def defaults = [ samples: [ s ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], args: args ]
+    def biotypeFiles = [ "featurecounts/${s}.biotype_counts.tsv", "featurecounts/${s}.biotype_counts_mqc.tsv",
+                         "featurecounts/${s}.biotype_counts_rrna_mqc.tsv", "featurecounts/${s}.featureCounts.biotype.tsv.summary" ]
+
+    test("--biotype-attribute - the biotype output follows the chosen attribute") {
+
+        when {
+            process {
+                def gtf = OptionCoverage.deriveGtf(ds.inputs.gtf, 'chr6_custom_class') { line ->
+                    line.replaceAll(/gene_biotype "([^"]*)";/, 'gene_biotype "$1"; custom_class "cls_$1";')
+                }
+                def configAttribute = OptionCoverage.tempFile('biotype', '.yaml', 'rna:\n  featurecounts:\n    biotype_attribute: custom_class\n')
+                def runs = [
+                    [ id: 'default', args: args ],
+                    [ id: 'custom', args: "${args} --biotype-attribute custom_class" ],
+                    [ id: 'missing', args: "${args} --biotype-attribute no_such_attribute" ],
+                    [ id: 'from_config', config: configAttribute.absolutePath ],
+                    // the command line wins over the config file
+                    [ id: 'flag_over_config', config: configAttribute.absolutePath, args: "${args} --biotype-attribute gene_biotype" ],
+                ]
+                "input[0] = ${OptionCoverage.channel(defaults + [ gtf: gtf.absolutePath ], runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st  = OptionCoverage.statuses(process.out.status)
+            def out = OptionCoverage.outputs(process.out.results)
+            st.each { id, r -> assert r.exit == 0 : "${id} failed:\n${r.log}" }
+            def run = { String id -> OptionCoverage.files(out[id]) }
+
+            // default: gene_biotype
+            def rows = OptionCoverage.biotypeRows(run('default')["featurecounts/${s}.biotype_counts.tsv"])
+            assert rows.size() > 5
+            assert rows.every { !it[0].startsWith('cls_') }
+            assert rows.any { it[0] == 'protein_coding' && (it[1] as int) > 0 }
+
+            // custom_class: the same biotypes and counts, under the attribute's values
+            def custom = OptionCoverage.biotypeRows(run('custom')["featurecounts/${s}.biotype_counts.tsv"])
+            assert custom == rows.collect { [ "cls_${it[0]}", it[1] ] }
+
+            // the other biotype files follow too; the gene-level output does not depend on it
+            def d = run('default')
+            def c = run('custom')
+            assert c["featurecounts/${s}.biotype_counts_mqc.tsv"].readLines().findAll { !it.startsWith('#') } ==
+                d["featurecounts/${s}.biotype_counts_mqc.tsv"].readLines().findAll { !it.startsWith('#') }.collect { "cls_${it}" }
+            assert c["featurecounts/${s}.featureCounts.biotype.tsv.summary"].text == d["featurecounts/${s}.featureCounts.biotype.tsv.summary"].text
+            assert !OptionCoverage.differences(c, d, { it }, { it.startsWith('featurecounts/') && !(it in biotypeFiles) && !it.endsWith('.featureCounts.tsv') }) : \
+                "gene-level featureCounts output changed with the biotype attribute"
+            assert c["featurecounts/${s}.featureCounts.tsv"].readLines().drop(1) == d["featurecounts/${s}.featureCounts.tsv"].readLines().drop(1)
+
+            // an attribute that is not in the GTF: a warning, and no biotype output
+            assert st.missing.log.contains("Biotype attribute 'no_such_attribute' not found in GTF")
+            def missing = run('missing')
+            assert biotypeFiles.every { !missing.containsKey(it) }
+            assert missing.containsKey("featurecounts/${s}.featureCounts.tsv")
+
+            // the config file sets the attribute; the flag overrides it
+            assert OptionCoverage.biotypeRows(run('from_config')["featurecounts/${s}.biotype_counts.tsv"]) == custom
+            assert OptionCoverage.biotypeRows(run('flag_over_config')["featurecounts/${s}.biotype_counts.tsv"]) == rows
+        }
+    }
+}

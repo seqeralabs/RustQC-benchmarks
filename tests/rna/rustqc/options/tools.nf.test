@@ -1,0 +1,107 @@
+import checks.OptionCoverage
+import datasets.Datasets
+
+// `--tools`: only the selected tools run, their outputs are identical to those of a full run, and
+// a bad selection is rejected with the documented message (docs: usage/cli-reference, "Tool selection").
+nextflow_process {
+
+    name "RustQC --tools"
+    script "../../../workflows/rustqc_options.nf"
+    process "RUSTQC_OPTION_RUN"
+    config "./options.config"
+
+    tag "options"
+    tag "rustqc"
+    tag "rna"
+    tag "small"
+    tag "option_tools"
+
+    def ds = Datasets.get('hs_chr6_pe_rev')
+    def s  = ds.sample
+    def library = '--paired --stranded reverse --threads 2'
+    def defaults = [ samples: [ ds.sample ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], gtf: ds.inputs.gtf ]
+
+    test("--tools - only the selected tools' outputs, identical to a full run") {
+
+        when {
+            process {
+                def runs = [
+                    [ id: 'full', args: "${library} ${OptionCoverage.SEEDS}" ],
+                    // a comma-separated list, with annotation
+                    [ id: 'with_gtf', args: "${library} ${OptionCoverage.SEEDS} --tools featurecounts,flagstat,bam_stat" ],
+                    // tools that need no annotation: no --gtf at all
+                    [ id: 'no_gtf', gtf: null, args: '--threads 2 --tools samtools_stats,flagstat,idxstats' ],
+                    // the flag repeated
+                    [ id: 'repeated', args: '--threads 2 --tools flagstat --tools idxstats' ],
+                ]
+                "input[0] = ${OptionCoverage.channel(defaults, runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def out  = OptionCoverage.outputs(process.out.results)
+            def full = OptionCoverage.files(out.full)
+
+            def expected = [
+                with_gtf: [
+                    'CITATIONS.md',
+                    "featurecounts/${s}.biotype_counts.tsv",
+                    "featurecounts/${s}.biotype_counts_mqc.tsv",
+                    "featurecounts/${s}.biotype_counts_rrna_mqc.tsv",
+                    "featurecounts/${s}.featureCounts.biotype.tsv.summary",
+                    "featurecounts/${s}.featureCounts.tsv",
+                    "featurecounts/${s}.featureCounts.tsv.summary",
+                    "rseqc/bam_stat/${s}.bam_stat.txt",
+                    "samtools/${s}.flagstat",
+                ],
+                no_gtf: [ 'CITATIONS.md', "samtools/${s}.flagstat", "samtools/${s}.idxstats", "samtools/${s}.stats" ],
+                repeated: [ 'CITATIONS.md', "samtools/${s}.flagstat", "samtools/${s}.idxstats" ],
+            ]
+
+            // the full run really has more than any subset (so the subsets are not just everything)
+            assert full.size() > 40 : "full run wrote only ${full.keySet()}"
+
+            expected.each { id, names ->
+                def run = OptionCoverage.files(out[id])
+                assert run.keySet().sort() == names.sort() : "--tools run '${id}' wrote ${run.keySet()}"
+                def problems = OptionCoverage.differences(run, full)
+                assert !problems : "--tools run '${id}' differs from the full run:\n${problems.join('\n')}"
+            }
+        }
+    }
+
+    test("--tools - an unknown tool, and a tool that needs --gtf without it, are rejected") {
+
+        when {
+            process {
+                def runs = [
+                    [ id: 'unknown', args: '--threads 2 --tools nope' ],
+                    [ id: 'needs_gtf', gtf: null, args: '--threads 2 --tools featurecounts' ],
+                ]
+                "input[0] = ${OptionCoverage.channel(defaults, runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st = OptionCoverage.statuses(process.out.status)
+            def out = OptionCoverage.outputs(process.out.results)
+
+            // an unknown name is an error that lists the valid names
+            assert st.unknown.exit != 0
+            assert st.unknown.log.contains("invalid value 'nope' for '--tools")
+            ['dupradar', 'featurecounts', 'qualimap', 'samtools_stats', 'bigwig'].each {
+                assert st.unknown.log.contains(it) : "the error does not list '${it}':\n${st.unknown.log}"
+            }
+
+            // a tool that needs the annotation, without --gtf: the error names the tool
+            assert st.needs_gtf.exit != 0
+            assert st.needs_gtf.log.contains('--gtf is required by: featurecounts')
+
+            // and neither run wrote results
+            assert OptionCoverage.files(out.unknown).isEmpty()
+            assert OptionCoverage.files(out.needs_gtf).isEmpty()
+        }
+    }
+}
