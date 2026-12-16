@@ -121,6 +121,15 @@ release_regression:
       datasets: [hs_chr22_edge_cases]
       reason: "the pos_occ/pos_uniqRead vectors follow pos.DupRate.xls (RustQC #258)"
 
+    # RustQC #266 (preseq rejects bootstrap draws with a zero QD denominator, as preseq 3.2.0 does).
+    # Checked on GKE against preseq 3.2.0 (-seed 408 -seg_len 100000000): byte-identical to
+    # `preseq lc_extrap -bam` on hs_chr22_pe_fwd and hs_ribo_chr20_se_fwd. On sc_se_rev it is identical
+    # to `preseq lc_extrap -H` on RustQC's histogram; `-bam` still differs because preseq's single-end
+    # loader counts the BAM's first record (a secondary alignment here) without checking its flags.
+    - path: preseq/{sample}.lc_extrap.txt
+      datasets: [hs_chr22_pe_fwd, sc_se_rev, hs_ribo_chr20_se_fwd]
+      reason: "bootstrap draws that preseq 3.2.0 rejects are now rejected too, which moves the estimates and bounds (e.g. hs_chr22_pe_fwd UPPER_0.95CI at 1M reads 7124.7 to 7015.0) (RustQC #266)"
+
 datasets:
   - id: hs_chr6_pe_rev
     class: content
