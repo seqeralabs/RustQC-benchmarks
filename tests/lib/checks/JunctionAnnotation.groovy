@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC junction_annotation.py. Moved from tests/rna/rustqc/junction_annotation.nf.test (crosscheck as tightened in PR #52). */
+/** RSeQC junction_annotation.py. Moved from tests/rna/rustqc/junction_annotation.nf.test. */
 class JunctionAnnotation extends ToolCheck {
 
     String getName() { 'junction_annotation' }

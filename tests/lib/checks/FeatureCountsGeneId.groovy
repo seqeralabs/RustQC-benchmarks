@@ -3,7 +3,7 @@ package checks
 /**
  * featureCounts -g gene_id (per-gene counts). Moved from the
  * "featurecounts - crosscheck per-gene counts vs upstream" test in
- * tests/rna/rustqc/featurecounts.nf.test, with the crosscheck as tightened in PR #52.
+ * tests/rna/rustqc/featurecounts.nf.test.
  */
 class FeatureCountsGeneId extends ToolCheck {
 

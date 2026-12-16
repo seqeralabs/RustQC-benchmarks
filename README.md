@@ -81,20 +81,23 @@ snapshots/rna/small/          Reference outputs (committed, plots gitignored)
     ...                           (mirrors upstream structure)
 tests/
   lib/CompareUtils.groovy     Shared comparison utilities (tsvMatch, textMatch, etc.)
-  rna/upstream/               9 nf-test files, one per upstream tool
-  rna/rustqc/                 9 nf-test files, one per RustQC tool output
+  rna/upstream/               nf-test files, one per upstream tool (and variant)
+  rna/rustqc/                 nf-test files, one per RustQC tool output
   rna/pipeline.nf.test        Smoke test for the full workflow
 modules/local/rustqc_rna.nf  RustQC Nextflow process definition
 modules/local/gtf2bed/       GTF2BED module (converts GTF to BED gene model)
+modules/local/fullsize_compare/  Full-size run comparison module
 bin/gtf2bed                  GTF2BED conversion script
-modules/nf-core/              14 upstream tool modules (dupradar, qualimap, rseqc/*, subread, samtools)
+modules/nf-core/              23 nf-core modules (upstream tools: dupradar, qualimap, rseqc/*, subread,
+                              samtools/*, preseq, picard, STAR, gunzip, multiqc)
 workflows/rustqc-benchmarks.nf  Main pipeline workflow
 workflows/benchmark.nf       Benchmark mode (--benchmark): timed traditional vs RustQC run
 bin/benchmark.sh, bin/benchmark_report.py  A/B/B/A driver and the table/CSV/JSON report
 conf/benchmark.config        The `benchmark` profile: pinned GM12878 inputs, one task at a time
 conf/
   rna_test.config             Small dataset parameters
-  rna_test_full.config        Large dataset parameters (S3, incomplete)
+  rna_test_full.config        GM12878 BAM from the nf-core/rnaseq megatests (S3) with an iGenomes GRCh37 GTF;
+                              not run in CI (the nf-test large set is described in tests/DATASETS.md)
   modules.config              Per-module publishDir and ext.args settings
 ```
 
@@ -240,7 +243,7 @@ Profile:     rna_test,docker
 Parameters:  --run_upstream true
 ```
 
-**Large test** (GM12878 markdup-sorted BAM from nf-core/rnaseq megatests, ~8 GB):
+**`rna_test_full`** (GM12878 markdup-sorted BAM from the nf-core/rnaseq megatests, ~8 GB, with the iGenomes Ensembl **GRCh37** `genes.gtf`; not run in CI, and the BAM's assembly is not checked against the GTF by this profile):
 
 ```
 Pipeline:    https://github.com/seqeralabs/rustqc-benchmarks
@@ -249,19 +252,13 @@ Profile:     rna_test_full,docker
 Parameters:  --run_upstream true
 ```
 
-> **Strandedness is not auto-detected.**
-> This pipeline takes a pre-aligned BAM as input, so there is no Salmon-based strandedness
+> **Strandedness is not auto-detected for a BAM input.**
+> With `--bam`, the pipeline takes a pre-aligned BAM, so there is no Salmon-based strandedness
 > inference like nf-core/rnaseq. The test profiles default to `reverse`.
-> When running with your own data, set `--strandedness` to match your library prep
+> Only the full-size run (`--fullsize`, [tests/DATASETS.md](tests/DATASETS.md#full-size-tier)) infers it, from
+> RSeQC `infer_experiment.py` on the BAM it aligns.
+> When running with your own BAM, set `--strandedness` to match your library prep
 > (`reverse`, `forward`, or `unstranded`) — this affects Qualimap, dupRadar, and RustQC output.
-
-### Use a local RustQC binary
-
-```bash
-nextflow run main.nf -profile rna_test,docker \
-    --rustqc_image '' \
-    --rustqc_binary /path/to/rustqc
-```
 
 ### Key parameters
 
@@ -270,13 +267,12 @@ nextflow run main.nf -profile rna_test,docker \
 | `--run_rustqc`    | `true`                          | Run RustQC                                   |
 | `--run_upstream`  | `false`                         | Run upstream reference tools                 |
 | `--rustqc_image`  | `ghcr.io/seqeralabs/rustqc:dev` | RustQC Docker image                          |
-| `--rustqc_binary` | `null`                          | Local RustQC binary (overrides Docker)       |
 | `--bam` / `--bai` | _(from profile)_                | Input BAM and index **(required)**           |
 | `--gtf`           | _(from profile)_                | GTF annotation file **(required)**           |
-| `--sample_id`     | `test`                          | Sample identifier (used in output filenames) |
+| `--sample_id`     | _(BAM base name)_               | Sample identifier (used in output filenames) |
 | `--paired`        | `true`                          | Paired-end data                              |
 | `--strandedness`  | `unstranded`                    | Library strandedness                         |
-| `--outdir`        | `results`                       | Output directory                             |
+| `--outdir`        | _(none)_                        | Output directory **(required)**              |
 
 ## Updating snapshots
 

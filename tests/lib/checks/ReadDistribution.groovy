@@ -1,6 +1,6 @@
 package checks
 
-/** RSeQC read_distribution.py. Moved from tests/rna/rustqc/read_distribution.nf.test (crosscheck as tightened in PR #52). */
+/** RSeQC read_distribution.py. Moved from tests/rna/rustqc/read_distribution.nf.test. */
 class ReadDistribution extends ToolCheck {
 
     String getName() { 'read_distribution' }

@@ -46,12 +46,6 @@
             "fa_icon": "fas fa-cogs",
             "description": "Options controlling which benchmark suite and tools to run.",
             "properties": {
-                "suite": {
-                    "type": "string",
-                    "default": "rna",
-                    "description": "Which benchmark suite to run.",
-                    "enum": ["rna"]
-                },
                 "benchmark": {
                     "type": "boolean",
                     "default": false,
@@ -137,10 +131,6 @@
                     "default": "ghcr.io/seqeralabs/rustqc:dev",
                     "description": "Docker image for RustQC."
                 },
-                "rustqc_binary": {
-                    "type": "string",
-                    "description": "Path to local RustQC binary (overrides Docker image when set)."
-                },
                 "skip_dup_check": {
                     "type": "boolean",
                     "default": false,
@@ -187,27 +177,6 @@
                 }
             }
         },
-        "core_profiling_options": {
-            "title": "CPU core profiling options",
-            "type": "object",
-            "fa_icon": "fas fa-microchip",
-            "description": "Options for the CPU core scaling benchmark (`profile_cores.nf`).",
-            "properties": {
-                "cores": {
-                    "type": "string",
-                    "default": "1,2,3,4,5,6,7,8,10,12,14,16,20,24,28,32",
-                    "description": "Comma-separated list of CPU core counts to run RustQC with.",
-                    "fa_icon": "fas fa-microchip"
-                },
-                "replicates": {
-                    "type": "integer",
-                    "default": 3,
-                    "minimum": 1,
-                    "description": "Number of replicate runs for each core count.",
-                    "fa_icon": "fas fa-redo"
-                }
-            }
-        },
         "generic_options": {
             "title": "Generic options",
             "type": "object",
@@ -239,13 +208,6 @@
                     "description": "Boolean whether to validate parameters against the schema at runtime",
                     "default": true,
                     "fa_icon": "fas fa-check-square",
-                    "hidden": true
-                },
-                "pipelines_testdata_base_path": {
-                    "type": "string",
-                    "fa_icon": "far fa-check-circle",
-                    "description": "Base URL or local path to location of pipeline test dataset files",
-                    "default": "https://raw.githubusercontent.com/nf-core/test-datasets/",
                     "hidden": true
                 },
                 "trace_report_suffix": {
@@ -327,9 +289,6 @@
         },
         {
             "$ref": "#/$defs/multiqc_options"
-        },
-        {
-            "$ref": "#/$defs/core_profiling_options"
         },
         {
             "$ref": "#/$defs/generic_options"
