@@ -3,7 +3,7 @@
         "content": [
             {
                 "RUSTQC_RNA": {
-                    "rustqc": "1.0.0"
+                    "rustqc": "<checked>"
                 },
                 "Workflow": {
                     "seqeralabs/rustqc-benchmarks": "v1.0.0"
