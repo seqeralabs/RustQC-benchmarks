@@ -22,6 +22,21 @@
  * under release_regression.accepted_differences ({path: glob, reason: why}); they are
  * reported, not failed. Clear that list whenever baseline_image is bumped.
  *
+ * An entry says what kind of change it accepts, so that the file can still fail on any other:
+ *   lines:             regexes (whole line, `{sample}` allowed) of the lines allowed to differ. Lines
+ *                      matching one are dropped from both files before comparing; every other line
+ *                      must be identical and in the same place.
+ *   sort_rows:         the order of the rows after the first line may differ
+ *   sort_list_items:   columns (1-based, tab-separated) holding `;`-separated lists whose items,
+ *                      taken together across these columns, may be in a different order
+ *   ignore_columns:    columns whose values may differ (row count and all other columns must match)
+ *   value_range:       [{column, min, max}]: the values of the current file in that column must
+ *                      lie in the range (so an ignored column is still sanity-checked)
+ * Without any of these an entry accepts any difference in the file (use it only where the format
+ * really is fully affected, and say why in the reason). Several entries matching one file are
+ * combined (union of lines, all normalisations). selfCheck() proves that an injected change
+ * outside the accepted ones is rejected.
+ *
  * Environment:
  *   RUSTQC_BASELINE_BIN / RUSTQC_CURRENT_BIN   run two local binaries instead of two images
  */
@@ -139,7 +154,7 @@ class ReleaseRegression {
     static void compare(def ds, def currentDir, def baselineDir) {
         File current  = new File(currentDir.toString())
         File baseline = new File(baselineDir.toString())
-        Map<String, String> accepted = acceptedDifferences(ds)
+        List<Map> accepted = acceptedDifferences(ds)
 
         def curFiles  = relativeFiles(current)
         def baseFiles = relativeFiles(baseline)
@@ -149,8 +164,8 @@ class ReleaseRegression {
 
         (baseFiles - curFiles).sort().each { rel ->
             if (isExcluded(rel)) return
-            def reason = acceptedReason(rel, accepted)
-            if (reason) notes << "removed (accepted: ${reason}): ${rel}"
+            def entries = acceptedEntries(rel, accepted)
+            if (entries) notes << "removed (accepted: ${reasons(entries)}): ${rel}"
             else failures << "missing in current: ${rel}"
         }
         (curFiles - baseFiles).sort().each { rel ->
@@ -158,11 +173,12 @@ class ReleaseRegression {
         }
         (curFiles.intersect(baseFiles)).sort().each { rel ->
             if (isExcluded(rel)) return
-            def diff = diffLines(rel, new File(current, rel), new File(baseline, rel))
-            if (diff == null) return
-            def reason = acceptedReason(rel, accepted)
-            if (reason) notes << "differs (accepted: ${reason}): ${rel}"
-            else failures << "differs: ${rel}\n${diff}"
+            def entries = acceptedEntries(rel, accepted)
+            def failure = checkFile(rel, new File(current, rel), new File(baseline, rel), entries)
+            if (failure != null) failures << failure
+            else if (entries && diffLines(rel, new File(current, rel), new File(baseline, rel)) != null) {
+                notes << "differs (accepted: ${reasons(entries)}): ${rel}"
+            }
         }
 
         int compared = curFiles.intersect(baseFiles).count { !isExcluded(it) } as int
@@ -175,6 +191,53 @@ class ReleaseRegression {
             "(${failures.size()} file(s)). If the change is intentional, list the file under " +
             "release_regression.accepted_differences in tests/datasets.yml.\n\n" +
             failures.join('\n\n')
+    }
+
+    /**
+     * null when the file is identical to the baseline's, or differs only as the matching accepted
+     * entries allow; otherwise the report of what differs.
+     */
+    static String checkFile(String rel, File cur, File base, List<Map> entries) {
+        def diff = diffLines(rel, cur, base)
+        if (diff == null) return null
+        if (!entries) return "differs: ${rel}\n${diff}"
+        // an entry with no restriction accepts the whole file
+        if (entries.any { !isRestricted(it) }) return null
+        Map accept = mergeEntries(entries)
+        def rest = diffLines(rel, cur, base, 10, accept)
+        if (rest != null) {
+            return "differs outside the accepted changes (${reasons(entries)}): ${rel}\n${rest}"
+        }
+        def range = outOfRange(cur, accept)
+        if (range) return "value out of range in ${rel}: ${range}"
+        return null
+    }
+
+    /**
+     * Proves that the narrowed entries reject a change outside the accepted ones: for every file
+     * of this dataset that has a restricted entry and differs from the baseline, a line that no
+     * entry accepts is appended to a copy of the current file, which must then fail. Returns the
+     * files that wrongly passed, and the number of files tried via `tried`.
+     */
+    static List<String> selfCheck(def ds, def currentDir, def baselineDir, List<String> tried = []) {
+        File current  = new File(currentDir.toString())
+        File baseline = new File(baselineDir.toString())
+        List<Map> accepted = acceptedDifferences(ds)
+        File tmp = File.createTempFile('injected', '.txt')
+        tmp.deleteOnExit()
+        List<String> passed = []
+        (relativeFiles(current).intersect(relativeFiles(baseline))).sort().each { rel ->
+            if (isExcluded(rel)) return
+            def entries = acceptedEntries(rel, accepted)
+            if (!entries || entries.any { !isRestricted(it) }) return
+            def cur = new File(current, rel)
+            def base = new File(baseline, rel)
+            if (diffLines(rel, cur, base) == null) return
+            tmp.text = cur.text + (cur.text.endsWith('\n') ? '' : '\n') + 'INJECTED line outside the accepted changes\n'
+            tried << rel
+            if (checkFile(rel, tmp, base, entries) == null) passed << rel
+        }
+        return passed
     }
 
     // ── Helpers ───────────────────────────────────────────────────────
@@ -194,14 +257,15 @@ class ReleaseRegression {
     }
 
     /**
-     * null when the two files are equal after dropping VOLATILE_LINES, else a short report
-     * of the first differing lines.
+     * null when the two files are equal after dropping VOLATILE_LINES (and applying `accept`, the
+     * merged accepted entries, if given), else a short report of the first differing lines.
      */
-    static String diffLines(String rel, File cur, File base, int maxShown = 10) {
-        if (cur.bytes == base.bytes) return null
+    static String diffLines(String rel, File cur, File base, int maxShown = 10, Map accept = null) {
+        if (accept == null && cur.bytes == base.bytes) return null
         def dropped = VOLATILE_LINES.findAll { glob(it.glob as String).matches(Path.of(rel)) }*.regex
         def keep = { List<String> lines ->
-            normaliseMotifs(rel, lines.findAll { line -> !dropped.any { line ==~ it } })
+            def l = normaliseMotifs(rel, lines.findAll { line -> !dropped.any { line ==~ it } })
+            return accept ? applyAccepted(l, accept) : l
         }
         List<String> a = keep(cur.readLines())
         List<String> b = keep(base.readLines())
@@ -215,6 +279,59 @@ class ReleaseRegression {
         }
         def header = a.size() == b.size() ? '' : "    line count: current ${a.size()}, baseline ${b.size()}\n"
         return header + shown.join('\n')
+    }
+
+    /** What the merged accepted entries allow to differ, applied to the lines of one file. */
+    static List<String> applyAccepted(List<String> lines, Map accept) {
+        List<String> out = lines
+        def cols = { String line -> line.split('\t', -1) as List<String> }
+        if (accept.sort_list_items) {
+            List<Integer> idx = accept.sort_list_items.collect { (it as int) - 1 }
+            out = out.collect { line ->
+                def c = cols(line)
+                if (c.size() <= idx.max()) return line
+                def lists = idx.collect { c[it].split(';', -1) as List<String> }
+                if (lists.any { it.size() != lists[0].size() }) return line
+                def items = (0..<lists[0].size()).collect { i -> lists.collect { it[i] } }
+                items.sort { x, y -> x.join('\t') <=> y.join('\t') }
+                idx.eachWithIndex { col, k -> c[col] = items.collect { it[k] }.join(';') }
+                return c.join('\t')
+            }
+        }
+        if (accept.ignore_columns) {
+            List<Integer> idx = accept.ignore_columns.collect { (it as int) - 1 }
+            // the first line (header) is kept as it is
+            out = out.indexed().collect { i, line ->
+                if (i == 0) return line
+                def c = cols(line)
+                idx.each { if (it < c.size()) c[it] = '*' }
+                return c.join('\t')
+            }
+        }
+        if (accept.lines) {
+            out = out.findAll { line -> !accept.lines.any { line ==~ it } }
+        }
+        if (accept.sort_rows && out) {
+            out = [out[0]] + out.drop(1).sort(false)
+        }
+        return out
+    }
+
+    /** Description of the values of the current file outside the `value_range` limits, or null. */
+    static String outOfRange(File cur, Map accept) {
+        List<String> bad = []
+        (accept.value_range ?: []).each { Map r ->
+            int col = (r.column as int) - 1
+            cur.readLines().drop(1).each { line ->
+                def c = line.split('\t', -1)
+                if (c.length <= col) return
+                def v = c[col].isNumber() ? c[col] as double : Double.NaN
+                if (Double.isNaN(v) || v < (r.min as double) || v > (r.max as double)) {
+                    if (bad.size() < 5) bad << "column ${r.column}: '${c[col]}' not in [${r.min}, ${r.max}]"
+                }
+            }
+        }
+        return bad ? bad.join('; ') : null
     }
 
     /**
@@ -251,22 +368,54 @@ class ReleaseRegression {
         return out
     }
 
-    /** release_regression.accepted_differences from tests/datasets.yml: glob -> reason. */
-    static Map<String, String> acceptedDifferences(def ds) {
+    /**
+     * release_regression.accepted_differences from tests/datasets.yml that apply to this dataset,
+     * with `{sample}` expanded in paths and line regexes: [glob, reason, lines (patterns),
+     * sort_rows, sort_list_items, ignore_columns, value_range].
+     */
+    static List<Map> acceptedDifferences(def ds) {
         def list = datasets.Datasets.manifest().release_regression?.accepted_differences ?: []
         return list.findAll { entry ->
             // An entry may be limited to some datasets with `datasets: [id, ...]`.
             !entry.datasets || ds.id in entry.datasets
-        }.collectEntries { entry ->
+        }.collect { entry ->
             assert entry.path && entry.reason : \
                 "release_regression.accepted_differences entries need `path` and `reason`: ${entry}"
-            [((entry.path as String).replace('{sample}', ds.sample as String)): entry.reason as String]
+            [
+                glob           : (entry.path as String).replace('{sample}', ds.sample as String),
+                reason         : entry.reason as String,
+                // dataset sample names are letters, digits and underscores: safe inside a regex
+                lines          : (entry.lines ?: []).collect { java.util.regex.Pattern.compile((it as String).replace('{sample}', ds.sample as String)) },
+                sort_rows      : entry.sort_rows ? true : false,
+                sort_list_items: entry.sort_list_items ?: [],
+                ignore_columns : entry.ignore_columns ?: [],
+                value_range    : entry.value_range ?: [],
+            ] as Map
         }
     }
 
-    static String acceptedReason(String rel, Map<String, String> accepted) {
-        def hit = accepted.find { glob(it.key).matches(Path.of(rel)) }
-        return hit?.value
+    /** True when the entry limits what it accepts (see the class comment). */
+    static boolean isRestricted(Map entry) {
+        return entry.lines || entry.sort_rows || entry.sort_list_items || entry.ignore_columns
+    }
+
+    /** One restriction set from the entries matching a file: union of lines, all normalisations. */
+    static Map mergeEntries(List<Map> entries) {
+        return [
+            lines          : entries.collectMany { it.lines },
+            sort_rows      : entries.any { it.sort_rows },
+            sort_list_items: entries.find { it.sort_list_items }?.sort_list_items ?: [],
+            ignore_columns : entries.find { it.ignore_columns }?.ignore_columns ?: [],
+            value_range    : entries.collectMany { it.value_range },
+        ]
+    }
+
+    static List<Map> acceptedEntries(String rel, List<Map> accepted) {
+        return accepted.findAll { glob(it.glob as String).matches(Path.of(rel)) }
+    }
+
+    static String reasons(List<Map> entries) {
+        return entries*.reason.unique().join('; ')
     }
 
     private static PathMatcher glob(String pattern) {

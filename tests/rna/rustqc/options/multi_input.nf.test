@@ -1,0 +1,107 @@
+import checks.OptionCoverage
+import datasets.Datasets
+
+// Several BAMs in one run: each sample's outputs are identical to those of a run on that BAM alone
+// (also with the threads split between the BAMs), `--flat-output` keeps one Qualimap directory per
+// sample, and `--sample-name` is rejected with several inputs (docs: usage/cli-reference).
+nextflow_process {
+
+    name "RustQC with several input BAMs"
+    script "../../../workflows/rustqc_options.nf"
+    process "RUSTQC_OPTION_RUN"
+    config "./options.config"
+
+    tag "options"
+    tag "rustqc"
+    tag "rna"
+    tag "small"
+    tag "option_multi_input"
+
+    // Two paired-end BAMs on the same annotation (the nf-core chr22 test genome)
+    def a = Datasets.get('hs_chr22_pe_fwd')
+    def b = Datasets.get('hs_chr22_edge_cases')
+    assert a.inputs.gtf == b.inputs.gtf
+    def args = "--paired --stranded reverse --skip-dup-check --threads 4 ${OptionCoverage.SEEDS}"
+    def one = { ds, id -> [ id: id, samples: [ ds.sample ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], args: args ] }
+
+    test("several BAMs - each sample identical to a single-BAM run") {
+
+        when {
+            process {
+                def runs = [
+                    one(a, 'single_a'),
+                    one(b, 'single_b'),
+                    [ id: 'multi', samples: [ a.sample, b.sample ], bams: [ a.inputs.bam, b.inputs.bam ],
+                      bais: [ a.inputs.bai, b.inputs.bai ], args: args ],
+                    [ id: 'multi_flat', samples: [ a.sample, b.sample ], bams: [ a.inputs.bam, b.inputs.bam ],
+                      bais: [ a.inputs.bai, b.inputs.bai ], args: "${args} --flat-output" ],
+                ]
+                "input[0] = ${OptionCoverage.channel([ gtf: a.inputs.gtf ], runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st  = OptionCoverage.statuses(process.out.status)
+            def out = OptionCoverage.outputs(process.out.results)
+            st.each { id, r -> assert r.exit == 0 : "${id} failed:\n${r.log}" }
+
+            def multi = OptionCoverage.files(out.multi)
+
+            // With several samples, each Qualimap report is in its own <sample>.qualimap/ directory
+            def inMulti = { String sample, String rel ->
+                rel.startsWith('qualimap/') ? "qualimap/${sample}.qualimap/${rel.substring('qualimap/'.length())}".toString() : rel
+            }
+
+            [ [ 'single_a', a ], [ 'single_b', b ] ].each { id, ds ->
+                def single = OptionCoverage.files(out[id])
+                assert single.size() > 40
+
+                // every output of the single run is in the multi run, with the same content
+                def problems = OptionCoverage.differences(single, multi) { inMulti(ds.sample, it) }
+                assert !problems : "${ds.sample}: the multi-BAM run differs from its single-BAM run:\n${problems.join('\n')}"
+
+                // and the multi run wrote nothing more for this sample
+                def expected = single.keySet().collect { inMulti(ds.sample, it) } as Set
+                def extra = multi.keySet().findAll { it.contains(ds.sample) && !(it in expected) }
+                assert !extra : "${ds.sample}: extra files in the multi-BAM run: ${extra}"
+            }
+
+            // the two samples together are all the multi run wrote (besides CITATIONS.md)
+            def samples = [ a.sample, b.sample ]
+            assert multi.keySet().findAll { rel -> rel != 'CITATIONS.md' && !samples.any { rel.contains(it) } }.isEmpty()
+
+            // --flat-output: flat files per sample, Qualimap still one directory per sample
+            def flat = OptionCoverage.files(out.multi_flat)
+            assert flat.keySet().toList().sort() == multi.keySet().collect { OptionCoverage.flatName(it) }.sort()
+            samples.each { sample ->
+                assert flat.keySet().any { it.startsWith("${sample}.qualimap/") }
+            }
+            def problems = OptionCoverage.differences(flat, multi) { flatRel ->
+                multi.keySet().find { OptionCoverage.flatName(it) == flatRel }
+            }
+            assert !problems : "the flat multi-BAM run differs from the nested one:\n${problems.join('\n')}"
+        }
+    }
+
+    test("several BAMs - --sample-name is rejected") {
+
+        when {
+            process {
+                def runs = [
+                    [ id: 'named', samples: [ a.sample, b.sample ], bams: [ a.inputs.bam, b.inputs.bam ],
+                      bais: [ a.inputs.bai, b.inputs.bai ], args: "${args} --sample-name x" ],
+                ]
+                "input[0] = ${OptionCoverage.channel([ gtf: a.inputs.gtf ], runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st = OptionCoverage.statuses(process.out.status)
+            assert st.named.exit != 0
+            assert st.named.log.contains('--sample-name flag cannot be used with multiple input files')
+            assert OptionCoverage.files(OptionCoverage.outputs(process.out.results).named).isEmpty()
+        }
+    }
+}

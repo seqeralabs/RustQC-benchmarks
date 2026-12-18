@@ -1,0 +1,68 @@
+import checks.OptionCoverage
+import datasets.Datasets
+
+// `--flat-output` (and `flat_output: true` in the config file): the same files as a nested run, in the
+// output directory itself instead of the tool subdirectories, with identical content.
+nextflow_process {
+
+    name "RustQC --flat-output"
+    script "../../../workflows/rustqc_options.nf"
+    process "RUSTQC_OPTION_RUN"
+    config "./options.config"
+
+    tag "options"
+    tag "rustqc"
+    tag "rna"
+    tag "small"
+    tag "option_flat_output"
+
+    def ds = Datasets.get('hs_chr6_pe_rev')
+    def defaults = [ samples: [ ds.sample ], bams: [ ds.inputs.bam ], bais: [ ds.inputs.bai ], gtf: ds.inputs.gtf ]
+    def args = "--paired --stranded reverse --threads 2 ${OptionCoverage.SEEDS}"
+
+    test("--flat-output - same files and content, flat layout") {
+
+        when {
+            process {
+                def flatConfig = OptionCoverage.tempFile('flat', '.yaml', 'rna:\n  flat_output: true\n')
+                def runs = [
+                    [ id: 'nested', args: args ],
+                    [ id: 'flat_flag', args: "${args} --flat-output" ],
+                    [ id: 'flat_config', config: flatConfig.absolutePath, args: args ],
+                ]
+                "input[0] = ${OptionCoverage.channel(defaults, runs)}"
+            }
+        }
+
+        then {
+            assert process.success
+            def st  = OptionCoverage.statuses(process.out.status)
+            def out = OptionCoverage.outputs(process.out.results)
+            st.each { id, r -> assert r.exit == 0 : "${id} failed:\n${r.log}" }
+
+            def nested = OptionCoverage.files(out.nested)
+            assert nested.size() > 40
+
+            // nested layout: every file is in a tool directory (only CITATIONS.md is at the top)
+            assert nested.keySet().findAll { !it.contains('/') }.toList() == [ 'CITATIONS.md' ]
+
+            // a name that two tools would both flatten to would overwrite one of them
+            def flatNames = nested.keySet().collect { OptionCoverage.flatName(it) }
+            assert flatNames.size() == flatNames.toSet().size() : "flat names collide: ${flatNames.findAll { n -> flatNames.count(n) > 1 }.toSet()}"
+
+            [ 'flat_flag', 'flat_config' ].each { id ->
+                def flat = OptionCoverage.files(out[id])
+                // the same files, renamed: nothing missing, nothing extra
+                assert flat.keySet().toList().sort() == flatNames.sort() : \
+                    "${id}: missing ${flatNames - flat.keySet()}, unexpected ${flat.keySet() - flatNames}"
+                // no tool directory: only Qualimap's report images stay in directories
+                assert flat.keySet().findAll { it.contains('/') }.every { it.startsWith('images_qualimapReport/') || it.startsWith('raw_data_qualimapReport/') }
+                // identical content
+                def problems = OptionCoverage.differences(flat, nested) { flatRel ->
+                    nested.keySet().find { OptionCoverage.flatName(it) == flatRel }
+                }
+                assert !problems : "${id} differs from the nested run:\n${problems.join('\n')}"
+            }
+        }
+    }
+}
