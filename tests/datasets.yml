@@ -69,7 +69,12 @@ release_regression:
   #   value_range      [{column, min, max}]: the current values of that column must lie in the range
   # An entry with none of these accepts any change in the file; the reason says why that is needed.
   # Entries matching one file are combined (tests/DATASETS.md#narrowed-accepted-differences).
-  accepted_differences: []
+  accepted_differences:
+    # RustQC #292 (#279): the intercept and slope are printed with R's 15 significant digits, as the
+    # _mqc file already was; the fitted values themselves are unchanged.
+    - path: dupradar/{sample}_intercept_slope.txt
+      lines: ['^{sample} - dupRadar (Int \(duprate at low read counts\)|Sl \(progression of the duplication rate\)): [0-9.eE+-]+ ?$']
+      reason: "intercept and slope printed with 15 significant digits, like R's paste() (RustQC #292)"
 
 datasets:
   - id: hs_chr6_pe_rev
