@@ -158,8 +158,8 @@
                     "matrix_md5": "54d4ac2c164fd2329821286fb27babdf",
                     "genes": 2392,
                     "slope": [
-                        "hs_chrX_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010003868241196094",
-                        "hs_chrX_pe_unstr - dupRadar Sl (progression of the duplication rate): 0.9999999999999564"
+                        "hs_chrX_pe_unstr - dupRadar Int (duprate at low read counts): 1.00038682411961e-10",
+                        "hs_chrX_pe_unstr - dupRadar Sl (progression of the duplication rate): 0.999999999999956"
                     ]
                 },
                 "bigwig": {
@@ -395,8 +395,8 @@
                     "matrix_md5": "4cd083a8144215f9d80c34d3841bde36",
                     "genes": 125,
                     "slope": [
-                        "sc_pe_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695768",
-                        "sc_pe_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
+                        "sc_pe_rev - dupRadar Int (duprate at low read counts): 1.02833537726958e-10",
+                        "sc_pe_rev - dupRadar Sl (progression of the duplication rate): 1.00000000000001"
                     ]
                 },
                 "bigwig": {
@@ -635,7 +635,7 @@
                     "matrix_md5": "4ffcd1577eecb3d7d8d003246ad4940e",
                     "genes": 7,
                     "slope": [
-                        "hs_chr22_edge_cases - dupRadar Int (duprate at low read counts): 0.0000000001279011754851631",
+                        "hs_chr22_edge_cases - dupRadar Int (duprate at low read counts): 1.27901175485163e-10",
                         "hs_chr22_edge_cases - dupRadar Sl (progression of the duplication rate): 1"
                     ]
                 },
@@ -901,8 +901,8 @@
                     "matrix_md5": "688ef39194baa6f1766b2c45c2abeec9",
                     "genes": 2905,
                     "slope": [
-                        "test - dupRadar Int (duprate at low read counts): 0.03312947025247037",
-                        "test - dupRadar Sl (progression of the duplication rate): 1.5522385655558626"
+                        "test - dupRadar Int (duprate at low read counts): 0.0331294702524704",
+                        "test - dupRadar Sl (progression of the duplication rate): 1.55223856555586"
                     ]
                 },
                 "bigwig": {
@@ -1143,7 +1143,7 @@
                     "matrix_md5": "37a6c1b6dab03647f463f6fb6bd03e6f",
                     "genes": 7,
                     "slope": [
-                        "hs_chr22_pe_fwd - dupRadar Int (duprate at low read counts): 0.00000000022124483807487796",
+                        "hs_chr22_pe_fwd - dupRadar Int (duprate at low read counts): 2.21244838074878e-10",
                         "hs_chr22_pe_fwd - dupRadar Sl (progression of the duplication rate): 1"
                     ]
                 },
@@ -1578,8 +1578,8 @@
                     "matrix_md5": "2c2b295075e7c1aa01638c560b82a18a",
                     "genes": 1923,
                     "slope": [
-                        "hs_ribo_chr19_22_se_fwd - dupRadar Int (duprate at low read counts): 0.00000000010003868241198901",
-                        "hs_ribo_chr19_22_se_fwd - dupRadar Sl (progression of the duplication rate): 0.9999999999998382"
+                        "hs_ribo_chr19_22_se_fwd - dupRadar Int (duprate at low read counts): 1.00038682411989e-10",
+                        "hs_ribo_chr19_22_se_fwd - dupRadar Sl (progression of the duplication rate): 0.999999999999838"
                     ]
                 },
                 "bigwig": {
@@ -1820,8 +1820,8 @@
                     "matrix_md5": "75a2f2dcd37628013e29f3262684c195",
                     "genes": 1510,
                     "slope": [
-                        "hs_ribo_chr20_se_fwd - dupRadar Int (duprate at low read counts): 0.000000000100038682411962",
-                        "hs_ribo_chr20_se_fwd - dupRadar Sl (progression of the duplication rate): 0.9999999999999326"
+                        "hs_ribo_chr20_se_fwd - dupRadar Int (duprate at low read counts): 1.00038682411962e-10",
+                        "hs_ribo_chr20_se_fwd - dupRadar Sl (progression of the duplication rate): 0.999999999999933"
                     ]
                 },
                 "bigwig": {
@@ -2063,8 +2063,8 @@
                     "matrix_md5": "0b4aafa812ef154a2409b3e0acfebada",
                     "genes": 125,
                     "slope": [
-                        "sc_se_rev - dupRadar Int (duprate at low read counts): 0.00000000010283353772695914",
-                        "sc_se_rev - dupRadar Sl (progression of the duplication rate): 1.0000000000000042"
+                        "sc_se_rev - dupRadar Int (duprate at low read counts): 1.02833537726959e-10",
+                        "sc_se_rev - dupRadar Sl (progression of the duplication rate): 1"
                     ]
                 },
                 "bigwig": {
@@ -2305,8 +2305,8 @@
                     "matrix_md5": "7c9d83da69342434ec6c097ab53001a5",
                     "genes": 82,
                     "slope": [
-                        "hs_chrXsub_pe_unstr - dupRadar Int (duprate at low read counts): 0.00000000010283353772695804",
-                        "hs_chrXsub_pe_unstr - dupRadar Sl (progression of the duplication rate): 1.0000000000000064"
+                        "hs_chrXsub_pe_unstr - dupRadar Int (duprate at low read counts): 1.02833537726958e-10",
+                        "hs_chrXsub_pe_unstr - dupRadar Sl (progression of the duplication rate): 1.00000000000001"
                     ]
                 },
                 "bigwig": {
