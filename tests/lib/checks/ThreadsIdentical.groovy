@@ -77,13 +77,21 @@ class ThreadsIdentical {
         String headerA = filesA[rel].toFile().withReader('UTF-8') { it.readLine() }
         String headerB = filesB[rel].toFile().withReader('UTF-8') { it.readLine() }
         List<String> problems = []
-        if (oneThreads > 1 ? !(headerA ==~ /.* -t ${oneThreads} .*/) : (headerA ==~ /.* -t \d+ .*/)) {
+        Integer threadsA = threadsIn(headerA)
+        if (oneThreads > 1 ? threadsA != oneThreads : (threadsA != null && threadsA != 1)) {
             problems << "the --threads ${oneThreads} run did not run with ${oneThreads} thread(s): ${rel} header is '${headerA}'".toString()
         }
-        if (!(headerB ==~ /.* -t ${manyThreads} .*/)) {
+        if (threadsIn(headerB) != manyThreads) {
             problems << "the --threads ${manyThreads} run did not run with ${manyThreads} threads: ${rel} header is '${headerB}'".toString()
         }
         return problems
+    }
+
+    // The thread count in a featureCounts.tsv header: up to 0.2.1 RustQC wrote featureCounts' own
+    // command line (`-t 4`, left out for 1 thread), from 1.0.0 its own (`--threads 4`).
+    private static Integer threadsIn(String header) {
+        def m = header =~ /(?:^|\s)(?:-t|--threads)[ =](\d+)(?=[\s"]|$)/
+        return m.find() ? (m.group(1) as Integer) : null
     }
 
     /** Regular files under `root`: path relative to root (with `/`) -> file. */
