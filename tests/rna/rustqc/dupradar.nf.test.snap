@@ -2911,8 +2911,8 @@
                     "ENSG00000219814\t460\t0\t0\tNA\t0\t0\t0\t0\t0\tNA\t0\t0\t0"
                 ],
                 "slope": [
-                    "test - dupRadar Int (duprate at low read counts): 0.03312947025247037",
-                    "test - dupRadar Sl (progression of the duplication rate): 1.5522385655558626"
+                    "test - dupRadar Int (duprate at low read counts): 0.0331294702524704",
+                    "test - dupRadar Sl (progression of the duplication rate): 1.55223856555586"
                 ]
             }
         ],
