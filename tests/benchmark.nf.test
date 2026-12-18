@@ -69,10 +69,10 @@ nextflow_pipeline {
             assert json.summary.rustqc.runs.size() == 1
             assert json.summary.traditional.steps.values().every { s -> s.wall_s.n == 1 }
 
-            // Tool versions of the run, as in default.nf.test (without the Nextflow version)
+            // Tool versions of the run, as in default.nf.test (without the Nextflow version, RustQC's checked)
             assertAll(
                 { assert snapshot(
-                    removeNextflowVersion("$outputDir/pipeline_info/rustqc_benchmarks_software_versions.yml")
+                    CompareUtils.withRustqcVersionChecked(removeNextflowVersion("$outputDir/pipeline_info/rustqc_benchmarks_software_versions.yml"))
                 ).match() }
             )
         }

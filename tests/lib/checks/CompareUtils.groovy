@@ -249,4 +249,22 @@ class CompareUtils {
         }
         return result
     }
+
+    /**
+     * Tool versions from versions.yml, with RustQC's own version checked and then masked.
+     *
+     * RustQC comes from the moving :dev image, so its exact version changes at every release
+     * (and post-release bump, seqeralabs/RustQC#294) without anything else changing. It must
+     * still be there and look like a version (1.0.0, 1.0.1-dev); every other tool's version is
+     * kept as it is, so the snapshot still catches a tool changing version.
+     */
+    static Map withRustqcVersionChecked(Map versions) {
+        String rustqc = versions?.RUSTQC_RNA?.rustqc?.toString()
+        assert rustqc ==~ /\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?/ : "RustQC version in versions.yml is '${rustqc}'"
+        return versions.collectEntries { process, tools ->
+            [(process): process == 'RUSTQC_RNA'
+                ? tools.collectEntries { tool, version -> [(tool): tool == 'rustqc' ? '<checked>' : version] }
+                : tools]
+        }
+    }
 }
