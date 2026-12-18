@@ -73,7 +73,8 @@ release_regression:
     # RustQC #292 (#279): the intercept and slope are printed with R's 15 significant digits, as the
     # _mqc file already was; the fitted values themselves are unchanged.
     - path: dupradar/{sample}_intercept_slope.txt
-      lines: ['^{sample} - dupRadar (Int \(duprate at low read counts\)|Sl \(progression of the duplication rate\)): [0-9.eE+-]+ ?$']
+      lines:
+        - '^{sample} - dupRadar (Int \(duprate at low read counts\)|Sl \(progression of the duplication rate\)): [0-9.eE+-]+ ?$'
       reason: "intercept and slope printed with 15 significant digits, like R's paste() (RustQC #292)"
 
 datasets:
