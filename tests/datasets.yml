@@ -199,7 +199,7 @@ release_regression:
     # loader counts the BAM's first record (a secondary alignment here) without checking its flags.
     - path: preseq/{sample}.lc_extrap.txt
       datasets: [hs_chr22_pe_fwd, sc_se_rev, hs_ribo_chr20_se_fwd]
-      lines: ['^[0-9.]+\t.*']   # the value rows; the header must not change
+      lines: ['^[0-9.]+\t.*'] # the value rows; the header must not change
       reason: "bootstrap draws that preseq 3.2.0 rejects are now rejected too, which moves the estimates and bounds (e.g. hs_chr22_pe_fwd UPPER_0.95CI at 1M reads 7124.7 to 7015.0) (RustQC #266)"
 
 datasets:
