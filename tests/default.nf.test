@@ -27,8 +27,9 @@ nextflow_pipeline {
             )
             assertAll(
                 { assert snapshot(
-                    // pipeline versions.yml file from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
-                    removeNextflowVersion("$outputDir/pipeline_info/rustqc_benchmarks_software_versions.yml"),
+                    // pipeline versions.yml file from which Nextflow version is removed because we test pipelines on multiple Nextflow versions,
+                    // and RustQC's own version is checked rather than pinned (it changes with every :dev release)
+                    CompareUtils.withRustqcVersionChecked(removeNextflowVersion("$outputDir/pipeline_info/rustqc_benchmarks_software_versions.yml")),
                     // All stable path name, with a relative path
                     stable_path,
                     // All files with stable contents
