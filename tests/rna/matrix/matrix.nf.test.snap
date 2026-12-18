@@ -466,10 +466,7 @@
                         "rows": 100
                     }
                 },
-                "preseq": {
-                    "md5": "deefbb79ddd19e5d05f4f757ed2f2f13",
-                    "rows": 10001
-                }
+                "preseq": null
             }
         ],
         "timestamp": "2026-12-16T13:40:19.651489888",
